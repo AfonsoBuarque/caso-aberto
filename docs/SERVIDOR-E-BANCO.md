@@ -63,10 +63,11 @@ Regras de código para isso (para a etapa 2):
 | caso_id | text | ex.: `caso-01` |
 | caso_versao | text | hash dos arquivos do caso; se mudar com a partida aberta, ela não é remontada sem aviso |
 | regras_versao | text | `v1` ou `v2` |
-| fase | text | `entrada`, `abertura`, `rodada`, `acusacao`, `revelacao`, `encerrada` (`abandonada` existe no tipo, mas nada vira abandonada sozinho) |
+| fase | text | `entrada`, `abertura`, `rodada`, `acusacao`, `revelacao`, `destaque` (v3, só com caso resolvido), `encerrada` (`abandonada` existe no tipo, mas nada vira abandonada sozinho) |
 | rodada | integer, pode ser nulo | número do capítulo na fase `rodada`; nulo nas outras. A quantidade e o nome de cada capítulo vêm do caso |
 | caso_dados | jsonb | cópia de caso.json e distribuicao.json (sem a solução) de quando a partida começou: o caso salvo continua igual mesmo que os arquivos mudem |
 | apagada_em | timestamptz, pode ser nulo | na lixeira desde quando; some de vez 7 dias depois |
+| ordem_registros | integer | contador dos registros de promoção (acusação lacrada; depois, a pasta). Cada registro ganha o próximo número, dentro da transação: dois toques juntos nunca empatam |
 | pausa | enum | `nao`, `guardada` (o grupo votou guardar o caso), `tv_caiu`, `tecnica` (servidor reiniciou ou a máquina dormiu) |
 | seq | integer | número da última jogada; sobe 1 a cada jogada |
 | anfitriao_id | uuid → detetive | quem toca em "Começar"; passa para a mesa seguinte se sair |
@@ -243,6 +244,11 @@ Colunas: `id`, `partida_id`, `detetive_id`, `item_ref`, `pedido_em`, `mostrado_e
 
 Colunas: `detetive_id` (chave), `partida_id`, `suspeito_id`, `arma_id`, `local_id` (podem ficar nulos enquanto marca), `atualizada_em`, `confirmada_em` (lacrada), `ultima_completa` (jsonb: a última marcação com os três itens, que vale se o tempo acabar, v2).
 Uma linha por mesa; mudar a marcação atualiza a linha. Depois de `confirmada_em`, o servidor recusa mudança.
+v3 (promoção): `provas` (text[], as evidências anexadas; só o que o detetive pode ver), `ordem` (número do servidor ao lacrar, único por partida), `pistas_guardadas` (quantas pistas pessoais liberadas a pessoa ainda não tinha compartilhado ao lacrar). Nada disso sai do servidor antes da revelação.
+
+**`destaque_voto`** (v3)
+
+Colunas: `eleitor_id` (chave, um voto por detetive), `partida_id`, `alvo_id` (nulo = abstenção), `votado_em`. Gravado também com a partida guardada.
 
 **`pontuacao`** (criada só no início da revelação)
 
@@ -267,6 +273,42 @@ Colunas: `detetive_id` (chave), `partida_id`, `pts_suspeito`, `pts_arma`, `pts_l
 | voto | (votacao, eleitor) | |
 | acusacao | detetive | |
 | pontuacao | detetive | |
+| acusacao (v3) | | (partida, ordem) |
+| destaque_voto | eleitor | |
+
+### Regras v3: promoção e destaque (21/12/2026)
+
+Regras em `docs/REGRAS-v3-proposta.md`, seção 4. Constantes em `compartilhado/src/regras.ts` (`PROMOCAO`, `DESTAQUE`, `OBJETIVOS`); a parte de vitória é provisória e muda ali.
+
+**Promoção (feito para o objetivo `acusacao`):**
+1. Lacrar a acusação é o registro individual do objetivo. Recebe `ordem` (contador `partida.ordem_registros`) e `confirmada_em` (hora do servidor).
+2. Concorre só quem: acertou os três itens; anexou pelo menos `PROMOCAO.minProvasAcusacao` prova que **sustenta a acusação** (está em `revelacao.provas[].pistas` do segredo); não tinha pista guardada ao lacrar (`pistas_guardadas = 0`).
+3. O primeiro registro que concorre abre a janela de `PROMOCAO.janelaS` (12 s), uma vez por objetivo. Quem também concorre e lacrou até 12 s depois é promovido junto, na ordem do servidor.
+4. Só há promovidos com o caso resolvido (`PROMOCAO.soComCasoResolvido`).
+5. Durante a acusação, `mesas[].acusou` é sempre false para todos (TV e celulares); cada celular vê o próprio lacre em `eu.acusacao.confirmada`.
+6. Tudo é calculado na revelação (`servidor/src/jogo/promocao.ts`, `revelacao.ts`). Antes dela, nenhuma tela recebe ordem, hora, provas de outro, pistas guardadas ou promovidos (testado em `teste/promocao.test.ts`).
+
+**Revelação v3** (`Revelacao` em `visoes.ts`, campos novos ao lado dos antigos): `final` (`resolvido`, `so_inocentado`, `so_culpado`, `nenhum`), `acusacao { achado, quem, arma, local }`, `revisao` (null até a pasta existir), `acertaram` (mesas), `promovidos [{ objetivo, mesa, apelido, ordem, em }]`.
+
+**Destaque da equipe** (`servidor/src/jogo/destaque.ts`):
+1. Fase `destaque` entre `revelacao` e `encerrada`. Só abre com o caso resolvido e pelo menos `DESTAQUE.minVotantes` (3) presentes; senão a revelação vai direto aos créditos.
+2. Vota quem está presente. Voto secreto, definitivo, sem votar em si; `mesa: null` é abstenção. O aviso `destaque_votou { mesa }` é igual para voto e abstenção.
+3. Recebe voto quem tocou em "Pronto" em pelo menos metade dos capítulos ou deixou a acusação lacrada (vale para quem já saiu).
+4. Se a votação abriu contando quem acabara de sair e, vencida a espera de "sem sinal", sobram menos de 3 presentes sem nenhum voto, ela fecha sem votação (`destaque` volta null). Fecha quando todos os presentes votaram, ou `DESTAQUE.fechaS` (90 s) depois que a maioria votou. Com o caso guardado, o voto é gravado, o relógio fica parado e a votação só fecha depois de retomar.
+5. Resultado: quem está no topo com pelo menos `DESTAQUE.minVotos` (2); empate divide; senão, lista vazia ("ninguém disparou").
+6. Visão igual na TV e no celular: `destaque { estado: "votando" | "fechado", votantes [{ mesa, registrado }], fechaEm, mesas }`. No celular, `eu.destaque { candidatos (sem a própria mesa), registrado }`. Nunca sai contagem nem quem votou em quem (testado em `teste/destaque.test.ts`).
+
+**Plano da pasta de revisão (ainda não construído):**
+1. **Pasta coletiva na TV**, como hoje no mural, separada do **registro individual e secreto** no celular, um por objetivo.
+2. Tabela `revisao_registro`: `detetive_id`, `partida_id`, `pergunta_id`, `provas text[]`, `ordem` (o mesmo contador `ordem_registros`), `registrada_em`, `pistas_guardadas`. Uma linha por pergunta respondida; o registro é definitivo.
+3. As perguntas da pasta e as respostas aceitas ficam no `segredo.json` do caso (`revisao.basta`, `revisao.perguntas[{ id, aceita }]`); o celular só recebe `id` e texto.
+4. Concorre quem acertou `basta` (2 de 3) perguntas, errou no máximo 1, com evidência completa em cada uma (pelo menos uma comum; lembrança sozinha não conta) e sem pista guardada.
+5. A janela de 12 s abre uma vez por objetivo, também na 2ª chance: um acerto da 2ª chance só entra se a janela do objetivo ainda não abriu.
+6. O registro só abre depois que todos tocaram em "Pronto" ou responderam ao aviso de compartilhar do fim do capítulo (trava 5).
+7. Pista de um ausente que a pessoa cuida conta como guardada (trava 3).
+8. **2ª chance:** coluna `tentativa` em `acusacao` e `revisao_registro`; vale o primeiro registro certo de qualquer tentativa; quem lacrou certo e saiu continua promovido.
+
+Ainda falta: a pasta, a 2ª chance, as pistas de ausente sob cuidado, o aviso de compartilhar do fim do capítulo e a revisão no cálculo de `final`.
 
 ---
 
@@ -303,8 +345,9 @@ Colunas: `detetive_id` (chave), `partida_id`, `pts_suspeito`, `pts_arma`, `pts_l
 | `anotacoes:salvar` | texto | qualquer; não vai para ninguém |
 | `saida:transferir` | quem recebe, levar anotações | até a acusação |
 | `saida:voltar` | | até a acusação começar |
-| `acusacao:marcar` | suspeito, arma, local (parcial) | acusação |
+| `acusacao:marcar` | suspeito, arma, local (parcial), `provas` (lista inteira, opcional) | acusação |
 | `acusacao:confirmar` | | acusação |
+| `destaque:votar` | `mesa` (null = abster) | destaque; definitivo; aceito também com o caso guardado |
 | `ultimo:escolher` | seguir ou pular | resta 1 ativo |
 | `estado:pedir` | | qualquer; pede o estado completo de novo |
 
@@ -328,7 +371,7 @@ Colunas: `detetive_id` (chave), `partida_id`, `pts_suspeito`, `pts_arma`, `pts_l
 | Evento | Para quem | Dados |
 |---|---|---|
 | `estado` | cada aparelho, montado só para ele | `seq` e a visão completa daquele aparelho |
-| `aviso` | TV, uma mesa ou todos | `seq`, tipo e dados para animação e som (ex.: `detetive_entrou`, `sinal_mudou`, `rodada_comecou`, `falta_1_min`, `evidencia_compartilhada`, `mural_mudou`, `transferencia`, `votacao_aberta`, `senha_dica`, `celular_aberto`, `pergunta_tocar`, `mostrar_na_tv`, `acusacao_confirmada` sem o conteúdo) |
+| `aviso` | TV, uma mesa ou todos | `seq`, tipo e dados para animação e som (ex.: `detetive_entrou`, `sinal_mudou`, `rodada_comecou`, `falta_1_min`, `evidencia_compartilhada`, `mural_mudou`, `transferencia`, `votacao_aberta`, `senha_dica`, `celular_aberto`, `pergunta_tocar`, `mostrar_na_tv`, `destaque_votou`). Não há aviso de lacre: ele contaria quem lacrou e quando) |
 | `relogio` | todos | fase, `terminaEm`, `agora` (hora do servidor), pausa. Mandado na mudança de fase, na pausa e a cada 30 s |
 | `revelacao` | todos, só na fase de revelação | solução, explicações e pontuação |
 | `sessao:substituida` | aparelho antigo | outra aba ou outro celular assumiu esta mesa |

@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-label="Esboço da TV: sala da delegacia com mural de evidências, relógio, Arquivo do caso e oito mesas">
+<style>.t{font-family:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif}.n{font-variant-numeric:tabular-nums}.i{fill:none;stroke-linecap:round;stroke-linejoin:round}</style>
+<defs>
+<linearGradient id="parede" x2="0" y2="1"><stop offset="0" stop-color="#4d5a54"/><stop offset="1" stop-color="#39453f"/></linearGradient>
+<linearGradient id="piso" x2="0" y2="1"><stop offset="0" stop-color="#1c2321"/><stop offset="1" stop-color="#0d1211"/></linearGradient>
+<radialGradient id="sombra" cx=".42" cy=".34" r=".78"><stop offset=".45" stop-color="#050807" stop-opacity="0"/><stop offset="1" stop-color="#050807" stop-opacity=".82"/></radialGradient>
+<radialGradient id="luz" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".42"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></radialGradient>
+<pattern id="cortica" width="46" height="46" patternUnits="userSpaceOnUse"><rect width="46" height="46" fill="#86623f"/><g fill="#6f4f31"><circle cx="7" cy="9" r="2"/><circle cx="29" cy="5" r="1.5"/><circle cx="18" cy="24" r="2.2"/><circle cx="40" cy="31" r="1.8"/><circle cx="9" cy="39" r="1.4"/></g><g fill="#9b7550"><circle cx="37" cy="14" r="1.7"/><circle cx="25" cy="38" r="1.9"/><circle cx="4" cy="25" r="1.3"/></g></pattern>
+<filter id="cai" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".5"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#parede)"/>
+<rect y="560" width="1920" height="300" fill="#22372f"/><rect y="554" width="1920" height="7" fill="#17241f"/>
+<rect y="850" width="1920" height="230" fill="url(#piso)"/><rect y="838" width="1920" height="14" fill="#121a17"/>
+<rect width="1920" height="1080" fill="url(#sombra)"/>
+<g filter="url(#cai)"><rect x="96" y="54" width="1360" height="700" rx="6" fill="#33251a"/></g><rect x="108" y="66" width="1336" height="676" fill="url(#cortica)"/>
+<rect x="108" y="66" width="1336" height="676" fill="url(#luz)"/>
+<path d="M436 0v12" stroke="#0c100f" stroke-width="6"/><path d="M410 12h52l34 26h-120z" fill="#0c100f"/><rect x="376" y="38" width="120" height="6" fill="#ffe2a8"/>
+<path d="M1116 0v12" stroke="#0c100f" stroke-width="6"/><path d="M1090 12h52l34 26h-120z" fill="#0c100f"/><rect x="1056" y="38" width="120" height="6" fill="#ffe2a8"/>
+<rect x="108" y="66" width="1336" height="46" fill="#241a12"/>
+<text class="t" x="149" y="100" font-size="34" font-weight="700" fill="#f1ead9" text-anchor="start">Mural de evidências</text><text class="t" x="440" y="100" font-size="28" font-weight="500" fill="#e6d9bd" text-anchor="start">12 de 12 presas</text>
+<text class="t" x="1403" y="99" font-size="28" font-weight="600" fill="#ffd479" text-anchor="end">EXEMPLO: evidências inventadas</text>
+<g transform="rotate(-0.8 260.0 205.0)"><g filter="url(#cai)"><rect x="149" y="130" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="155" y="136" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(215 140) scale(1.2)"><rect x="3" y="10" width="42" height="29" rx="2"/><path d="M26 15v19M31 27h9M31 32h9M7 33l6-9 4 5 2-3 3 7z"/><rect x="33" y="14" width="8" height="8"/></g>
+<rect x="155" y="136" width="44" height="40" fill="#17201e"/><text class="t n" x="177" y="166" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">1</text>
+<rect x="283" y="174" width="82" height="28" fill="#ffd479"/><text class="t" x="324" y="195" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="260.0" y="231" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Cartão-postal</text>
+<rect x="149" y="242" width="222" height="38" fill="#e0b04c"/><text class="t" x="260.0" y="266" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Coruja</text></g>
+<circle cx="260.0" cy="133" r="9" fill="#c8352b"/><circle cx="257.0" cy="130" r="3" fill="#f0a29b"/>
+<g transform="rotate(0.6 604.0 205.0)"><g filter="url(#cai)"><rect x="493" y="130" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="499" y="136" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(559 140) scale(1.2)"><path d="M17 34l-9-10a3 3 0 015-4l4 4V11a3 3 0 016 0v9V8a3 3 0 016 0v12V11a3 3 0 016 0v11v-6a3 3 0 016 0v11c0 3-2 5-3 7zM16 34h23v9H16zM21 38.500h13M25 30c0-4 3-5 8-5 0 4-4 6-8 5z"/></g>
+<rect x="499" y="136" width="44" height="40" fill="#17201e"/><text class="t n" x="521" y="166" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">2</text>
+<rect x="627" y="174" width="82" height="28" fill="#ffd479"/><text class="t" x="668" y="195" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="604.0" y="231" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Luva de jardim</text>
+<rect x="493" y="242" width="222" height="38" fill="#e79560"/><text class="t" x="604.0" y="266" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Raposa</text></g>
+<circle cx="604.0" cy="133" r="9" fill="#c8352b"/><circle cx="601.0" cy="130" r="3" fill="#f0a29b"/>
+<g transform="rotate(-0.5 948.0 205.0)"><g filter="url(#cai)"><rect x="837" y="130" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="843" y="136" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(903 140) scale(1.2)"><path d="M8 4h32v40H8zM24 13L13 22h22zM24 13V8l5 2-5 2M15 22v8h18v-8M21 30v-5h6v5M14 35h20M18 39.500h12"/></g>
+<rect x="843" y="136" width="44" height="40" fill="#17201e"/><text class="t n" x="865" y="166" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">3</text>
+<rect x="971" y="174" width="82" height="28" fill="#ffd479"/><text class="t" x="1012" y="195" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="948.0" y="231" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Folheto de circo</text>
+<rect x="837" y="242" width="222" height="38" fill="#86bfd2"/><text class="t" x="948.0" y="266" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Lupa</text></g>
+<circle cx="948.0" cy="133" r="9" fill="#c8352b"/><circle cx="945.0" cy="130" r="3" fill="#f0a29b"/>
+<g transform="rotate(0.9 1292.0 205.0)"><g filter="url(#cai)"><rect x="1181" y="130" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="1187" y="136" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(1247 140) scale(1.2)"><path d="M12 5h24v38l-4-4-4 4-4-4-4 4-4-4-4 4zM17 14h14M17 21h14M17 28h8"/></g>
+<rect x="1187" y="136" width="44" height="40" fill="#17201e"/><text class="t n" x="1209" y="166" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">4</text>
+<rect x="1315" y="174" width="82" height="28" fill="#ffd479"/><text class="t" x="1356" y="195" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="1292.0" y="231" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Recibo de táxi</text>
+<rect x="1181" y="242" width="222" height="38" fill="#bcc4c5"/><text class="t" x="1292.0" y="266" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Corvo</text></g>
+<circle cx="1292.0" cy="133" r="9" fill="#c8352b"/><circle cx="1289.0" cy="130" r="3" fill="#f0a29b"/>
+<g transform="rotate(0.7 260.0 424.0)"><g filter="url(#cai)"><rect x="149" y="349" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="155" y="355" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(215 359) scale(1.2)"><path d="M24 4c7 0 9 8 7 15-1 5-2 7-7 7s-6-2-7-7c-2-7 0-15 7-15zM18 31h12c1 7-1 13-6 13s-7-6-6-13zM18 12h12M17 18h14M19 37h10"/></g>
+<rect x="155" y="355" width="44" height="40" fill="#17201e"/><text class="t n" x="177" y="385" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">5</text>
+<rect x="283" y="393" width="82" height="28" fill="#ffd479"/><text class="t" x="324" y="414" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="260.0" y="450" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Pegada de tênis</text>
+<rect x="149" y="461" width="222" height="38" fill="#ddd57c"/><text class="t" x="260.0" y="485" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Faísca</text></g>
+<circle cx="260.0" cy="352" r="9" fill="#c8352b"/><circle cx="257.0" cy="349" r="3" fill="#f0a29b"/>
+<g transform="rotate(-0.7 604.0 424.0)"><g filter="url(#cai)"><rect x="493" y="349" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="499" y="355" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(559 359) scale(1.2)"><rect x="8" y="11" width="21" height="30" rx="3" transform="rotate(-9 18 26)"/><path d="M27 7l12 4a3 3 0 012 4l-7 22a3 3 0 01-2 2M19 32c-6-4-7-6-6.500-8.500 1-3 5-3 6 0 .5-3 4.500-4 6-1 1 3-1 5-5.500 9.500z"/></g>
+<rect x="499" y="355" width="44" height="40" fill="#17201e"/><text class="t n" x="521" y="385" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">6</text>
+<rect x="627" y="393" width="82" height="28" fill="#ffd479"/><text class="t" x="668" y="414" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="604.0" y="450" font-size="26" font-weight="700" fill="#17201e" text-anchor="middle">Baralho incompleto</text>
+<rect x="493" y="461" width="222" height="38" fill="#b4aee0"/><text class="t" x="604.0" y="485" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Nanquim</text></g>
+<circle cx="604.0" cy="352" r="9" fill="#c8352b"/><circle cx="601.0" cy="349" r="3" fill="#f0a29b"/>
+<g transform="rotate(0.5 948.0 424.0)"><g filter="url(#cai)"><rect x="837" y="349" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="843" y="355" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(903 359) scale(1.2)"><path d="M16 4h14v8H16zM13 12h20v29a3 3 0 01-3 3H16a3 3 0 01-3-3zM33 18h4a4 4 0 014 4v8a4 4 0 01-4 4h-4M13 20h20M13 36h20"/></g>
+<rect x="843" y="355" width="44" height="40" fill="#17201e"/><text class="t n" x="865" y="385" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">7</text>
+<rect x="971" y="393" width="82" height="28" fill="#ffd479"/><text class="t" x="1012" y="414" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="948.0" y="450" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Garrafa térmica</text>
+<rect x="837" y="461" width="222" height="38" fill="#97c792"/><text class="t" x="948.0" y="485" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Trovão</text></g>
+<circle cx="948.0" cy="352" r="9" fill="#c8352b"/><circle cx="945.0" cy="349" r="3" fill="#f0a29b"/>
+<g transform="rotate(-0.6 1292.0 424.0)"><g filter="url(#cai)"><rect x="1181" y="349" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="1187" y="355" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(1247 359) scale(1.2)"><path d="M8 30c0-12 7-18 16-18s15 7 15 18zM8 30c-3 2-5 4-5 6 12-4 26-4 36-6M24 12v18M24 9v3"/></g>
+<rect x="1187" y="355" width="44" height="40" fill="#17201e"/><text class="t n" x="1209" y="385" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">8</text>
+<rect x="1315" y="393" width="82" height="28" fill="#ffd479"/><text class="t" x="1356" y="414" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="1292.0" y="450" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Boné esquecido</text>
+<rect x="1181" y="461" width="222" height="38" fill="#dda3b8"/><text class="t" x="1292.0" y="485" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Bússola</text></g>
+<circle cx="1292.0" cy="352" r="9" fill="#c8352b"/><circle cx="1289.0" cy="349" r="3" fill="#f0a29b"/>
+<g transform="rotate(-0.6 260.0 643.0)"><g filter="url(#cai)"><rect x="149" y="568" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="155" y="574" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(215 578) scale(1.2)"><path d="M8 4.8a3.2 3.2 0 006.4 0a3.2 3.2 0 006.4 0a3.2 3.2 0 006.4 0a3.2 3.2 0 006.4 0a3.2 3.2 0 006.4 0a3.2 3.2 0 000 6.4a3.2 3.2 0 000 6.4a3.2 3.2 0 000 6.4a3.2 3.2 0 000 6.4a3.2 3.2 0 000 6.4a3.2 3.2 0 000 6.4a3.2 3.2 0 00-6.4 0a3.2 3.2 0 00-6.4 0a3.2 3.2 0 00-6.4 0a3.2 3.2 0 00-6.4 0a3.2 3.2 0 00-6.4 0a3.2 3.2 0 000 -6.4a3.2 3.2 0 000 -6.4a3.2 3.2 0 000 -6.4a3.2 3.2 0 000 -6.4a3.2 3.2 0 000 -6.4a3.2 3.2 0 000 -6.4zM24 11v18M24 12l9 14h-9M20 17l-5 9h5M13 30h22l-4 6H17z"/></g>
+<rect x="155" y="574" width="44" height="40" fill="#17201e"/><text class="t n" x="177" y="604" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">9</text>
+<rect x="283" y="612" width="82" height="28" fill="#ffd479"/><text class="t" x="324" y="633" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="260.0" y="669" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Selo antigo</text>
+<rect x="149" y="680" width="222" height="38" fill="#e79560"/><text class="t" x="260.0" y="704" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Raposa</text></g>
+<circle cx="260.0" cy="571" r="9" fill="#c8352b"/><circle cx="257.0" cy="568" r="3" fill="#f0a29b"/>
+<g transform="rotate(0.8 604.0 643.0)"><g filter="url(#cai)"><rect x="493" y="568" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="499" y="574" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(559 578) scale(1.2)"><path d="M16 3l8 11 8-11"/><rect x="9" y="14" width="30" height="29" rx="3"/><circle cx="24" cy="25" r="5"/><path d="M15 38c2-5 16-5 18 0"/></g>
+<rect x="499" y="574" width="44" height="40" fill="#17201e"/><text class="t n" x="521" y="604" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">10</text>
+<rect x="627" y="612" width="82" height="28" fill="#ffd479"/><text class="t" x="668" y="633" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="604.0" y="669" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Crachá antigo</text>
+<rect x="493" y="680" width="222" height="38" fill="#e0b04c"/><text class="t" x="604.0" y="704" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Coruja</text></g>
+<circle cx="604.0" cy="571" r="9" fill="#c8352b"/><circle cx="601.0" cy="568" r="3" fill="#f0a29b"/>
+<g transform="rotate(-0.9 948.0 643.0)"><g filter="url(#cai)"><rect x="837" y="568" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="843" y="574" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(903 578) scale(1.2)"><path d="M4 13h40v7a4 4 0 000 8v7H4v-7a4 4 0 000-8zM31 13v4M31 21v5M31 31v4M11 21h13M11 27h9"/></g>
+<rect x="843" y="574" width="44" height="40" fill="#17201e"/><text class="t n" x="865" y="604" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">11</text>
+<rect x="971" y="612" width="82" height="28" fill="#ffd479"/><text class="t" x="1012" y="633" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="948.0" y="669" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Ingresso usado</text>
+<rect x="837" y="680" width="222" height="38" fill="#86bfd2"/><text class="t" x="948.0" y="704" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Lupa</text></g>
+<circle cx="948.0" cy="571" r="9" fill="#c8352b"/><circle cx="945.0" cy="568" r="3" fill="#f0a29b"/>
+<g transform="rotate(0.5 1292.0 643.0)"><g filter="url(#cai)"><rect x="1181" y="568" width="222" height="150" fill="#f1ead9"/></g>
+<rect x="1187" y="574" width="210" height="66" fill="#c9c6b4"/>
+<g class="i" stroke="#2b3835" stroke-width="2.4" transform="translate(1247 578) scale(1.2)"><path d="M9 5h30v25l-5 4-4-5-5 6-5-5-5 5-6-4zM15 13h18M15 20h12M12 43l6-3 5 3 6-3 6 3"/></g>
+<rect x="1187" y="574" width="44" height="40" fill="#17201e"/><text class="t n" x="1209" y="604" font-size="30" font-weight="700" fill="#f1ead9" text-anchor="middle">12</text>
+<rect x="1315" y="612" width="82" height="28" fill="#ffd479"/><text class="t" x="1356" y="633" font-size="22" font-weight="600" fill="#17201e" text-anchor="middle">exemplo</text>
+<text class="t" x="1292.0" y="669" font-size="29" font-weight="700" fill="#17201e" text-anchor="middle">Bilhete rasgado</text>
+<rect x="1181" y="680" width="222" height="38" fill="#86bfd2"/><text class="t" x="1292.0" y="704" font-size="26" font-weight="600" fill="#17201e" text-anchor="middle">presa por Lupa</text></g>
+<circle cx="1292.0" cy="571" r="9" fill="#c8352b"/><circle cx="1289.0" cy="568" r="3" fill="#f0a29b"/>
+<g data-de="2" data-para="5"><path d="M604.0 285L260.0 352" stroke="#2a0f0b" stroke-width="9" stroke-opacity=".45"/><path d="M604.0 285L260.0 352" stroke="#ff5a48" stroke-width="5"/>
+<circle cx="604.0" cy="285" r="9" fill="#ff5a48" stroke="#2a0f0b" stroke-width="2.5"/>
+<circle cx="260.0" cy="352" r="9" fill="#ff5a48" stroke="#2a0f0b" stroke-width="2.5"/>
+<rect x="356.2" y="299.5" width="151.6" height="36" rx="3" fill="#17201e"/>
+<text class="t" x="432.0" y="325.5" font-size="27" font-weight="600" fill="#f1ead9" text-anchor="middle">mesmo lugar</text>
+</g>
+<g data-de="3" data-para="4"><path d="M1059 166L1181 166" stroke="#2a0f0b" stroke-width="9" stroke-opacity=".45"/><path d="M1059 166L1181 166" stroke="#ff5a48" stroke-width="5"/>
+<circle cx="1059" cy="166" r="9" fill="#ff5a48" stroke="#2a0f0b" stroke-width="2.5"/>
+<circle cx="1181" cy="166" r="9" fill="#ff5a48" stroke="#2a0f0b" stroke-width="2.5"/>
+<rect x="1067.4" y="186.0" width="105.2" height="68" rx="3" fill="#17201e"/>
+<text class="t" x="1120.0" y="212.0" font-size="27" font-weight="600" fill="#f1ead9" text-anchor="middle">mesmo</text>
+<text class="t" x="1120.0" y="243.0" font-size="27" font-weight="600" fill="#f1ead9" text-anchor="middle">horário</text>
+</g>
+<g data-de="3" data-para="7"><path d="M948.0 285L948.0 352" stroke="#2a0f0b" stroke-width="9" stroke-opacity=".45"/><path d="M948.0 285L948.0 352" stroke="#ff5a48" stroke-width="5" stroke-dasharray="11 7"/>
+<circle cx="948.0" cy="285" r="9" fill="#ff5a48" stroke="#2a0f0b" stroke-width="2.5"/>
+<circle cx="948.0" cy="352" r="9" fill="#ff5a48" stroke="#2a0f0b" stroke-width="2.5"/>
+<rect x="964.0" y="299.5" width="116.8" height="36" rx="3" fill="#17201e"/>
+<text class="t" x="1022.4" y="325.5" font-size="27" font-weight="600" fill="#f1ead9" text-anchor="middle">não bate</text>
+</g>
+<g data-de="5" data-para="11"><path d="M260.0 504L948.0 571" stroke="#2a0f0b" stroke-width="9" stroke-opacity=".45"/><path d="M260.0 504L948.0 571" stroke="#ff5a48" stroke-width="5"/>
+<circle cx="260.0" cy="504" r="9" fill="#ff5a48" stroke="#2a0f0b" stroke-width="2.5"/>
+<circle cx="948.0" cy="571" r="9" fill="#ff5a48" stroke="#2a0f0b" stroke-width="2.5"/>
+<rect x="522.4" y="518.5" width="163.2" height="36" rx="3" fill="#17201e"/>
+<text class="t" x="604.0" y="544.5" font-size="27" font-weight="600" fill="#f1ead9" text-anchor="middle">mesma pessoa</text>
+</g>
+<g data-de="8" data-para="12"><path d="M1292.0 504L1292.0 571" stroke="#2a0f0b" stroke-width="9" stroke-opacity=".45"/><path d="M1292.0 504L1292.0 571" stroke="#ff5a48" stroke-width="5"/>
+<circle cx="1292.0" cy="504" r="9" fill="#ff5a48" stroke="#2a0f0b" stroke-width="2.5"/>
+<circle cx="1292.0" cy="571" r="9" fill="#ff5a48" stroke="#2a0f0b" stroke-width="2.5"/>
+<rect x="1112.8000000000002" y="518.5" width="163.2" height="36" rx="3" fill="#17201e"/>
+<text class="t" x="1194.4" y="544.5" font-size="27" font-weight="600" fill="#f1ead9" text-anchor="middle">mesma pessoa</text>
+</g>
+<g filter="url(#cai)"><rect x="1488" y="54" width="336" height="250" rx="8" fill="#0c100f"/></g>
+<text class="t n" x="1656" y="150" font-size="112" font-weight="600" fill="#ffb93d" text-anchor="middle">07:40</text><text class="t" x="1656" y="188" font-size="28" font-weight="500" fill="#cfd6d0" text-anchor="middle">para acabar a rodada</text>
+<path d="M1512 208h288" stroke="#38423e" stroke-width="2"/><text class="t" x="1656" y="246" font-size="30" font-weight="500" fill="#cfd6d0" text-anchor="middle">Rodada 2 de 3</text><text class="t" x="1656" y="284" font-size="34" font-weight="700" fill="#f1ead9" text-anchor="middle">O celular da vítima</text>
+<rect x="1514" y="716" width="284" height="150" fill="#5b6661"/><path d="M1514 716h284v8h-284zM1514 790h284v5h-284z" fill="#444e4a"/><rect x="1626" y="748" width="60" height="12" rx="3" fill="#29312e"/>
+<path d="M1616 690h80l10 28h-100z" fill="#1a201e"/><g filter="url(#cai)"><rect x="1488" y="330" width="336" height="366" rx="10" fill="#171d1b"/></g><rect x="1500" y="342" width="312" height="342" rx="4" fill="#dfe9e2"/><rect x="1500" y="342" width="312" height="54" fill="#1f4d40"/>
+<text class="t" x="1518" y="380" font-size="34" font-weight="700" fill="#fff" text-anchor="start">Arquivo do caso</text>
+<text class="t" x="1518" y="434.0" font-size="29" font-weight="600" fill="#17201e" text-anchor="start">Laudos</text>
+<text class="t n" x="1796" y="434.0" font-size="29" font-weight="700" fill="#1f4d40" text-anchor="end">2</text>
+<path d="M1518 452h278" stroke="#a9b9b0" stroke-width="2"/>
+<text class="t" x="1518" y="490.0" font-size="29" font-weight="600" fill="#17201e" text-anchor="start">Fichas dos suspeitos</text>
+<text class="t n" x="1796" y="490.0" font-size="29" font-weight="700" fill="#1f4d40" text-anchor="end">6</text>
+<path d="M1518 508h278" stroke="#a9b9b0" stroke-width="2"/>
+<text class="t" x="1518" y="544" font-size="29" font-weight="600" fill="#17201e" text-anchor="start">Evidências</text>
+<text class="t" x="1518" y="575" font-size="29" font-weight="600" fill="#17201e" text-anchor="start">compartilhadas</text>
+<text class="t n" x="1796" y="560.0" font-size="29" font-weight="700" fill="#1f4d40" text-anchor="end">14</text>
+<path d="M1518 592h278" stroke="#a9b9b0" stroke-width="2"/>
+<text class="t" x="1518" y="630.0" font-size="29" font-weight="600" fill="#17201e" text-anchor="start">Celular da vítima</text>
+<text class="t n" x="1796" y="630.0" font-size="29" font-weight="700" fill="#1f4d40" text-anchor="end">aberto</text>
+<text class="t" x="1656" y="672" font-size="25" font-weight="500" fill="#3b4a45" text-anchor="middle">Leia no seu celular</text>
+<g data-mesa="Coruja">
+<path d="M177.625 878h44l8 22h-60z" fill="#0f1413"/><rect x="111.625" y="778" width="176" height="104" rx="7" fill="#0f1413" stroke="#3a4541" stroke-width="2"/><rect x="119.625" y="786" width="160" height="88" fill="#d8ebe2"/>
+<circle cx="199.625" cy="805" r="12" fill="#e0b04c" stroke="#17201e" stroke-width="2.5"/><path d="M175.625 840c2-24 46-24 48 0z" fill="#e0b04c" stroke="#17201e" stroke-width="2.5"/><text class="t" x="199.625" y="866" font-size="26" font-weight="700" fill="#17201e" text-anchor="middle">ativa</text>
+<path d="M104.0 898h191.25l8 16h-207.25z" fill="#8a623c"/><rect x="96.0" y="914" width="207.25" height="112" fill="#5d4128"/>
+<rect x="108.0" y="926" width="183.25" height="44" fill="#e0b04c" opacity="1"/><text class="t" x="199.625" y="959" font-size="33" font-weight="700" fill="#17201e" text-anchor="middle">Coruja</text>
+<path d="M108.0 982h183.25v32h-183.25z" fill="none" stroke="#402b19" stroke-width="3"/><rect x="179.625" y="994" width="40" height="7" rx="3" fill="#b99565"/>
+</g>
+<g data-mesa="Lupa">
+<path d="M394.875 878h44l8 22h-60z" fill="#0f1413"/><rect x="328.875" y="778" width="176" height="104" rx="7" fill="#0f1413" stroke="#3a4541" stroke-width="2"/><rect x="336.875" y="786" width="160" height="88" fill="#d8ebe2"/>
+<circle cx="416.875" cy="805" r="12" fill="#86bfd2" stroke="#17201e" stroke-width="2.5"/><path d="M392.875 840c2-24 46-24 48 0z" fill="#86bfd2" stroke="#17201e" stroke-width="2.5"/><text class="t" x="416.875" y="866" font-size="26" font-weight="700" fill="#17201e" text-anchor="middle">ativa</text>
+<path d="M321.25 898h191.25l8 16h-207.25z" fill="#8a623c"/><rect x="313.25" y="914" width="207.25" height="112" fill="#5d4128"/>
+<rect x="325.25" y="926" width="183.25" height="44" fill="#86bfd2" opacity="1"/><text class="t" x="416.875" y="959" font-size="33" font-weight="700" fill="#17201e" text-anchor="middle">Lupa</text>
+<path d="M325.25 982h183.25v32h-183.25z" fill="none" stroke="#402b19" stroke-width="3"/><rect x="396.875" y="994" width="40" height="7" rx="3" fill="#b99565"/>
+</g>
+<g data-mesa="Raposa">
+<path d="M612.125 878h44l8 22h-60z" fill="#0f1413"/><rect x="546.125" y="778" width="176" height="104" rx="7" fill="#0f1413" stroke="#3a4541" stroke-width="2"/><rect x="554.125" y="786" width="160" height="88" fill="#d8ebe2"/>
+<circle cx="634.125" cy="805" r="12" fill="#e79560" stroke="#17201e" stroke-width="2.5"/><path d="M610.125 840c2-24 46-24 48 0z" fill="#e79560" stroke="#17201e" stroke-width="2.5"/><text class="t" x="634.125" y="866" font-size="26" font-weight="700" fill="#17201e" text-anchor="middle">ativa</text>
+<path d="M538.5 898h191.25l8 16h-207.25z" fill="#8a623c"/><rect x="530.5" y="914" width="207.25" height="112" fill="#5d4128"/>
+<rect x="542.5" y="926" width="183.25" height="44" fill="#e79560" opacity="1"/><text class="t" x="634.125" y="959" font-size="33" font-weight="700" fill="#17201e" text-anchor="middle">Raposa</text>
+<text class="t" x="634.125" y="1005" font-size="27" font-weight="600" fill="#ffe9c4" text-anchor="middle">+ caso de Bússola</text>
+</g>
+<g data-mesa="Faísca">
+<path d="M829.375 878h44l8 22h-60z" fill="#0f1413"/><rect x="763.375" y="778" width="176" height="104" rx="7" fill="#0f1413" stroke="#3a4541" stroke-width="2"/><rect x="771.375" y="786" width="160" height="88" fill="#d8ebe2"/>
+<circle cx="851.375" cy="805" r="12" fill="#ddd57c" stroke="#17201e" stroke-width="2.5"/><path d="M827.375 840c2-24 46-24 48 0z" fill="#ddd57c" stroke="#17201e" stroke-width="2.5"/><text class="t" x="851.375" y="866" font-size="26" font-weight="700" fill="#17201e" text-anchor="middle">ativa</text>
+<path d="M755.75 898h191.25l8 16h-207.25z" fill="#8a623c"/><rect x="747.75" y="914" width="207.25" height="112" fill="#5d4128"/>
+<rect x="759.75" y="926" width="183.25" height="44" fill="#ddd57c" opacity="1"/><text class="t" x="851.375" y="959" font-size="33" font-weight="700" fill="#17201e" text-anchor="middle">Faísca</text>
+<path d="M759.75 982h183.25v32h-183.25z" fill="none" stroke="#402b19" stroke-width="3"/><rect x="831.375" y="994" width="40" height="7" rx="3" fill="#b99565"/>
+</g>
+<g data-mesa="Nanquim">
+<path d="M1046.625 878h44l8 22h-60z" fill="#0f1413"/><rect x="980.625" y="778" width="176" height="104" rx="7" fill="#0f1413" stroke="#3a4541" stroke-width="2"/><rect x="988.625" y="786" width="160" height="88" fill="#d8ebe2"/>
+<circle cx="1068.625" cy="805" r="12" fill="#b4aee0" stroke="#17201e" stroke-width="2.5"/><path d="M1044.625 840c2-24 46-24 48 0z" fill="#b4aee0" stroke="#17201e" stroke-width="2.5"/><text class="t" x="1068.625" y="866" font-size="26" font-weight="700" fill="#17201e" text-anchor="middle">ativa</text>
+<path d="M973.0 898h191.25l8 16h-207.25z" fill="#8a623c"/><rect x="965.0" y="914" width="207.25" height="112" fill="#5d4128"/>
+<rect x="977.0" y="926" width="183.25" height="44" fill="#b4aee0" opacity="1"/><text class="t" x="1068.625" y="959" font-size="33" font-weight="700" fill="#17201e" text-anchor="middle">Nanquim</text>
+<path d="M977.0 982h183.25v32h-183.25z" fill="none" stroke="#402b19" stroke-width="3"/><rect x="1048.625" y="994" width="40" height="7" rx="3" fill="#b99565"/>
+</g>
+<g data-mesa="Corvo">
+<path d="M1263.875 878h44l8 22h-60z" fill="#0f1413"/><rect x="1197.875" y="778" width="176" height="104" rx="7" fill="#0f1413" stroke="#3a4541" stroke-width="2"/><rect x="1205.875" y="786" width="160" height="88" fill="#0a0d0c"/>
+<g class="i" stroke="#ff8a5c" stroke-width="4"><path d="M1263.875 812c13-12 31-12 44 0M1273.875 823c7-6 17-6 24 0M1265.875 834l40-36"/></g><text class="t" x="1285.875" y="865" font-size="27" font-weight="700" fill="#ff9d75" text-anchor="middle">sem sinal</text>
+<path d="M1190.25 898h191.25l8 16h-207.25z" fill="#8a623c"/><rect x="1182.25" y="914" width="207.25" height="112" fill="#5d4128"/>
+<rect x="1194.25" y="926" width="183.25" height="44" fill="#bcc4c5" opacity="1"/><text class="t" x="1285.875" y="959" font-size="33" font-weight="700" fill="#17201e" text-anchor="middle">Corvo</text>
+<text class="t" x="1285.875" y="1005" font-size="27" font-weight="600" fill="#ffe9c4" text-anchor="middle">cadeira guardada</text>
+</g>
+<g data-mesa="Trovão">
+<path d="M1481.125 878h44l8 22h-60z" fill="#0f1413"/><rect x="1415.125" y="778" width="176" height="104" rx="7" fill="#0f1413" stroke="#3a4541" stroke-width="2"/><rect x="1423.125" y="786" width="160" height="88" fill="#d8ebe2"/>
+<circle cx="1503.125" cy="805" r="12" fill="#97c792" stroke="#17201e" stroke-width="2.5"/><path d="M1479.125 840c2-24 46-24 48 0z" fill="#97c792" stroke="#17201e" stroke-width="2.5"/><text class="t" x="1503.125" y="866" font-size="26" font-weight="700" fill="#17201e" text-anchor="middle">ativa</text>
+<path d="M1407.5 898h191.25l8 16h-207.25z" fill="#8a623c"/><rect x="1399.5" y="914" width="207.25" height="112" fill="#5d4128"/>
+<rect x="1411.5" y="926" width="183.25" height="44" fill="#97c792" opacity="1"/><text class="t" x="1503.125" y="959" font-size="33" font-weight="700" fill="#17201e" text-anchor="middle">Trovão</text>
+<path d="M1411.5 982h183.25v32h-183.25z" fill="none" stroke="#402b19" stroke-width="3"/><rect x="1483.125" y="994" width="40" height="7" rx="3" fill="#b99565"/>
+</g>
+<g data-mesa="Bússola">
+<path d="M1698.375 878h44l8 22h-60z" fill="#0f1413"/><rect x="1632.375" y="778" width="176" height="104" rx="7" fill="#0f1413" stroke="#3a4541" stroke-width="2"/><rect x="1640.375" y="786" width="160" height="88" fill="#1a211f"/>
+<text class="t" x="1720.375" y="824" font-size="27" font-weight="600" fill="#d8dfda" text-anchor="middle">caso com</text><text class="t" x="1720.375" y="856" font-size="29" font-weight="700" fill="#e79560" text-anchor="middle">Raposa</text>
+<path d="M1624.75 898h191.25l8 16h-207.25z" fill="#4a3a2b"/><rect x="1616.75" y="914" width="207.25" height="112" fill="#30271e"/>
+<rect x="1628.75" y="926" width="183.25" height="44" fill="#dda3b8" opacity="0.55"/><text class="t" x="1720.375" y="959" font-size="33" font-weight="700" fill="#17201e" text-anchor="middle">Bússola</text>
+<text class="t" x="1720.375" y="1005" font-size="27" font-weight="600" fill="#ffe9c4" text-anchor="middle">mesa vazia</text>
+</g>
+</svg>
