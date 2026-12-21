@@ -5,7 +5,7 @@ export type Ponto = [number, number];
 export type Caixa = [number, number, number, number];
 
 export const MURAL: Caixa = [326, 76, 1267, 679]; // área do mural na arte A (x, y, largura, altura)
-export const CARTAO: [number, number] = [240, 146];
+export const CARTAO: [number, number] = [270, 146]; // 270 de largura: título em 42 px cabe em 2 linhas
 export const ROTULO: [number, number] = [76, 76];
 
 /** As 12 vagas do mural, 4 colunas x 3 linhas. Devolve o canto de cima à esquerda. */

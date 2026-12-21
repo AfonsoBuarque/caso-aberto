@@ -15,30 +15,32 @@ function largura(texto: string, px: number) {
   return ctx.measureText(texto).width;
 }
 
-/** Quebra o título em até 2 linhas (3 com letra pequena) que caibam em `max` px; diminui a letra de 42 até 27. */
-export function ajustar(texto: string, max: number, tamanhos = [42, 38, 34, 30, 27]) {
-  for (const px of tamanhos) {
-    const maxLinhas = px <= 30 ? 3 : 2;
-    const palavras = texto.replace(/-/g, "- ").split(/\s+/).filter(Boolean);
-    const linhas: string[] = [];
-    let atual = "";
-    for (const p of palavras) {
-      const teste = atual ? (atual.endsWith("-") ? atual + p : `${atual} ${p}`) : p;
-      if (largura(teste, px) <= max) atual = teste;
-      else {
-        if (atual) linhas.push(atual);
-        atual = p;
-      }
+/** Quebra o título em até 2 linhas de `max` px, sempre em 42 px (decisão da Zelda: ler do sofá vem antes).
+ *  Se não couber, corta o fim da segunda linha com reticências. */
+export const PX_TITULO = 42;
+export function ajustar(texto: string, max: number, px = PX_TITULO) {
+  const palavras = texto.replace(/-/g, "- ").split(/\s+/).filter(Boolean);
+  const linhas: string[] = [];
+  let atual = "";
+  for (const p of palavras) {
+    const teste = atual ? (atual.endsWith("-") ? atual + p : `${atual} ${p}`) : p;
+    if (largura(teste, px) <= max) atual = teste;
+    else {
+      if (atual) linhas.push(atual);
+      atual = p;
     }
-    if (atual) linhas.push(atual);
-    if (linhas.length <= maxLinhas && linhas.every((l) => largura(l, px) <= max)) return { linhas, px };
   }
-  // Não coube: corta a segunda linha com reticências.
-  const px = tamanhos.at(-1)!;
-  const l1 = texto.slice(0, Math.max(1, Math.floor(max / (px * 0.38))));
-  let l2 = texto.slice(l1.length).trim();
-  while (l2.length > 1 && largura(l2 + "…", px) > max) l2 = l2.slice(0, -1);
-  return { linhas: [l1, l2 + "…"], px };
+  if (atual) linhas.push(atual);
+  if (linhas.length <= 2 && linhas.every((l) => largura(l, px) <= max)) return { linhas, px };
+  // Não coube: a primeira linha leva o que cabe; a segunda, o resto com reticências.
+  let l1 = linhas[0] ?? "";
+  while (l1.length > 1 && largura(l1, px) > max) l1 = l1.slice(0, -1);
+  let l2 = texto.replace(/-/g, "- ").replace(/\s+/g, " ").slice(l1.length).trim().replace(/- /g, "-");
+  if (largura(l2, px) > max) {
+    while (l2.length > 1 && largura(l2 + "…", px) > max) l2 = l2.slice(0, -1);
+    l2 = l2.trimEnd() + "…";
+  }
+  return { linhas: l2 ? [l1, l2] : [l1], px };
 }
 
 interface Props {
@@ -139,7 +141,7 @@ export function Mural({ cartoes, ligacoes, apelidos, letras, imagens, aoPosicion
         {cartoes.map((c) => {
           const [x, y] = VAGAS[mapa.get(c.id) ?? 0]!;
           const cor = corMesa(c.autorMesa);
-          const t = ajustar(semExemplo(c.titulo), 152);
+          const t = ajustar(semExemplo(c.titulo), CW - 88);
           const autor = `por ${apelidos.get(c.autorMesa) ?? "?"}`;
           const pxAutor = largura(autor, 40) <= CW - 20 ? 40 : 32;
           const img = imagens.get(c.item);
@@ -166,7 +168,7 @@ export function Mural({ cartoes, ligacoes, apelidos, letras, imagens, aoPosicion
                 {c.numero}
               </text>
               {t.linhas.map((l, i) => (
-                <text key={i} x="80" y={t.linhas.length === 1 ? 64 : t.linhas.length === 2 ? 42 + i * 44 : 31 + i * 30} fontSize={t.px} fontWeight="700" fill={A.tinta} className="din">
+                <text key={i} x="80" y={t.linhas.length === 1 ? 64 : 42 + i * 44} fontSize={t.px} fontWeight="700" fill={A.tinta} className="din">
                   {l}
                 </text>
               ))}
