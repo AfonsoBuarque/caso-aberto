@@ -1,8 +1,10 @@
 // Prévia do mural de post-its, com dados INVENTADOS (nada do caso real). Abra /tv/?esboco=mural&n=24.
-// n = quantas evidências (1 a 24; o servidor hoje para em 12), anima = prende uma por vez para ver a animação.
+// n = quantas evidências (1 a 24; o servidor hoje para em 12), anima = prende uma por vez para ver a animação,
+// delegado=neutra|desconfiada|apressada mostra o quadro do Delegado com uma fala inventada.
 import { useEffect, useMemo, useState } from "react";
-import type { CartaoMural, Etiqueta, LigacaoMural } from "@caso-aberto/compartilhado";
+import { EXPRESSOES_DELEGADO, type CartaoMural, type Etiqueta, type ExpressaoDelegado, type LigacaoMural } from "@caso-aberto/compartilhado";
 import { usePalco } from "../App";
+import { Delegado } from "../Delegado";
 import { Mural } from "./Mural";
 
 const TITULOS = [
@@ -43,6 +45,10 @@ export function EsbocoMural() {
   const q = new URLSearchParams(location.search);
   const n = Math.max(1, Math.min(24, Number(q.get("n")) || 12));
   const anima = q.has("anima");
+  const expr = q.get("delegado") as ExpressaoDelegado | null;
+  const fala = expr && EXPRESSOES_DELEGADO.includes(expr)
+    ? { id: "f1", texto: "Detetives, olhem de novo o recibo da farmácia. Alguém aqui está com pressa demais para fechar este caso.", expressao: expr, comecouEm: 0, terminaEm: 1 }
+    : null;
   const todos = useMemo<CartaoMural[]>(
     () =>
       TITULOS.slice(0, n).map((titulo, i) => ({
@@ -88,7 +94,8 @@ export function EsbocoMural() {
       <div className="palco" style={{ transform: `translate(-50%,-50%) scale(${k})` }}>
         <img className="fundo" src={`${import.meta.env.BASE_URL}fundo-quadro-tv.webp`} alt="" />
         <Mural cartoes={cartoes} ligacoes={ligacoes} apelidos={apelidos} letras={letras} epocas={epocas} capacidade={n > 12 ? 24 : 12} aoPosicionar={() => {}} />
-        <div className="caixa din" style={{ left: 48, top: 772, width: 930, height: 120, padding: "16px 24px", fontSize: 40 }}>
+        {fala && <Delegado fala={fala} nome="Delegado Chefe" restanteMs={9000} duracaoMs={15000} />}
+        <div className="caixa din" style={{ left: fala ? 1002 : 48, top: 772, width: fala ? 870 : 930, height: 120, padding: "16px 24px", fontSize: 40 }}>
           PRÉVIA · dados inventados · {cartoes.length} post-its, {ligacoes.length} linhas
         </div>
       </div>

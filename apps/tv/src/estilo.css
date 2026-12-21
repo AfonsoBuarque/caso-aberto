@@ -55,12 +55,11 @@ body { color: #eef5fb; font-family: var(--txt); }
 
 /* Entre o quadro branco (superfície até y 748) e as plaquinhas (começam em y 990). */
 .delegado { position: absolute; left: 48px; top: 772px; width: 930px; height: 206px; display: flex; background: rgb(12 22 34 / 0.96); border: 2px solid #5a7a94; z-index: 3; }
-.delegado-foto { position: relative; width: 170px; flex: none; background: #1d3a55; overflow: hidden; }
-.delegado-foto > svg, .delegado-foto > img { width: 100%; height: 100%; object-fit: cover; }
+.delegado-foto { position: relative; width: 170px; flex: none; background: radial-gradient(circle at 50% 38%, #2d5274, #14283b 75%); overflow: hidden; }
+.delegado-foto > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .provisoria { position: absolute; left: 0; right: 0; bottom: 0; background: #ffd166; color: #101a24; font-size: 18px; font-weight: 700; text-align: center; padding: 2px 0; }
 .delegado-texto { position: relative; flex: 1; padding: 10px 22px 16px; min-width: 0; }
 .delegado-nome { font: 700 30px/1.1 var(--disp); color: #ffd166; margin: 0; }
-.delegado-expr { color: #b9c9d8; font-size: 22px; }
 .delegado-legenda { margin: 4px 0 0; line-height: 1.24; }
 .delegado-tempo { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #2f4357; }
 .delegado-tempo > div { height: 100%; transition: width 0.25s linear; }
