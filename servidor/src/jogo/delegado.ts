@@ -10,21 +10,20 @@ import { esquema as t } from "../db/index.ts";
 import type { DelegadoFala } from "../db/esquema.ts";
 import { idOpaco } from "./codigos.ts";
 import type { Ctx } from "./contexto.ts";
-import { falaNaTela, falasNaFila, type Estado } from "./estado.ts";
+import { falaNaTela, falasNaFila, visitaAtual } from "./estado.ts";
 
 type Motivo = DelegadoFala["motivo"];
 
 /**
- * A TV está ocupada com algo que o delegado precisa esperar: resposta de um suspeito ou "Mostrar na TV".
- * Nenhum dos dois existe na etapa 2; quando entrarem, a regra vai aqui.
+ * A TV está ocupada com algo que o delegado precisa esperar: por enquanto, uma visita (v3).
+ * Resposta de um suspeito e "Mostrar na TV" ainda não existem; quando entrarem, a regra vai aqui.
  */
-export function cenaOcupada(_e: Estado): boolean {
-  return false;
-}
+export const cenaOcupada = ({ c, e }: Pick<Ctx, "c" | "e">) => !!visitaAtual(c.caso, e);
 
 /** Quando a próxima fala da fila pode começar (ms), ou null se não há o que mostrar. */
-export function proximaFalaEm(e: Estado): number | null {
-  if (e.partida.pausa !== "nao" || cenaOcupada(e) || !falasNaFila(e).length) return null;
+export function proximaFalaEm(s: Pick<Ctx, "c" | "e">): number | null {
+  const { e } = s;
+  if (e.partida.pausa !== "nao" || cenaOcupada(s) || !falasNaFila(e).length) return null;
   const fins = e.falas.flatMap((f) => (f.terminaEm ? [f.terminaEm.getTime()] : []));
   if (!fins.length) return 0;
   return Math.max(...fins) + DELEGADO.intervaloS * 1000 * e.partida.escalaTempo;
@@ -35,7 +34,7 @@ const ordem = (a: DelegadoFala, b: DelegadoFala) =>
 
 /** Põe na tela a próxima fala, se já pode, e manda para o Arquivo o que passar do limite. */
 export async function andarFila(ctx: Ctx) {
-  const pode = proximaFalaEm(ctx.e);
+  const pode = proximaFalaEm(ctx);
   if (pode !== null && pode <= ctx.agora.getTime()) {
     const f = falasNaFila(ctx.e).sort(ordem)[0]!;
     const fala = ctx.c.caso.delegado.falas.find((x) => x.id === f.falaId);
@@ -66,14 +65,18 @@ export const comentarPista = (ctx: Ctx, pista: string) =>
 
 /** Entrada numa fase nova. */
 export async function aoMudarDeFase(ctx: Ctx) {
-  const fase = ctx.e.partida.fase;
+  const { fase, rodada } = ctx.e.partida;
+  if (cenaOcupada(ctx)) {
+    const naTela = falaNaTela(ctx.e, ctx.agora.getTime());
+    if (naTela) await gravar(ctx, naTela, { terminaEm: ctx.agora });
+  }
   if (fase === "acusacao" || fase === "revelacao" || fase === "encerrada") {
     // Ele não comenta pistas daqui em diante: o que esperava vai para o Arquivo e o que está na tela sai.
     await arquivar(ctx, falasNaFila(ctx.e).filter((f) => fase !== "acusacao" || f.motivo === "pista"));
     const naTela = falaNaTela(ctx.e, ctx.agora.getTime());
     if (naTela) await gravar(ctx, naTela, { terminaEm: ctx.agora });
   }
-  const momento = ctx.c.caso.delegado.falas.find((f) => f.momento === fase);
+  const momento = ctx.c.caso.delegado.falas.find((f) => f.momento === (rodada ? `rodada_${rodada}` : fase));
   if (momento) await enfileirar(ctx, momento, fase === "abertura" ? "abertura" : fase === "acusacao" ? "acusacao" : "rodada");
 }
 

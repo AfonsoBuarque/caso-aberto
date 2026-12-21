@@ -7,8 +7,9 @@ import type { Detetive } from "../db/esquema.ts";
 import { codigoDeVolta, tokenDeAparelho } from "./codigos.ts";
 import { ErroJogo, quem, quemAtivo, recarregar, type Ctx } from "./contexto.ts";
 import { comentarPista } from "./delegado.ts";
-import { anfitriaoId, ativos, numeroDaRodada, rodadaAtual, rodadasLiberadas } from "./estado.ts";
-import { avancarFase } from "./fases.ts";
+import { anfitriaoId, ativos, presentes, rodadaAtual, rodadasLiberadas, todosDecidiram, votosNecessarios } from "./estado.ts";
+import { avancarFase, guardar, retomar } from "./fases.ts";
+import { versoesDe, visitaTerminada } from "./visita.ts";
 
 // ---------- Entrada ----------
 
@@ -88,28 +89,45 @@ export async function comecar(ctx: Ctx, detetiveId: string, casosDir: string) {
 export async function marcarPronto(ctx: Ctx, detetiveId: string, casosDir: string) {
   const d = quemAtivo(ctx, detetiveId);
   const r = rodadaAtual(ctx.e);
-  if (!r || !numeroDaRodada(r.fase)) throw new ErroJogo("fase_errada");
+  // Sem limite de tempo, a abertura e a revelação também acabam com o "Pronto".
+  const vale = !!r && (r.fase === "rodada" || (r.duracaoMs === null && r.fase !== "acusacao"));
+  if (!vale) throw new ErroJogo("fase_errada");
+  if (!visitaTerminada(ctx)) throw new ErroJogo("visita_aberta");
   await ctx.tx
     .insert(t.pronto)
     .values({ rodadaId: r.id, detetiveId: d.id, partidaId: ctx.e.partida.id, em: ctx.agora })
     .onConflictDoNothing();
   await recarregar(ctx);
-  await fecharRodadaSeTodosProntos(ctx, casosDir);
+  await avancarSeTodosDecidiram(ctx, casosDir);
 }
 
-/** v1: todos os ativos. v2: quem está sem sinal não trava o "Pronto". */
-export async function fecharRodadaSeTodosProntos(ctx: Ctx, casosDir: string) {
-  const r = rodadaAtual(ctx.e);
-  if (!r || !numeroDaRodada(r.fase)) return;
-  const contam = ativos(ctx.e).filter((x) => ctx.e.partida.regras === "v1" || x.comSinal);
-  const prontos = new Set(ctx.e.prontos.filter((p) => p.rodadaId === r.id).map((p) => p.detetiveId));
-  if (contam.length && contam.every((x) => prontos.has(x.id))) await avancarFase(ctx, "todos_prontos", casosDir);
+/** O grupo pausa com metade dos presentes e continua com mais da metade. O caso fica no banco: dá para desligar tudo. */
+export async function votarPausa(ctx: Ctx, detetiveId: string, para: "pausar" | "continuar", quero: boolean) {
+  const d = quemAtivo(ctx, detetiveId);
+  const guardada = ctx.e.partida.pausa === "guardada";
+  // Voto atrasado: o toque era para pausar e o caso já pausou (ou o contrário).
+  if (!rodadaAtual(ctx.e) || (para === "continuar") !== guardada) throw new ErroJogo("fase_errada");
+  const partidaId = ctx.e.partida.id;
+  if (quero) await ctx.tx.insert(t.pausaVoto).values({ partidaId, detetiveId: d.id, em: ctx.agora }).onConflictDoNothing();
+  else await ctx.tx.delete(t.pausaVoto).where(and(eq(t.pausaVoto.partidaId, partidaId), eq(t.pausaVoto.detetiveId, d.id)));
+  ctx.avisos.push({ tipo: "pausa_votou", mesa: d.mesa, dados: { para, quero } });
+  await recarregar(ctx);
+  // Só contam votos de quem está presente.
+  const contam = guardada ? ctx.e.detetives.filter((x) => x.comSinal) : presentes(ctx.e, ctx.agora.getTime());
+  const votos = ctx.e.votosPausa.filter((v) => contam.some((x) => x.id === v.detetiveId)).length;
+  if (votos < votosNecessarios(ctx.e, ctx.agora.getTime())) return;
+  await (para === "pausar" ? guardar(ctx) : retomar(ctx));
 }
 
-export async function compartilhar(ctx: Ctx, detetiveId: string, evidenciaId: string, via: "botao" | "mural") {
+export async function avancarSeTodosDecidiram(ctx: Ctx, casosDir: string) {
+  if (!todosDecidiram(ctx.e, ctx.agora.getTime())) return;
+  await avancarFase(ctx, ctx.e.partida.fase === "acusacao" ? "todos_acusaram" : "todos_prontos", casosDir);
+}
+
+export async function compartilhar(ctx: Ctx, detetiveId: string, evidenciaId: string, via: "botao" | "mural" | "visita") {
   const { e } = ctx;
   const d = quemAtivo(ctx, detetiveId);
-  if (!numeroDaRodada(e.partida.fase) && e.partida.fase !== "acusacao") throw new ErroJogo("fase_errada");
+  if (e.partida.fase !== "rodada" && e.partida.fase !== "acusacao") throw new ErroJogo("fase_errada");
   const p = e.entregues.find((x) => x.evidenciaId === evidenciaId);
   // Mesma resposta para "não existe", "é de outro" e "ainda não saiu": não conta nada a quem chuta.
   if (!p || p.detentorId !== d.id || !p.liberadaEm) throw new ErroJogo("pista_nao_e_sua");
@@ -124,8 +142,9 @@ export async function compartilhar(ctx: Ctx, detetiveId: string, evidenciaId: st
 /** v1: antes do fim da rodada da pista. v2: até faltar 1 minuto. */
 function aTempo(ctx: Ctx, rodadaDaPista: number) {
   const r = rodadaAtual(ctx.e);
-  if (!r || numeroDaRodada(r.fase) !== rodadaDaPista) return false;
+  if (!r || r.numero !== rodadaDaPista) return false;
   if (ctx.e.partida.regras === "v1") return true;
+  if (!r.terminaEm) return true;
   const falta = r.restanteMsNaPausa ?? r.terminaEm.getTime() - ctx.agora.getTime();
   return falta >= AVISO_FINAL_S * 1000 * ctx.e.partida.escalaTempo;
 }
@@ -135,7 +154,7 @@ function aTempo(ctx: Ctx, rodadaDaPista: number) {
 function noMural(ctx: Ctx, detetiveId: string) {
   const d = quemAtivo(ctx, detetiveId);
   if (ctx.e.partida.fase === "acusacao") throw new ErroJogo("mural_travado");
-  if (!numeroDaRodada(ctx.e.partida.fase)) throw new ErroJogo("fase_errada");
+  if (ctx.e.partida.fase !== "rodada") throw new ErroJogo("fase_errada");
   return d;
 }
 
@@ -145,9 +164,10 @@ export async function prender(ctx: Ctx, detetiveId: string, item: string) {
   const ev = Object.hasOwn(ctx.c.caso.evidencias, item) ? ctx.c.caso.evidencias[item] : undefined;
   const entregue = e.entregues.find((x) => x.evidenciaId === item);
   const disponivel =
-    ev?.tipo === "comum"
-      ? ev.rodada <= rodadasLiberadas(e.partida.fase, ctx.c.caso.rodadas.length)
-      : !!entregue && (!!entregue.compartilhadaEm || (entregue.detentorId === d.id && !!entregue.liberadaEm));
+    versoesDe(ctx.c, e, item).length > 0 || // lembrança que já voltou
+    (ev?.tipo === "comum"
+      ? ev.rodada <= rodadasLiberadas(e.partida, ctx.c.caso.rodadas.length)
+      : !!entregue && (!!entregue.compartilhadaEm || (entregue.detentorId === d.id && !!entregue.liberadaEm)));
   if (!disponivel) throw new ErroJogo("item_indisponivel");
   if (e.cartoes.some((k) => k.item === item)) throw new ErroJogo("ja_no_mural");
   if (e.cartoes.length >= MURAL.maxCartoes) throw new ErroJogo("mural_cheio");
@@ -300,6 +320,5 @@ export async function lacrar(ctx: Ctx, detetiveId: string, casosDir: string) {
   await ctx.tx.update(t.acusacao).set({ confirmadaEm: ctx.agora }).where(eq(t.acusacao.detetiveId, d.id));
   ctx.avisos.push({ tipo: "acusacao_confirmada", mesa: d.mesa });
   await recarregar(ctx);
-  const lacradas = new Set(ctx.e.acusacoes.filter((x) => x.confirmadaEm).map((x) => x.detetiveId));
-  if (ativos(ctx.e).every((x) => lacradas.has(x.id))) await avancarFase(ctx, "todos_acusaram", casosDir);
+  await avancarSeTodosDecidiram(ctx, casosDir);
 }

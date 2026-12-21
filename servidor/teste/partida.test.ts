@@ -29,7 +29,7 @@ test("1 TV e 4 celulares jogam até a revelação", async () => {
   await ana.fazer("sala:comecar");
   await tv.ate((v) => v.partida.fase === "abertura", "a abertura");
   expect(tv.v.delegado?.texto).toContain("a estufa está isolada");
-  await tv.ate((v) => v.partida.fase === "rodada_1", "a rodada 1");
+  await tv.ate((v) => v.partida.fase === "rodada" && v.partida.rodada === 1, "a rodada 1");
   await Promise.all(cel.map((c) => c.ate((v) => v.eu.pistas.length > 0, "as pistas pessoais")));
 
   // As 8 pessoais foram repartidas, sem repetir

@@ -4,8 +4,10 @@
 //   segredo.json       solução e revelação; só o servidor lê, só no fim
 //   distribuicao.json  quem recebe cada pista pessoal, por tamanho de grupo (mesmo formato do verificador)
 // Os ids seguem o verificador: S1.. suspeitos, A1.. armas, L1.. locais, E01.. pistas comuns,
-// P01.. pistas pessoais, Q01.. perguntas, D01.. falas do delegado.
+// P01.. pistas pessoais, Q01.. perguntas, D01.. falas do delegado, M01.. lembranças de uma visita.
+// "Rodada" e "capítulo" são a mesma coisa. Um caso tem quantos quiser.
 import { z } from "zod";
+import { VISITA } from "./regras.ts";
 
 const texto = z.string().min(1);
 // Caminho relativo à pasta do caso, ex.: "imagens/cena.png". Nunca sai do servidor; vira um id opaco.
@@ -16,35 +18,92 @@ export const idArma = z.string().regex(/^A\d+$/);
 export const idLocal = z.string().regex(/^L\d+$/);
 export const idEvidencia = z.string().regex(/^[EP]\d+$/);
 export const idFala = z.string().regex(/^D\d+$/);
+export const idLembranca = z.string().regex(/^M\d+$/);
+
+const numeroRodada = z.number().int().min(1);
 
 const opcao = <T extends z.ZodType<string>>(id: T) =>
   z.object({ id, nome: texto, descricao: texto.optional(), imagem: midia });
 
 export const evidenciaSchema = z.object({
   tipo: z.enum(["comum", "pessoal"]),
-  rodada: z.number().int().min(1).max(3),
+  rodada: numeroRodada,
   titulo: texto,
   texto: texto,
   imagem: midia,
+  // Rótulos livres do caso, só para a tela mostrar: "foto", "laudo", "email"... e a época, "1998" ou "2026".
+  formato: z.string().regex(/^[a-z0-9_-]+$/).max(24).optional(),
+  epoca: z.string().min(1).max(16).optional(),
 });
 
 export const falaDelegadoSchema = z
   .object({
     id: idFala,
-    // abertura, início de rodada (rodada_1..3), acusação, ou a primeira vez que a pista entra no mural
-    momento: z.enum(["abertura", "rodada_1", "rodada_2", "rodada_3", "acusacao", "pista"]),
+    // abertura, início de um capítulo (rodada_1, rodada_2...), acusação, ou a primeira vez que a pista entra no mural
+    momento: z.string().regex(/^(abertura|rodada_[1-9]\d*|acusacao|pista)$/, "momento: abertura, rodada_<número>, acusacao ou pista"),
     pista: idEvidencia.optional(),
     texto: texto,
     duracao_s: z.number().positive().max(30),
   })
   .refine((f) => (f.momento === "pista") === !!f.pista, "fala de pista precisa de 'pista', e só ela");
 
+// Segundos, ou "sem_limite": a fase só acaba quando todos os presentes tocam em "Pronto"
+// (na acusação, quando todos os presentes confirmam).
+const duracao = z.union([z.number().int().positive(), z.literal("sem_limite")]);
 export const duracoesSchema = z.object({
-  abertura: z.number().int().positive(),
-  rodadas: z.array(z.number().int().positive()).min(1).max(3),
-  acusacao: z.number().int().positive(),
-  revelacao: z.number().int().positive(),
+  abertura: duracao,
+  rodadas: z.array(duracao).min(1),
+  acusacao: duracao,
+  revelacao: duracao,
 });
+
+// Lembrança de uma visita. `abre` e `correcao` nunca saem do servidor.
+export const lembrancaSchema = z.object({
+  id: idLembranca,
+  // Nome no Arquivo e no mural. Só aparece depois de aberta.
+  titulo: texto,
+  epoca: z.string().min(1).max(16).optional(),
+  // O pedaço que a pessoa já lembra, com o buraco. Aparece desde o começo da visita.
+  comeco: texto,
+  // Aberta por uma prova: inteira, com o detalhe de história.
+  completa: texto,
+  // Provas que abrem. Pelo menos uma comum, já na mesa neste capítulo.
+  abre: z.array(idEvidencia).min(1),
+  // Uma por pedido de dica. A primeira aponta para uma prova comum; a última É a lembrança em
+  // versão curta, com o mesmo que serve ao caso.
+  dicas: z.array(texto).length(VISITA.dicas),
+  // Só se a memória estiver trocada. O jogo nunca diz quais têm isto.
+  correcao: z.object({ com: z.array(idEvidencia).min(1), texto: texto }).optional(),
+});
+
+export const visitaSchema = z.object({
+  pessoa: z.object({ nome: texto, papel: texto.optional(), imagem: midia }),
+  lugar: z.object({ nome: texto, imagem: midia }).optional(),
+  // Selo das lembranças no Arquivo, ex.: "contada em 2026 sobre 1998".
+  selo: texto,
+  // O que a pessoa diz quando o grupo chega e, com todas as lembranças abertas, na saída.
+  chegada: texto,
+  despedida: texto.optional(),
+  // Quando a prova não ajuda; e quando a contestação não desmente ("é assim que eu lembro").
+  // O servidor vai girando a lista. Nenhuma fala pode insinuar se a prova importa para o caso.
+  nao_ajuda: z.array(texto).min(1),
+  nao_desmente: z.array(texto).min(1),
+  // Na ordem em que a TV mostra.
+  lembrancas: z.array(lembrancaSchema).min(1),
+});
+
+export const rodadaSchema = z
+  .object({
+    numero: numeroRodada,
+    titulo: texto,
+    texto: texto.optional(),
+    // "No capítulo anterior": texto fixo para quem volta outro dia. Não cita pista, suspeito nem hora.
+    anterior: texto.optional(),
+    // Livre: "investigacao", "visita", "aparelho", "interrogatorio", "decisao"... Só "visita" muda as regras hoje; os outros jogam como investigação.
+    tipo: z.string().regex(/^[a-z0-9_-]+$/).max(24).default("investigacao"),
+    visita: visitaSchema.optional(),
+  })
+  .refine((r) => (r.tipo === "visita") === !!r.visita, "capítulo do tipo visita precisa do bloco 'visita', e só ele");
 
 export const casoSchema = z
   .object({
@@ -56,8 +115,8 @@ export const casoSchema = z
     suspeitos: z.array(opcao(idSuspeito)).min(3).max(6),
     armas: z.array(opcao(idArma)).min(3).max(6),
     locais: z.array(opcao(idLocal)).min(3).max(6),
-    rodadas: z.array(z.object({ numero: z.number().int().min(1).max(3), titulo: texto, texto: texto.optional() })).min(1).max(3),
-    // Em segundos. Sem este bloco, valem os tempos das regras.
+    rodadas: z.array(rodadaSchema).min(1),
+    // Em segundos ou "sem_limite". Sem este bloco, valem os tempos das regras.
     duracoes_s: duracoesSchema.optional(),
     evidencias: z.record(idEvidencia, evidenciaSchema),
     delegado: z.object({ nome: texto, imagem: midia, falas: z.array(falaDelegadoSchema) }),
@@ -76,9 +135,26 @@ export const casoSchema = z
       if (ids.has(f.id)) erro(`${f.id} repetida`);
       ids.add(f.id);
       if (f.pista && !c.evidencias[f.pista]) erro(`${f.id}: pista ${f.pista} não existe`);
+      const capitulo = /^rodada_(\d+)$/.exec(f.momento)?.[1];
+      if (capitulo && Number(capitulo) > n) erro(`${f.id}: rodada ${capitulo} não existe neste caso`);
+      if (capitulo && c.rodadas[Number(capitulo) - 1]?.visita) erro(`${f.id}: o delegado não fala durante a visita`);
     }
     const porPista = c.delegado.falas.filter((f) => f.pista).map((f) => f.pista);
     if (new Set(porPista).size !== porPista.length) erro("cada pista tem no máximo uma fala do delegado");
+    const lembrancas = new Set<string>();
+    c.rodadas.forEach((r, i) => {
+      if (!r.visita) return;
+      const tempo = c.duracoes_s?.rodadas[i];
+      if (tempo !== undefined && tempo !== "sem_limite") erro(`rodada ${r.numero}: visita não tem relógio, use "sem_limite"`);
+      const naMesa = (id: string) => !!c.evidencias[id] && c.evidencias[id].rodada <= r.numero;
+      for (const m of r.visita.lembrancas) {
+        if (lembrancas.has(m.id)) erro(`${m.id} repetida`);
+        lembrancas.add(m.id);
+        for (const p of [...m.abre, ...(m.correcao?.com ?? [])]) if (!c.evidencias[p]) erro(`${m.id}: pista ${p} não existe`);
+        if (!m.abre.some((p) => naMesa(p) && c.evidencias[p]!.tipo === "comum")) erro(`${m.id}: nenhuma prova comum disponível até a rodada ${r.numero} abre esta lembrança`);
+        if (m.correcao && !m.correcao.com.some(naMesa)) erro(`${m.id}: nenhuma prova disponível até a rodada ${r.numero} corrige esta lembrança`);
+      }
+    });
   });
 
 export const segredoSchema = z.object({
@@ -91,14 +167,18 @@ export const segredoSchema = z.object({
   }),
 });
 
-// grupos["3"] = 3 cadeiras; cada cadeira = [rodada1[], rodada2[], rodada3[]]. Cadeira = ordem de entrada.
+// grupos["3"] = 3 cadeiras; cada cadeira = uma lista por rodada: [rodada1[], rodada2[], ...]. Cadeira = ordem de entrada.
 export const distribuicaoSchema = z.object({
   caso: z.string().optional(),
   grupos: z.record(z.string().regex(/^[3-8]$/), z.array(z.array(z.array(z.string().regex(/^P\d+$/))))),
 });
 
 export type Caso = z.infer<typeof casoSchema>;
+export type Rodada = z.infer<typeof rodadaSchema>;
+export type Visita = z.infer<typeof visitaSchema>;
+export type Lembranca = z.infer<typeof lembrancaSchema>;
 export type Evidencia = z.infer<typeof evidenciaSchema>;
 export type FalaDelegado = z.infer<typeof falaDelegadoSchema>;
 export type Segredo = z.infer<typeof segredoSchema>;
+export type Duracao = z.infer<typeof duracao>;
 export type Distribuicao = z.infer<typeof distribuicaoSchema>;

@@ -8,6 +8,20 @@
       "when": 1797869530099,
       "tag": "0000_inicio",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797870535181,
+      "tag": "0001_caso_salvo",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797885255208,
+      "tag": "0002_capitulos_e_visita",
+      "breakpoints": true
     }
   ]
 }

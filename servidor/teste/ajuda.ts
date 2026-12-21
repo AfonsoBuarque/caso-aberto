@@ -32,6 +32,7 @@ export async function bancoDeTeste(nome: string) {
     escalaTempo: 1,
     pulsoMs: 200,
     tvCaiuMs: 400,
+    voltaSozinhaMs: 10 * 60_000,
     ...muda,
   });
   return { cfg, apagar: () => administrar(`drop database if exists ${banco} with (force)`) };
@@ -128,5 +129,5 @@ export async function abrirSala(s: Servidor, apelidos: string[], regras: "v1" | 
 /** Começa e espera a rodada 1. */
 export async function ateRodada1(tv: Aparelho<VisaoTv>, cel: Aparelho<VisaoCelular>[]) {
   await cel[0]!.fazer("sala:comecar");
-  for (const a of [tv, ...cel]) await a.ate((v) => v.partida.fase === "rodada_1", "a rodada 1");
+  for (const a of [tv, ...cel]) await a.ate((v) => v.partida.fase === "rodada" && v.partida.rodada === 1, "a rodada 1");
 }

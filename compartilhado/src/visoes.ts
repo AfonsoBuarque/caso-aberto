@@ -1,16 +1,49 @@
 // O que cada tela recebe. O servidor monta uma visão por aparelho: a TV vê o que é público,
 // cada celular vê o público mais o que é só dele. A solução só aparece em `revelacao`.
-import type { Etiqueta, ExpressaoDelegado, Fase, VersaoRegras } from "./regras.ts";
+import type { Etiqueta, ExpressaoDelegado, Fase, MotivoVisita, VersaoRegras } from "./regras.ts";
 
 export interface Relogio {
   fase: Fase;
-  /** Hora do servidor (ms desde 1970) em que a fase acaba; null quando a fase não tem relógio. */
+  /** Hora do servidor (ms desde 1970) em que a fase acaba; null quando está parada ou não tem relógio. */
   terminaEm: number | null;
   /** Hora do servidor no envio. A tela calcula a diferença para o próprio relógio. */
   agora: number;
-  /** Tempo que faltava quando pausou (pausa técnica ou TV fora). */
+  /** Tempo que faltava quando pausou. */
   restanteMs: number | null;
-  pausa: "nao" | "tv_caiu" | "tecnica";
+  /** O caso deixou esta fase sem relógio: acaba quando todos os presentes tocam em "Pronto". */
+  semLimite: boolean;
+  /**
+   * "tv_caiu" e "tecnica" voltam sozinhas quando a TV reconecta.
+   * "guardada": o grupo pausou, ou o caso foi reaberto; só volta quando a maioria dos presentes aceita.
+   */
+  pausa: "nao" | "tv_caiu" | "tecnica" | "guardada";
+}
+
+/** Votação de pausa em aberto. Existe quando alguém pediu para pausar, e sempre que o caso está guardado. */
+export interface VotacaoPausa {
+  para: "pausar" | "continuar";
+  /** Mesas que já aceitaram. */
+  mesas: number[];
+  /** Quantas precisam aceitar, com quem está presente agora. */
+  precisa: number;
+}
+
+/** Uma linha de "Continuar um caso", na TV. */
+export interface PartidaSalva {
+  id: string;
+  codigo: string;
+  titulo: string;
+  exemplo: boolean;
+  detetives: Array<{ mesa: number; apelido: string; iniciais: string; avatar: string }>;
+  /** Última jogada de alguém (ms desde 1970, hora do servidor). */
+  ultimaEm: number;
+  criadaEm: number;
+  /** Onde parou. `tituloRodada` é o nome dado pelo caso. */
+  onde: { fase: Fase; rodada: number | null; totalRodadas: number; tituloRodada: string | null };
+  /** Já tem uma TV ligada nela. */
+  emUso: boolean;
+  /** Preenchido quando não dá para abrir (ex.: a pasta do caso sumiu). A partida continua salva. */
+  impedimento: string | null;
 }
 
 export interface OpcaoPublica {
@@ -30,6 +63,9 @@ export interface PistaPublica {
   imagem?: string;
   /** Pessoal compartilhada: mesa que compartilhou. */
   compartilhadaPorMesa?: number;
+  /** Rótulos do caso: "foto", "laudo", "email"... e "1998" ou "2026". */
+  formato?: string;
+  epoca?: string;
 }
 
 export interface RecadoDelegado {
@@ -115,17 +151,77 @@ export interface Revelacao {
   }>;
 }
 
+/** `prova` é o id do item que trouxe aquela versão; null quando a lembrança abriu com a última dica. */
+export interface VersaoLembranca {
+  texto: string;
+  prova: string | null;
+}
+
+export interface Votos {
+  mesas: number[];
+  /** Quantas precisam aceitar, com quem está presente agora. */
+  precisa: number;
+}
+
+/**
+ * A visita, igual na TV e nos celulares. Nada aqui diz se uma prova ajudou, qual serviria
+ * ou se uma lembrança tem erro: a diferença só aparece na fala.
+ */
+export interface VisaoVisita {
+  pessoa: { nome: string; papel?: string; imagem?: string };
+  lugar: { nome: string; imagem?: string } | null;
+  selo: string;
+  /** A última fala da pessoa; null enquanto ela está lembrando. */
+  fala: { id: string; texto: string } | null;
+  /** Hora do servidor em que sai o resultado da prova, da contestação ou da dica; null fora disso. Até lá, nada novo é aceito. */
+  lembrandoAte: number | null;
+  lembrancas: Array<{
+    id: string;
+    numero: number;
+    comeco: string;
+    estado: "fechada" | "aberta";
+    /** Aberta: 1. Corrigida: 2, a mais nova por último. */
+    versoes: VersaoLembranca[];
+    /** Provas que já não ajudaram nesta lembrança. Mostrar de novo é recusado. */
+    tentadas: string[];
+    /** `textos`: as dicas já dadas, para reler. */
+    dica: Votos & { liberada: boolean; usadas: number; textos: string[] };
+  }>;
+  /** Fala de saída; só com todas as lembranças abertas (é quando o "Pronto" aparece). */
+  despedida: string | null;
+  vezMesa: number;
+  /** Votos dos outros para passar a vez de quem emperrou. */
+  passar: Votos;
+  /** A última prova na mesa. motivo null = contestação. */
+  mostrada: { item: string; porMesa: number; lembrancaId: string; motivo: MotivoVisita | null; em: number } | null;
+  contestacao: { restam: number; proposta: ({ lembrancaId: string; item: string; porMesa: number } & Votos) | null };
+}
+
+/** Continua no Arquivo depois da visita e pode ir para o mural (mural:prender com este id). */
+export interface LembrancaNoArquivo {
+  id: string;
+  rodada: number;
+  titulo: string;
+  epoca?: string;
+  pessoa: string;
+  selo: string;
+  comeco: string;
+  versoes: VersaoLembranca[];
+}
+
 export interface VisaoComum {
   seq: number;
   partida: {
     codigo: string;
     fase: Fase;
+    /** Número do capítulo; null fora da fase "rodada". */
     rodada: number | null;
     totalRodadas: number;
     regras: VersaoRegras;
     exemplo: boolean;
   };
   relogio: Relogio;
+  votacaoPausa: VotacaoPausa | null;
   caso: {
     titulo: string;
     abertura: { texto: string; imagem?: string };
@@ -133,22 +229,25 @@ export interface VisaoComum {
     suspeitos: OpcaoPublica[];
     armas: OpcaoPublica[];
     locais: OpcaoPublica[];
-    rodadas: Array<{ numero: number; titulo: string; texto?: string }>;
+    /** Só os capítulos que já começaram. `tipo`: "investigacao", "visita"... */
+    rodadas: Array<{ numero: number; titulo: string; texto?: string; anterior?: string; tipo: string }>;
     delegado: { nome: string; imagem?: string };
   };
   mesas: MesaPublica[];
   /** Pistas comuns já liberadas. */
   comuns: PistaPublica[];
   /** Arquivo do caso: pistas pessoais compartilhadas e recados do delegado. */
-  arquivo: { pistas: PistaPublica[]; recados: RecadoDelegado[] };
+  arquivo: { pistas: PistaPublica[]; recados: RecadoDelegado[]; lembrancas: LembrancaNoArquivo[] };
   mural: { cartoes: CartaoMural[]; ligacoes: LigacaoMural[]; pedidos: PedidoDesfazer[]; travado: boolean };
+  /** Só durante um capítulo do tipo "visita". */
+  visita: VisaoVisita | null;
   delegado: DelegadoNaTela | null;
   revelacao: Revelacao | null;
 }
 
 export interface VisaoTv extends VisaoComum {
   papel: "tv";
-  /** Só na entrada. */
+  /** Na entrada e com o caso guardado: o QR leva o IP de agora, para quem volta. */
   entrada: { enderecoQr: string; qrSvg: string; avisoEndereco: string | null } | null;
 }
 

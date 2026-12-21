@@ -25,13 +25,22 @@ export function idValidoDeCaso(id: string) {
 
 export function carregarCaso(casosDir: string, casoId: string): Promise<CasoCarregado> {
   if (!idValidoDeCaso(casoId)) return Promise.reject(new Error(`id de caso inválido: ${casoId}`));
-  let p = cache.get(casoId);
+  const chave = `${casosDir}:${casoId}`;
+  let p = cache.get(chave);
   if (!p) {
     p = ler(casosDir, casoId);
-    p.catch(() => cache.delete(casoId));
-    cache.set(casoId, p);
+    p.catch(() => cache.delete(chave));
+    cache.set(chave, p);
   }
   return p;
+}
+
+/** Na subida do servidor: lê os arquivos de novo. */
+export const esquecerCasos = () => cache.clear();
+
+/** O caso como estava quando a partida começou (partida.caso_dados). */
+export function casoDaCopia(casosDir: string, casoId: string, versao: string, dados: { caso: unknown; distribuicao: unknown }): CasoCarregado {
+  return montar(path.join(casosDir, casoId, "jogo"), casoSchema.parse(dados.caso), distribuicaoSchema.parse(dados.distribuicao), versao);
 }
 
 async function ler(casosDir: string, casoId: string): Promise<CasoCarregado> {
@@ -41,11 +50,14 @@ async function ler(casosDir: string, casoId: string): Promise<CasoCarregado> {
   if (caso.id !== casoId) throw new Error(`caso.json diz id "${caso.id}", mas a pasta é "${casoId}"`);
   const distribuicao = distribuicaoSchema.parse(JSON.parse(await readFile(path.join(pasta, "distribuicao.json"), "utf8")));
   conferirDistribuicao(caso, distribuicao);
+  return montar(pasta, caso, distribuicao, createHash("sha256").update(bruto).digest("hex").slice(0, 12));
+}
 
+function montar(pasta: string, caso: Caso, distribuicao: Distribuicao, versao: string): CasoCarregado {
   const midiaPorCaminho = new Map<string, string>();
   const registrar = (rel?: string) => {
     if (!rel || midiaPorCaminho.has(rel)) return;
-    const id = "m-" + createHash("sha256").update(`${sal}:${casoId}:${rel}`).digest("base64url").slice(0, 16);
+    const id = "m-" + createHash("sha256").update(`${sal}:${pasta}:${rel}`).digest("base64url").slice(0, 16);
     midiaPorCaminho.set(rel, id);
     arquivosDeMidia.set(id, path.join(pasta, rel));
   };
@@ -55,7 +67,6 @@ async function ler(casosDir: string, casoId: string): Promise<CasoCarregado> {
   for (const o of [...caso.suspeitos, ...caso.armas, ...caso.locais]) registrar(o.imagem);
   for (const e of Object.values(caso.evidencias)) registrar(e.imagem);
 
-  const versao = createHash("sha256").update(bruto).digest("hex").slice(0, 12);
   return { caso, distribuicao, versao, pasta, midiaPorCaminho };
 }
 

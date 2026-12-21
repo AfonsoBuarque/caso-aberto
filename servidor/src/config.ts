@@ -19,6 +19,8 @@ export interface Config {
   pulsoMs: number;
   /** Sem a TV por este tempo, o relógio para. */
   tvCaiuMs: number;
+  /** Parada maior que isto (outro dia) não volta sozinha: o caso fica guardado até a maioria aceitar. */
+  voltaSozinhaMs: number;
 }
 
 export function lerConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -35,5 +37,6 @@ export function lerConfig(env: NodeJS.ProcessEnv = process.env): Config {
     escalaTempo: Number(env.ESCALA_TEMPO ?? 1),
     pulsoMs: 5000,
     tvCaiuMs: 10_000,
+    voltaSozinhaMs: 10 * 60_000,
   };
 }

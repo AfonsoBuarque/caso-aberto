@@ -17,9 +17,10 @@ import { esquema as t } from "./db/index.ts";
 import type { Aparelho, Detetive } from "./db/esquema.ts";
 import { enderecoDaSala } from "./endereco.ts";
 import * as acoes from "./jogo/acoes.ts";
-import { ErroJogo, type Ctx } from "./jogo/contexto.ts";
+import * as visita from "./jogo/visita.ts";
+import { ErroJogo, recarregar, type Ctx } from "./jogo/contexto.ts";
 import type { Motor, Saida, Sala } from "./jogo/motor.ts";
-import { delegadoNaTela, formatarCodigoVolta, relogio, visaoCelular, visaoTv } from "./jogo/visao.ts";
+import { delegadoNaTela, formatarCodigoVolta, relogio, mostraQr, visaoCelular, visaoTv } from "./jogo/visao.ts";
 
 interface Sessao {
   salaId: string;
@@ -54,7 +55,7 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
     if (!sessao) return;
     if (sessao.papel === "tv") {
       const entrada =
-        s.e.partida.fase === "entrada"
+        mostraQr(s.e)
           ? await enderecoDaSala({ codigo: s.e.partida.codigo, hostDaTv: soq.data.host, arquivo: cfg.enderecoArquivo, portaPublica: cfg.portaPublica })
           : null;
       soq.emit("estado", visaoTv(s.c, s.e, Date.now(), s.revelacao, entrada));
@@ -95,12 +96,12 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
   };
   motor.saida = saida;
 
-  // Na tela de entrada, se o endereço da máquina mudou (./jogo.sh ip), a TV troca o QR sozinha.
+  // Com o QR na tela, se o endereço da máquina mudou (./jogo.sh ip), a TV troca o QR sozinha.
   const ultimoQr = new Map<string, string>();
   const conferirQr = setInterval(async () => {
     for (const soq of io.sockets.sockets.values()) {
       const s = soq.data.sessao?.papel === "tv" ? motor.salas.get(soq.data.sessao.salaId) : undefined;
-      if (!s || s.e.partida.fase !== "entrada") {
+      if (!s || !mostraQr(s.e)) {
         ultimoQr.delete(soq.id);
         continue;
       }
@@ -124,7 +125,7 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
       if (typeof token === "string" && token) {
         const [a] = await motor.db.select().from(t.aparelho).where(eq(t.aparelho.token, token));
         if (a?.substituidoEm) soq.data.recusa = { evento: "substituida" };
-        else if (!a || !motor.salas.has(a.partidaId)) soq.data.recusa = { evento: "invalida", motivo: "Essa partida não existe mais." };
+        else if (!a || !motor.salas.has(a.partidaId)) soq.data.recusa = { evento: "invalida", motivo: a && motor.impedidas.has(a.partidaId) ? ERROS.partida_impedida : ERROS.partida_nao_existe };
         else soq.data.sessao = sessaoDe(a);
       }
       segue();
@@ -136,11 +137,10 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
 
   const sessaoDe = (a: Aparelho): Sessao => ({ salaId: a.partidaId, aparelhoId: a.id, papel: a.papel, detetiveId: a.detetiveId });
 
-  /** Uma mesa, um aparelho: quem chega por último fica; o outro é avisado. */
+  /** Uma mesa, um aparelho, e uma TV por partida: quem chega por último fica; o outro é avisado. */
   function tirarOutros(soq: Soquete, sessao: Sessao) {
-    if (sessao.papel !== "celular") return;
     for (const outro of daSala(sessao.salaId)) {
-      if (outro.id === soq.id || outro.data.sessao!.detetiveId !== sessao.detetiveId) continue;
+      if (outro.id === soq.id || outro.data.sessao!.detetiveId !== sessao.detetiveId) continue; // TV: os dois nulos
       outro.data.sessao = undefined;
       outro.emit("sessao:substituida");
     }
@@ -166,9 +166,9 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
       const comSinal = ligado();
       await acoes.sinal(ctx, detetiveId, comSinal);
       // v2: quem perde o sinal deixa de travar o "Pronto" dos outros.
-      if (!comSinal && ctx.e.partida.regras === "v2") {
-        ctx.e.detetives.find((d) => d.id === detetiveId)!.comSinal = false;
-        await acoes.fecharRodadaSeTodosProntos(ctx, cfg.casosDir);
+      if (!comSinal && ctx.e.partida.regras === "v2" && ctx.e.partida.pausa !== "guardada") {
+        await recarregar(ctx);
+        await acoes.avancarSeTodosDecidiram(ctx, cfg.casosDir);
       }
     });
   }
@@ -219,15 +219,32 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
         const { sala, aparelho } = reaproveita
           ? { sala: atual, aparelho: await aparelhoPorId(soq.data.sessao!.aparelhoId) }
           : await motor.criarPartida(d);
-        soq.data.sessao = sessaoDe(aparelho);
-        const { enderecoQr } = await enderecoDaSala({
-          codigo: sala.e.partida.codigo,
-          hostDaTv: soq.data.host,
-          arquivo: cfg.enderecoArquivo,
-          portaPublica: cfg.portaPublica,
-        });
-        setImmediate(() => void mandarEstado(sala, soq));
-        return { ok: true, seq: sala.e.partida.seq, token: aparelho.token, codigo: sala.e.partida.codigo, enderecoQr };
+        return assumirTv(soq, sala, aparelho);
+      }
+
+      case "partidas:listar":
+        naoCelular(soq);
+        return { ok: true, partidas: await motor.listar() };
+
+      case "tv:continuar": {
+        naoCelular(soq);
+        const { sala, aparelho } = await motor.continuar((dados as Dados<"tv:continuar">).partidaId);
+        return assumirTv(soq, sala, aparelho);
+      }
+
+      case "partida:apagar": {
+        naoCelular(soq);
+        const d = dados as Dados<"partida:apagar">;
+        await motor.apagar(d.partidaId, d.codigo);
+        return { ok: true };
+      }
+
+      case "tv:codigo_volta": {
+        const s = salaDe(soq, "tv");
+        const d = s.e.detetives.find((x) => x.mesa === (dados as Dados<"tv:codigo_volta">).mesa);
+        if (!d) throw new ErroJogo("sem_sessao");
+        if (d.comSinal) throw new ErroJogo("mesa_ocupada");
+        return { ok: true, codigoVolta: formatarCodigoVolta(d.codigoVolta) };
       }
 
       case "sala:entrar": {
@@ -315,11 +332,44 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
         return acoes.desfazer(c, eu, d.alvo, d.id);
       },
       "mural:confirmar": (c) => acoes.confirmar(c, eu, (dados as Dados<"mural:confirmar">).pedidoId),
+      "pausa:votar": (c) => {
+        const d = dados as Dados<"pausa:votar">;
+        return acoes.votarPausa(c, eu, d.para, d.quero);
+      },
+      "visita:mostrar": (c) => visita.mostrar(c, eu, dados as Dados<"visita:mostrar">),
+      "visita:passar": (c) => visita.passar(c, eu, (dados as Dados<"visita:passar">).quero),
+      "visita:pedir_dica": (c) => {
+        const d = dados as Dados<"visita:pedir_dica">;
+        return visita.pedirDica(c, eu, d.lembrancaId, d.quero);
+      },
+      "visita:propor_contestacao": (c) => visita.proporContestacao(c, eu, dados as Dados<"visita:propor_contestacao">),
+      "visita:votar_contestacao": (c) => visita.votarContestacao(c, eu, (dados as Dados<"visita:votar_contestacao">).quero),
       "acusacao:marcar": (c) => acoes.marcar(c, eu, dados as Dados<"acusacao:marcar">),
       "acusacao:confirmar": (c) => acoes.lacrar(c, eu, cfg.casosDir),
     };
-    const { seq, resultado } = await motor.jogar(s, { tipo: nome, autorId: eu, aparelhoId, idCliente, dados }, fazer[nome]!);
+    const { seq, resultado } = await motor.jogar(s, { tipo: nome, autorId: eu, aparelhoId, idCliente, dados }, (c) => {
+      if (c.e.partida.pausa === "guardada" && nome !== "pausa:votar") throw new ErroJogo("pausada");
+      return fazer[nome]!(c);
+    });
     return { ok: true, seq, ...((resultado as object | null | undefined) ?? {}) };
+  }
+
+  const naoCelular = (soq: Soquete) => {
+    if (soq.data.sessao?.papel === "celular") throw new ErroJogo("so_tv");
+  };
+
+  /** Esta tela vira a TV da partida; outra TV da mesma partida é avisada. */
+  async function assumirTv(soq: Soquete, sala: Sala, aparelho: Aparelho) {
+    soq.data.sessao = sessaoDe(aparelho);
+    tirarOutros(soq, soq.data.sessao);
+    const { enderecoQr } = await enderecoDaSala({
+      codigo: sala.e.partida.codigo,
+      hostDaTv: soq.data.host,
+      arquivo: cfg.enderecoArquivo,
+      portaPublica: cfg.portaPublica,
+    });
+    setImmediate(() => void mandarEstado(sala, soq));
+    return { ok: true, seq: sala.e.partida.seq, partidaId: sala.id, token: aparelho.token, codigo: sala.e.partida.codigo, enderecoQr };
   }
 
   const cadeira = (d: Detetive, a: Aparelho) => ({ token: a.token, detetiveId: d.id, mesa: d.mesa, codigoVolta: formatarCodigoVolta(d.codigoVolta) });

@@ -20,19 +20,18 @@ import {
   uuid,
   check,
 } from "drizzle-orm/pg-core";
-import { ETIQUETAS, FASES, VERSOES_REGRAS } from "@caso-aberto/compartilhado";
+import { ETIQUETAS, FASES, MOTIVOS_VISITA, VERSOES_REGRAS, type Caso, type Distribuicao } from "@caso-aberto/compartilhado";
 
 const quando = (nome: string) => timestamp(nome, { withTimezone: true, mode: "date" });
 const agora = (nome: string) => quando(nome).notNull().defaultNow();
 const chave = () => uuid("id").primaryKey().defaultRandom();
 
-export const faseEnum = pgEnum("fase", FASES);
-export const pausaEnum = pgEnum("pausa", ["nao", "tv_caiu", "tecnica"]);
+export const pausaEnum = pgEnum("pausa", ["nao", "tv_caiu", "tecnica", "guardada"]);
 export const regrasEnum = pgEnum("regras_versao", VERSOES_REGRAS);
 export const situacaoEnum = pgEnum("situacao_mesa", ["ativa", "saiu", "assistindo"]);
 export const papelEnum = pgEnum("papel_aparelho", ["tv", "celular"]);
 export const etiquetaEnum = pgEnum("etiqueta", ETIQUETAS);
-export const viaEnum = pgEnum("via_compartilhamento", ["botao", "mural"]);
+export const viaEnum = pgEnum("via_compartilhamento", ["botao", "mural", "visita"]);
 export const alvoEnum = pgEnum("alvo_mural", ["cartao", "ligacao"]);
 export const motivoDelegadoEnum = pgEnum("motivo_delegado", ["abertura", "rodada", "acusacao", "pista"]);
 
@@ -43,8 +42,15 @@ export const partida = pgTable(
     codigo: text("codigo").notNull(),
     casoId: text("caso_id").notNull(),
     casoVersao: text("caso_versao").notNull(),
+    // Cópia de caso.json e distribuicao.json (sem a solução): o caso salvo continua com a história
+    // com que começou, mesmo que os arquivos mudem depois.
+    casoDados: jsonb("caso_dados").$type<{ caso: Caso; distribuicao: Distribuicao }>(),
     regras: regrasEnum("regras_versao").notNull().default("v1"),
-    fase: faseEnum("fase").notNull().default("entrada"),
+    fase: text("fase", { enum: FASES }).notNull().default("entrada"),
+    // Número do capítulo na fase "rodada"; nulo nas outras. A quantidade vem do arquivo do caso.
+    rodada: integer("rodada"),
+    // De quem é a vez (visita). Continua de onde parou no capítulo seguinte que tiver vez.
+    vezMesa: smallint("vez_mesa"),
     pausa: pausaEnum("pausa").notNull().default("nao"),
     seq: integer("seq").notNull().default(0),
     // Multiplica todos os tempos (1 = normal). Só para testes.
@@ -54,6 +60,8 @@ export const partida = pgTable(
     criadaEm: agora("criada_em"),
     iniciadaEm: quando("iniciada_em"),
     encerradaEm: quando("encerrada_em"),
+    // Na lixeira: some de vez 7 dias depois.
+    apagadaEm: quando("apagada_em"),
   },
   (t) => [
     uniqueIndex("partida_codigo_aberta").on(t.codigo).where(sql`${t.fase} not in ('encerrada', 'abandonada')`),
@@ -107,15 +115,18 @@ export const rodada = pgTable(
   {
     id: chave(),
     partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
-    fase: faseEnum("fase").notNull(),
-    duracaoMs: integer("duracao_ms").notNull(),
+    fase: text("fase", { enum: FASES }).notNull(),
+    // Capítulo; 0 na abertura, na acusação e na revelação.
+    numero: integer("numero").notNull().default(0),
+    // Nulos: fase sem limite de tempo.
+    duracaoMs: integer("duracao_ms"),
     comecouEm: agora("comecou_em"),
-    terminaEm: quando("termina_em").notNull(),
+    terminaEm: quando("termina_em"),
     restanteMsNaPausa: integer("restante_ms_na_pausa"),
     terminouEm: quando("terminou_em"),
     motivoFim: text("motivo_fim"),
   },
-  (t) => [uniqueIndex("rodada_fase").on(t.partidaId, t.fase)],
+  (t) => [uniqueIndex("rodada_fase").on(t.partidaId, t.fase, t.numero)],
 );
 
 export const pronto = pgTable(
@@ -127,6 +138,17 @@ export const pronto = pgTable(
     em: agora("em"),
   },
   (t) => [primaryKey({ columns: [t.rodadaId, t.detetiveId] }), index("pronto_partida").on(t.partidaId)],
+);
+
+// Quem aceitou pausar (com o jogo correndo) ou continuar (com o caso guardado). Zera a cada mudança.
+export const pausaVoto = pgTable(
+  "pausa_voto",
+  {
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    detetiveId: uuid("detetive_id").notNull().references(() => detetive.id, { onDelete: "cascade" }),
+    em: agora("em"),
+  },
+  (t) => [primaryKey({ columns: [t.partidaId, t.detetiveId] })],
 );
 
 // Só pistas pessoais. As comuns vêm do arquivo do caso e da fase.
@@ -278,11 +300,52 @@ export const delegadoFala = pgTable(
   (t) => [uniqueIndex("delegado_fala_unica").on(t.partidaId, t.falaId)],
 );
 
+// Tudo o que aconteceu com as lembranças de uma visita: prova mostrada, contestação e dica.
+// O que está aberto, corrigido e já tentado sai daqui. `resultado` nunca vai para as telas.
+export const visitaAcao = pgTable(
+  "visita_acao",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    rodada: integer("rodada").notNull(),
+    lembrancaId: text("lembranca_id").notNull(),
+    tipo: text("tipo", { enum: ["mostrar", "contestar", "dica"] }).notNull(),
+    // Quem mostrou ou propôs; nulo na dica, que é do grupo.
+    detetiveId: uuid("detetive_id").references(() => detetive.id, { onDelete: "cascade" }),
+    item: text("item"),
+    motivo: text("motivo", { enum: MOTIVOS_VISITA }),
+    // Nulo: contestação proposta, ainda em votação.
+    mostradaEm: quando("mostrada_em"),
+    // Nulo com mostrada_em preenchido: a pessoa está lembrando.
+    resolvidaEm: quando("resolvida_em"),
+    resultado: text("resultado", { enum: ["abriu", "corrigiu", "dica", "nada"] }),
+    fala: text("fala"),
+  },
+  (t) => [
+    index("visita_acao_partida").on(t.partidaId),
+    // Uma prova na mesa por vez, e uma proposta por vez.
+    uniqueIndex("visita_acao_pendente").on(t.partidaId).where(sql`${t.mostradaEm} is not null and ${t.resolvidaEm} is null`),
+    uniqueIndex("visita_acao_proposta").on(t.partidaId).where(sql`${t.mostradaEm} is null`),
+  ],
+);
+
+// Votos em aberto na visita. assunto: "passar", "contestar" ou "dica:<lembrança>".
+export const visitaVoto = pgTable(
+  "visita_voto",
+  {
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    detetiveId: uuid("detetive_id").notNull().references(() => detetive.id, { onDelete: "cascade" }),
+    assunto: text("assunto").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.partidaId, t.detetiveId, t.assunto] })],
+);
+
 export type Partida = typeof partida.$inferSelect;
 export type Detetive = typeof detetive.$inferSelect;
 export type Aparelho = typeof aparelho.$inferSelect;
 export type Rodada = typeof rodada.$inferSelect;
 export type Pronto = typeof pronto.$inferSelect;
+export type PausaVoto = typeof pausaVoto.$inferSelect;
 export type EvidenciaEntregue = typeof evidenciaEntregue.$inferSelect;
 export type MuralCartao = typeof muralCartao.$inferSelect;
 export type MuralLigacao = typeof muralLigacao.$inferSelect;
@@ -290,3 +353,5 @@ export type MuralPedido = typeof muralPedido.$inferSelect;
 export type Acusacao = typeof acusacao.$inferSelect;
 export type Pontuacao = typeof pontuacao.$inferSelect;
 export type DelegadoFala = typeof delegadoFala.$inferSelect;
+export type VisitaAcao = typeof visitaAcao.$inferSelect;
+export type VisitaVoto = typeof visitaVoto.$inferSelect;

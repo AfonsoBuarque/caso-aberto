@@ -7,14 +7,23 @@
 // número se o pedido ficar sem resposta; o servidor não aplica duas vezes. Não use crypto.randomUUID
 // (não existe em página http).
 import { z } from "zod";
-import { ETIQUETAS, VERSOES_REGRAS } from "./regras.ts";
-import type { DelegadoNaTela, Relogio, Visao } from "./visoes.ts";
+import { ETIQUETAS, MOTIVOS_VISITA, VERSOES_REGRAS } from "./regras.ts";
+import type { DelegadoNaTela, PartidaSalva, Relogio, Visao } from "./visoes.ts";
 
 const base = { idCliente: z.number().int().positive().optional() };
 const id = z.string().min(1).max(64);
 
 export const pedidos = {
   "tv:criar_partida": z.object({ ...base, casoId: z.string().optional(), regras: z.enum(VERSOES_REGRAS).optional() }),
+  // "Continuar um caso": só de uma tela que não seja celular de detetive.
+  "partidas:listar": z.object({}).optional(),
+  "tv:continuar": z.object({ ...base, partidaId: id }),
+  // Apaga para sempre. `codigo` é o da sala, mostrado na lista: prova que a pessoa confirmou a partida certa.
+  "partida:apagar": z.object({ ...base, partidaId: id, codigo: z.string().trim().toUpperCase().length(4) }),
+  // Para quem perdeu o código de volta: a TV mostra o da cadeira vazia.
+  "tv:codigo_volta": z.object({ ...base, mesa: z.number().int().min(1).max(8) }),
+  // Toque de cada um. Pausar vale com metade dos presentes; continuar, com mais da metade. `quero: false` tira o próprio voto.
+  "pausa:votar": z.object({ ...base, para: z.enum(["pausar", "continuar"]), quero: z.boolean().default(true) }),
   "sala:entrar": z.object({
     ...base,
     codigo: z.string().trim().toUpperCase().length(4),
@@ -37,6 +46,16 @@ export const pedidos = {
   "mural:posicoes": z.object({
     cartoes: z.array(z.object({ id, x: z.number().min(0).max(1), y: z.number().min(0).max(1) })).max(12),
   }),
+  // Capítulo do tipo "visita". Quem está na vez mostra uma prova do Arquivo para uma lembrança fechada.
+  "visita:mostrar": z.object({ ...base, lembrancaId: id, item: id, motivo: z.enum(MOTIVOS_VISITA) }),
+  // Quem está na vez passa na hora. Dos outros, é voto: mais da metade deles.
+  "visita:passar": z.object({ ...base, quero: z.boolean().default(true) }),
+  // Metade dos presentes.
+  "visita:pedir_dica": z.object({ ...base, lembrancaId: id, quero: z.boolean().default(true) }),
+  // Qualquer presente propõe e já vota. Não gasta a vez. Proposta nova troca a que está aberta.
+  "visita:propor_contestacao": z.object({ ...base, lembrancaId: id, item: id }),
+  // Mais da metade dos presentes. Sem nenhum voto, a proposta cai.
+  "visita:votar_contestacao": z.object({ ...base, quero: z.boolean().default(true) }),
   "acusacao:marcar": z.object({
     ...base,
     suspeito: z.string().nullable().optional(),
@@ -60,6 +79,7 @@ export interface RespostaEntrada {
   codigoVolta: string;
 }
 export interface RespostaCriarPartida {
+  partidaId: string;
   token: string;
   codigo: string;
   enderecoQr: string;
@@ -70,6 +90,11 @@ type Ack<T = {}> = (r: Resposta<T>) => void;
 /** Do aparelho para o servidor. */
 export interface EventosDoCliente {
   "tv:criar_partida": (d: Pedido<"tv:criar_partida">, ack: Ack<RespostaCriarPartida>) => void;
+  "partidas:listar": (d: Pedido<"partidas:listar">, ack: Ack<{ partidas: PartidaSalva[] }>) => void;
+  "tv:continuar": (d: Pedido<"tv:continuar">, ack: Ack<RespostaCriarPartida>) => void;
+  "partida:apagar": (d: Pedido<"partida:apagar">, ack: Ack) => void;
+  "tv:codigo_volta": (d: Pedido<"tv:codigo_volta">, ack: Ack<{ codigoVolta: string }>) => void;
+  "pausa:votar": (d: Pedido<"pausa:votar">, ack: Ack) => void;
   "sala:entrar": (d: Pedido<"sala:entrar">, ack: Ack<RespostaEntrada>) => void;
   "sala:recuperar": (d: Pedido<"sala:recuperar">, ack: Ack<RespostaEntrada>) => void;
   "sala:comecar": (d: Pedido<"sala:comecar">, ack: Ack) => void;
@@ -80,6 +105,11 @@ export interface EventosDoCliente {
   "mural:desfazer": (d: Pedido<"mural:desfazer">, ack: Ack<{ pedidoId?: string; desfeito: boolean }>) => void;
   "mural:confirmar": (d: Pedido<"mural:confirmar">, ack: Ack) => void;
   "mural:posicoes": (d: Pedido<"mural:posicoes">, ack: Ack) => void;
+  "visita:mostrar": (d: Pedido<"visita:mostrar">, ack: Ack) => void;
+  "visita:passar": (d: Pedido<"visita:passar">, ack: Ack) => void;
+  "visita:pedir_dica": (d: Pedido<"visita:pedir_dica">, ack: Ack) => void;
+  "visita:propor_contestacao": (d: Pedido<"visita:propor_contestacao">, ack: Ack) => void;
+  "visita:votar_contestacao": (d: Pedido<"visita:votar_contestacao">, ack: Ack) => void;
   "acusacao:marcar": (d: Pedido<"acusacao:marcar">, ack: Ack) => void;
   "acusacao:confirmar": (d: Pedido<"acusacao:confirmar">, ack: Ack) => void;
   "anotacoes:salvar": (d: Pedido<"anotacoes:salvar">, ack: Ack) => void;
@@ -97,7 +127,17 @@ export type TipoAviso =
   | "mural_pedido"
   | "acusacao_confirmada"
   | "falta_1_min"
-  | "delegado_arquivado";
+  | "pausa_votou"
+  | "pausa_mudou"
+  | "delegado_arquivado"
+  /** dados: { item, lembrancaId }. Prova na mesa: a pessoa está lembrando. */
+  | "visita_mostrou"
+  /** A pessoa falou. Nunca diz se a prova ajudou. */
+  | "visita_falou"
+  /** mesa: de quem é a vez agora. */
+  | "visita_vez"
+  /** Mudou algum voto da visita. */
+  | "visita_votou";
 
 export interface Aviso {
   seq: number;
@@ -115,7 +155,10 @@ export interface EventosDoServidor {
   relogio: (r: Relogio) => void;
   /** Delegado Chefe entra na TV. Também vem em `estado.delegado` enquanto estiver na tela. */
   "delegado:aparece": (d: DelegadoNaTela) => void;
-  /** Outra aba ou outro aparelho assumiu esta mesa. Não reconectar sozinho. */
+  /**
+   * Outra aba ou outro aparelho assumiu esta mesa (ou esta TV). Não reconectar sozinho.
+   * Na TV, "usar esta janela" é um novo "tv:continuar" com o partidaId.
+   */
   "sessao:substituida": () => void;
   /** Token desconhecido ou partida apagada: apagar o token e voltar à tela de entrada. */
   "sessao:invalida": (motivo: string) => void;
@@ -126,7 +169,13 @@ export const ERROS = {
   sem_sessao: "Este aparelho não está em uma partida.",
   sala_nao_existe: "Não achei uma partida com esse código.",
   sala_cheia: "A sala já tem 8 detetives.",
-  entrada_fechada: "A partida já começou; não dá mais para entrar.",
+  entrada_fechada: "A partida já começou. Se você já estava nela, use o seu código de volta.",
+  partida_nao_existe: "Essa partida não está mais salva.",
+  partida_em_uso: "Essa partida está aberta em uma TV. Feche lá antes de apagar.",
+  partida_impedida: "Essa partida está salva, mas não dá para abrir agora.",
+  codigo_nao_confere: "O código não é o dessa partida. Nada foi apagado.",
+  pausada: "O caso está guardado. A maioria precisa tocar em Continuar.",
+  mesa_ocupada: "Essa cadeira está com sinal: o código aparece no próprio celular.",
   apelido_repetido: "Já tem um detetive com esse apelido.",
   apelido_sem_letra: "O apelido precisa ter pelo menos uma letra.",
   iniciais_repetidas: "As iniciais desse apelido ficam iguais às de outro detetive. Mude um pouco o apelido.",
@@ -152,6 +201,17 @@ export const ERROS = {
   mesmo_detetive: "Outro detetive precisa confirmar.",
   mural_travado: "O mural está travado na acusação.",
   opcao_desconhecida: "Opção desconhecida.",
+  nao_e_sua_vez: "Agora é a vez de outro detetive.",
+  lembrando: "Espere: a pessoa está lembrando.",
+  lembranca_desconhecida: "Lembrança desconhecida.",
+  lembranca_aberta: "Essa lembrança já voltou.",
+  lembranca_fechada: "Essa lembrança ainda não voltou.",
+  prova_indisponivel: "Essa prova ainda não está no Arquivo.",
+  prova_repetida: "Essa prova já foi mostrada para essa lembrança.",
+  dica_fechada: "Ainda não dá para pedir dica nessa lembrança.",
+  sem_contestacoes: "As contestações desta visita acabaram.",
+  sem_proposta: "Não há contestação em votação.",
+  visita_aberta: "Ainda há lembranças para abrir.",
   acusacao_incompleta: "Marque suspeito, arma e local antes de confirmar.",
   acusacao_lacrada: "Sua acusação já está lacrada.",
   interno: "Erro no servidor. Tente de novo.",

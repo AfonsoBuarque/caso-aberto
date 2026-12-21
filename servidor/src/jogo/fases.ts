@@ -3,9 +3,10 @@ import { and, eq, isNull } from "drizzle-orm";
 import { esquema as t } from "../db/index.ts";
 import type { Ctx } from "./contexto.ts";
 import { aoMudarDeFase, aoRetomar } from "./delegado.ts";
-import { duracaoMs, emAndamento, numeroDaRodada, proximaFase, rodadaAtual } from "./estado.ts";
+import { duracaoMs, emAndamento, proximaFase, rodadaAtual } from "./estado.ts";
 import { recarregar } from "./contexto.ts";
 import { gravarPontos } from "./revelacao.ts";
+import { aoEntrarNaVisita, limparVisita } from "./visita.ts";
 
 export type MotivoFim = "tempo" | "todos_prontos" | "todos_acusaram" | "comecou";
 
@@ -16,7 +17,7 @@ export async function avancarFase(ctx: Ctx, motivo: MotivoFim, casosDir: string)
   if (atual) await tx.update(t.rodada).set({ terminouEm: agora, motivoFim: motivo }).where(eq(t.rodada.id, atual.id));
   await recarregar(ctx); // os dossiês da rodada que acabou já contam nos pontos
 
-  const fase = proximaFase(ctx.e.partida.fase, ctx.c.caso.rodadas.length);
+  const { fase, rodada: n } = proximaFase(ctx.e.partida, ctx.c.caso.rodadas.length);
   if (fase === "acusacao") {
     // O mural trava: pedidos de desfazer em aberto caem.
     await tx
@@ -28,54 +29,76 @@ export async function avancarFase(ctx: Ctx, motivo: MotivoFim, casosDir: string)
 
   await tx
     .update(t.partida)
-    .set({ fase, ultimoPulsoEm: ctx.e.partida.pausa === "nao" ? agora : ctx.e.partida.ultimoPulsoEm, ...(fase === "encerrada" ? { encerradaEm: agora } : {}) })
+    .set({ fase, rodada: n, ultimoPulsoEm: ctx.e.partida.pausa === "nao" ? agora : ctx.e.partida.ultimoPulsoEm, ...(fase === "encerrada" ? { encerradaEm: agora } : {}) })
     .where(eq(t.partida.id, partidaId));
   if (emAndamento(fase)) {
-    const duracao = duracaoMs(ctx.c.caso, fase, ctx.e.partida.escalaTempo);
+    const duracao = duracaoMs(ctx.c.caso, fase, n, ctx.e.partida.escalaTempo);
     await tx.insert(t.rodada).values({
       partidaId,
       fase,
+      numero: n ?? 0,
       duracaoMs: duracao,
       comecouEm: agora,
-      terminaEm: new Date(agora.getTime() + duracao),
+      terminaEm: duracao === null ? null : new Date(agora.getTime() + duracao),
       // Fase que começa com a partida parada já nasce parada.
       restanteMsNaPausa: ctx.e.partida.pausa === "nao" ? null : duracao,
     });
   }
-  const n = numeroDaRodada(fase);
   if (n) {
     await tx
       .update(t.evidenciaEntregue)
       .set({ liberadaEm: agora })
       .where(and(eq(t.evidenciaEntregue.partidaId, partidaId), eq(t.evidenciaEntregue.rodada, n)));
   }
+  await limparVotos(ctx);
+  await limparVisita(ctx);
   await recarregar(ctx);
-  ctx.avisos.push({ tipo: "fase_mudou", dados: { fase, motivo } });
+  ctx.avisos.push({ tipo: "fase_mudou", dados: { fase, rodada: n, motivo } });
+  await aoEntrarNaVisita(ctx);
   await aoMudarDeFase(ctx);
 }
 
+const limparVotos = (ctx: Ctx) => ctx.tx.delete(t.pausaVoto).where(eq(t.pausaVoto.partidaId, ctx.e.partida.id));
+
 /** Para o relógio. `momento` é quando parou de verdade: depois de uma queda, o último pulso gravado. */
-export async function pausar(ctx: Ctx, tipo: "tv_caiu" | "tecnica", momento: Date) {
+export async function pausar(ctx: Ctx, tipo: "tv_caiu" | "tecnica" | "guardada", momento: Date) {
   const r = rodadaAtual(ctx.e);
   if (!r || ctx.e.partida.pausa !== "nao") return;
-  const restanteMsNaPausa = Math.min(r.duracaoMs, Math.max(0, r.terminaEm.getTime() - momento.getTime()));
+  const restanteMsNaPausa =
+    r.terminaEm && r.duracaoMs !== null ? Math.min(r.duracaoMs, Math.max(0, r.terminaEm.getTime() - momento.getTime())) : null;
   await ctx.tx.update(t.rodada).set({ restanteMsNaPausa }).where(eq(t.rodada.id, r.id));
   await ctx.tx.update(t.partida).set({ pausa: tipo, ultimoPulsoEm: momento }).where(eq(t.partida.id, ctx.e.partida.id));
   await recarregar(ctx);
+}
+
+/** O caso fica guardado até a maioria aceitar continuar. Se já estava parado, vale o tempo que faltava. */
+export async function guardar(ctx: Ctx) {
+  if (!rodadaAtual(ctx.e) || ctx.e.partida.pausa === "guardada") return;
+  await pausar(ctx, "guardada", ctx.agora);
+  await ctx.tx.update(t.partida).set({ pausa: "guardada" }).where(eq(t.partida.id, ctx.e.partida.id));
+  await limparVotos(ctx);
+  await recarregar(ctx);
+  ctx.avisos.push({ tipo: "pausa_mudou", dados: { pausa: "guardada" } });
 }
 
 export async function retomar(ctx: Ctx) {
   if (ctx.e.partida.pausa === "nao") return;
   const pausadaEm = ctx.e.partida.ultimoPulsoEm ?? ctx.agora;
   const r = rodadaAtual(ctx.e);
-  if (r) {
+  if (r?.terminaEm) {
     const restante = r.restanteMsNaPausa ?? 0;
     await ctx.tx
       .update(t.rodada)
       .set({ terminaEm: new Date(ctx.agora.getTime() + restante), restanteMsNaPausa: null })
       .where(eq(t.rodada.id, r.id));
   }
+  await limparVotos(ctx);
+  // Outro dia: quem não apareceu não trava ninguém. Volta a contar assim que ligar o celular.
+  if (ctx.e.partida.pausa === "guardada") {
+    await ctx.tx.update(t.detetive).set({ semSinalDesde: null }).where(and(eq(t.detetive.partidaId, ctx.e.partida.id), eq(t.detetive.comSinal, false)));
+  }
   await ctx.tx.update(t.partida).set({ pausa: "nao", ultimoPulsoEm: ctx.agora }).where(eq(t.partida.id, ctx.e.partida.id));
   await recarregar(ctx);
+  ctx.avisos.push({ tipo: "pausa_mudou", dados: { pausa: "nao" } });
   await aoRetomar(ctx, pausadaEm);
 }

@@ -1,23 +1,25 @@
 // O motor de cada partida: uma fila (uma jogada por vez), a transação, o relógio e a volta depois de um reinício.
 // Ordem de toda jogada: valida → BEGIN → confere a regra → grava → COMMIT → só então atualiza a memória e repassa.
-import { and, eq, exists, gt, inArray, lt, notInArray, or, sql } from "drizzle-orm";
-import { AVISO_FINAL_S, type Aviso, type Revelacao, type VersaoRegras } from "@caso-aberto/compartilhado";
-import { carregarCaso, type CasoCarregado } from "../caso/carregar.ts";
+import { and, eq, exists, gt, inArray, isNull, lt, max, notInArray, or, sql } from "drizzle-orm";
+import { AVISO_FINAL_S, type Aviso, type PartidaSalva, type Revelacao, type VersaoRegras } from "@caso-aberto/compartilhado";
+import { carregarCaso, casoDaCopia, esquecerCasos, type CasoCarregado } from "../caso/carregar.ts";
 import type { Config } from "../config.ts";
 import { esquema as t, type Banco } from "../db/index.ts";
-import type { Aparelho } from "../db/esquema.ts";
+import type { Aparelho, Partida } from "../db/esquema.ts";
 import { codigoDaSala, tokenDeAparelho } from "./codigos.ts";
 import { ErroJogo, type Ctx } from "./contexto.ts";
 import { andarFila, proximaFalaEm } from "./delegado.ts";
-import { carregar, emAndamento, numeroDaRodada, rodadaAtual, type Estado } from "./estado.ts";
-import { avancarFase, pausar, retomar } from "./fases.ts";
+import { carregar, emAndamento, rodadaAtual, todosDecidiram, type Estado } from "./estado.ts";
+import { avancarSeTodosDecidiram } from "./acoes.ts";
+import { avancarFase, guardar, pausar, retomar } from "./fases.ts";
 import { montarRevelacao } from "./revelacao.ts";
+import { lembrandoAte, passarVez, resolver, vezEmperrada } from "./visita.ts";
+import { iniciaisPorDetetive } from "./visao.ts";
 
 const TIQUE_MS = 200;
 const RELOGIO_MS = 30_000;
 /** Dois tiques com mais que isto entre eles: a máquina dormiu. */
 const SALTO_MS = 10_000;
-const SALA_VAZIA_MS = 30 * 60_000;
 const APAGAR_APELIDOS_MS = 60 * 60_000;
 
 export interface Sala {
@@ -30,7 +32,6 @@ export interface Sala {
   ultimoRelogio: number;
   /** Desde quando não há TV ligada; null com TV. */
   tvForaDesde: number | null;
-  vaziaDesde: number | null;
   avisouFinal: string | null;
   tiqueEmCurso: boolean;
 }
@@ -56,6 +57,8 @@ export interface Origem {
 
 export class Motor {
   readonly salas = new Map<string, Sala>();
+  /** Salvas no banco, mas que não dá para abrir agora (ex.: a pasta do caso sumiu). Nunca apagadas por isso. */
+  readonly impedidas = new Map<string, { e: Estado; motivo: string }>();
   saida!: Saida;
   private relogio?: NodeJS.Timeout;
   private ultimaFaxina = 0;
@@ -70,32 +73,19 @@ export class Motor {
 
   /** Remonta do banco as partidas abertas (e as encerradas há pouco) e começa a contar o tempo. */
   async subir() {
+    esquecerCasos();
     const linhas = await this.db.select().from(t.partida).where(
       or(notInArray(t.partida.fase, ["abandonada", "encerrada"]), gt(t.partida.encerradaEm, new Date(Date.now() - APAGAR_APELIDOS_MS))),
     );
     for (const p of linhas) {
-      const c = await carregarCaso(this.cfg.casosDir, p.casoId).catch((err) => {
-        this.log(`partida ${p.codigo}: não consegui ler o caso ${p.casoId}`, err);
-        return null;
-      });
-      if (!c || (c.versao !== p.casoVersao && p.fase !== "encerrada")) {
-        // O caso mudou com a partida aberta: continuar misturaria duas histórias.
-        this.log(`partida ${p.codigo} abandonada: o caso ${p.casoId} mudou`);
-        await this.db.update(t.partida).set({ fase: "abandonada" }).where(eq(t.partida.id, p.id));
-        continue;
-      }
-      // Ninguém está ligado ainda. A contagem de "sem sinal" começa agora.
-      await this.db
-        .update(t.detetive)
-        .set({ comSinal: false, semSinalDesde: new Date() })
-        .where(eq(t.detetive.partidaId, p.id));
-      const s = this.novaSala(c, (await carregar(this.db, p.id))!);
-      s.revelacao = await montarRevelacao(s.e, this.cfg.casosDir);
-      this.salas.set(s.id, s);
-      if (emAndamento(p.fase) && p.pausa === "nao") {
-        await this.jogar(s, { tipo: "relogio:pausar", dados: { motivo: "reinicio" } }, (ctx) =>
-          pausar(ctx, "tecnica", ctx.e.partida.ultimoPulsoEm ?? ctx.agora),
-        );
+      try {
+        await this.reabrir(p);
+      } catch (err) {
+        // Um caso com problema não impede os outros. A partida continua no banco e aparece na lista com o motivo.
+        this.log(`partida ${p.codigo}: não deu para abrir`, err);
+        this.salas.delete(p.id);
+        const e = await carregar(this.db, p.id);
+        if (e && p.fase !== "encerrada") this.impedidas.set(p.id, { e, motivo: "Não consegui ler os arquivos deste caso." });
       }
     }
     this.relogio = setInterval(() => {
@@ -105,6 +95,26 @@ export class Motor {
         this.faxina().catch((err) => this.log("faxina falhou", err));
       }
     }, TIQUE_MS);
+  }
+
+  private async reabrir(p: Partida) {
+    const atual = await carregarCaso(this.cfg.casosDir, p.casoId).catch(() => null);
+    // O caso mudou no disco: a partida segue com a cópia de quando começou.
+    const c =
+      atual?.versao === p.casoVersao ? atual : p.casoDados ? casoDaCopia(this.cfg.casosDir, p.casoId, p.casoVersao, p.casoDados) : null;
+    if (!c) throw new Error(`o caso ${p.casoId} mudou e esta partida não tem cópia`);
+    // Partida de antes de existir a cópia: guarda agora, enquanto o caso ainda é o mesmo.
+    if (!p.casoDados) await this.db.update(t.partida).set({ casoDados: { caso: c.caso, distribuicao: c.distribuicao } }).where(eq(t.partida.id, p.id));
+    // Ninguém está ligado ainda. A contagem de "sem sinal" começa agora.
+    await this.db.update(t.detetive).set({ comSinal: false, semSinalDesde: new Date() }).where(eq(t.detetive.partidaId, p.id));
+    const s = this.novaSala(c, (await carregar(this.db, p.id))!);
+    s.revelacao = await montarRevelacao(s.e, this.cfg.casosDir);
+    this.salas.set(s.id, s);
+    if (emAndamento(p.fase) && p.pausa === "nao") {
+      await this.jogar(s, { tipo: "relogio:pausar", dados: { motivo: "reinicio" } }, (ctx) =>
+        pausar(ctx, "tecnica", ctx.e.partida.ultimoPulsoEm ?? ctx.agora),
+      );
+    }
   }
 
   async parar() {
@@ -127,7 +137,6 @@ export class Motor {
       ultimoTique: agora,
       ultimoRelogio: agora,
       tvForaDesde: agora,
-      vaziaDesde: agora,
       avisouFinal: null,
       tiqueEmCurso: false,
     };
@@ -145,7 +154,7 @@ export class Motor {
     const { id, aparelho } = await this.db.transaction(async (tx) => {
       const [p] = await tx
         .insert(t.partida)
-        .values({ codigo, casoId: c.caso.id, casoVersao: c.versao, regras: d.regras ?? "v1", escalaTempo: this.cfg.escalaTempo, seq: 1 })
+        .values({ codigo, casoId: c.caso.id, casoVersao: c.versao, casoDados: { caso: c.caso, distribuicao: c.distribuicao }, regras: d.regras ?? "v1", escalaTempo: this.cfg.escalaTempo, seq: 1 })
         .returning();
       const [a] = await tx.insert(t.aparelho).values({ partidaId: p!.id, papel: "tv", token: tokenDeAparelho() }).returning();
       await tx.insert(t.jogada).values({ partidaId: p!.id, seq: 1, tipo: "tv:criar_partida", aparelhoId: a!.id, dados: { casoId: c.caso.id } });
@@ -154,6 +163,84 @@ export class Motor {
     const sala = this.novaSala(c, (await carregar(this.db, id))!);
     this.salas.set(id, sala);
     return { sala, aparelho };
+  }
+
+  // ---------- Partidas salvas ----------
+
+  /** "Continuar um caso": as não encerradas em que alguém já entrou, da mais recente para a mais antiga. */
+  async listar(): Promise<PartidaSalva[]> {
+    const abertas = [
+      ...[...this.salas.values()].map((s) => ({ e: s.e, caso: s.c.caso, emUso: this.saida.ligados(s).tv > 0, impedimento: null })),
+      ...[...this.impedidas.values()].map((x) => ({ e: x.e, caso: x.e.partida.casoDados?.caso, emUso: false, impedimento: x.motivo })),
+    ].filter(({ e }) => e.partida.fase !== "encerrada" && e.detetives.length);
+    if (!abertas.length) return [];
+    // Última jogada de uma pessoa: quedas, reinícios e o relógio não contam como "última vez".
+    const ultimas = await this.db
+      .select({ id: t.jogada.partidaId, em: max(t.jogada.criadaEm) })
+      .from(t.jogada)
+      .where(
+        and(
+          inArray(t.jogada.partidaId, abertas.map((a) => a.e.partida.id)),
+          or(eq(t.jogada.tipo, "sala:entrar"), sql`${t.jogada.autorId} is not null and ${t.jogada.tipo} <> 'sinal'`),
+        ),
+      )
+      .groupBy(t.jogada.partidaId);
+    const ultima = new Map(ultimas.map((u) => [u.id, u.em]));
+    return abertas
+      .map(({ e, caso, emUso, impedimento }): PartidaSalva => {
+        const p = e.partida;
+        const ini = iniciaisPorDetetive(e.detetives);
+        const rodada = p.rodada;
+        return {
+          id: p.id,
+          codigo: p.codigo,
+          titulo: caso?.titulo ?? p.casoId,
+          exemplo: caso?.exemplo ?? false,
+          detetives: e.detetives.map((d) => ({ mesa: d.mesa, apelido: d.apelido, iniciais: ini.get(d.id)!, avatar: d.avatar })),
+          ultimaEm: (ultima.get(p.id) ?? p.criadaEm).getTime(),
+          criadaEm: p.criadaEm.getTime(),
+          onde: {
+            fase: p.fase,
+            rodada,
+            totalRodadas: caso?.rodadas.length ?? 0,
+            tituloRodada: caso?.rodadas.find((r) => r.numero === rodada)?.titulo ?? null,
+          },
+          emUso,
+          impedimento,
+        };
+      })
+      .sort((a, b) => b.ultimaEm - a.ultimaEm);
+  }
+
+  /** Abre uma partida salva nesta TV. A TV de antes deixa de valer e o caso espera o grupo aceitar continuar. */
+  async continuar(partidaId: string): Promise<{ sala: Sala; aparelho: Aparelho }> {
+    const s = this.salas.get(partidaId);
+    if (!s) throw new ErroJogo(this.impedidas.has(partidaId) ? "partida_impedida" : "partida_nao_existe");
+    const { resultado } = await this.jogar(s, { tipo: "tv:continuar" }, async (ctx) => {
+      if (ctx.e.partida.fase === "encerrada") throw new ErroJogo("partida_nao_existe");
+      await ctx.tx
+        .update(t.aparelho)
+        .set({ substituidoEm: ctx.agora })
+        .where(and(eq(t.aparelho.partidaId, partidaId), eq(t.aparelho.papel, "tv"), isNull(t.aparelho.substituidoEm)));
+      const [a] = await ctx.tx.insert(t.aparelho).values({ partidaId, papel: "tv", token: tokenDeAparelho() }).returning();
+      await guardar(ctx);
+      return a!;
+    });
+    return { sala: s, aparelho: resultado };
+  }
+
+  /** O único jeito de uma partida aberta sair do banco. */
+  async apagar(partidaId: string, codigo: string) {
+    const s = this.salas.get(partidaId);
+    const e = s?.e ?? this.impedidas.get(partidaId)?.e;
+    if (!e) throw new ErroJogo("partida_nao_existe");
+    if (e.partida.codigo !== codigo) throw new ErroJogo("codigo_nao_confere");
+    if (s && this.saida.ligados(s).tv) throw new ErroJogo("partida_em_uso");
+    const apagar = () => this.db.delete(t.partida).where(eq(t.partida.id, partidaId)).then(() => {});
+    await (s ? this.gravarSolto(s, apagar) : apagar());
+    if (s) this.saida.encerrarSessoes(s, "Esta partida foi apagada.");
+    this.salas.delete(partidaId);
+    this.impedidas.delete(partidaId);
   }
 
   // ---------- Jogada ----------
@@ -240,11 +327,16 @@ export class Motor {
     const { partida } = s.e;
     const ligados = this.saida.ligados(s);
     s.tvForaDesde = ligados.tv ? null : (s.tvForaDesde ?? agora);
-    s.vaziaDesde = ligados.tv + ligados.celulares ? null : (s.vaziaDesde ?? agora);
     if (!emAndamento(partida.fase)) return;
 
     if (partida.pausa !== "nao") {
-      if (ligados.tv) await this.jogar(s, { tipo: "relogio:retomar" }, retomar);
+      // Guardada: só o voto dos detetives retoma. As outras voltam com a TV, se a parada foi curta;
+      // depois de muito tempo fora (outro dia), o caso espera o grupo sentar.
+      if (partida.pausa === "guardada" || !ligados.tv) return;
+      const curta = agora - (partida.ultimoPulsoEm?.getTime() ?? 0) <= this.cfg.voltaSozinhaMs;
+      await this.jogar(s, { tipo: curta ? "relogio:retomar" : "relogio:guardar" }, async (ctx) => {
+        if (ctx.e.partida.pausa === "tv_caiu" || ctx.e.partida.pausa === "tecnica") await (curta ? retomar(ctx) : guardar(ctx));
+      });
       return;
     }
     if (salto > SALTO_MS) {
@@ -258,19 +350,38 @@ export class Motor {
       await this.jogar(s, { tipo: "relogio:pausar", dados: { motivo: "tv_caiu" } }, (ctx) => pausar(ctx, "tv_caiu", ctx.agora));
       return;
     }
+    // Visita: passados os 3 s, a pessoa responde; e a vez de quem sumiu passa sozinha.
+    const lembra = lembrandoAte(s.e);
+    if (lembra !== null && lembra <= agora) {
+      await this.jogar(s, { tipo: "visita:resposta" }, resolver);
+      return;
+    }
+    if (vezEmperrada(s.c, s.e, agora)) {
+      await this.jogar(s, { tipo: "visita:vez_passou" }, async (ctx) => {
+        if (vezEmperrada(ctx.c, ctx.e, ctx.agora.getTime())) await passarVez(ctx);
+      });
+      return;
+    }
     const r = rodadaAtual(s.e);
-    if (r && r.terminaEm.getTime() <= agora) {
+    if (r?.terminaEm && r.terminaEm.getTime() <= agora) {
       await this.jogar(s, { tipo: "relogio:fim", dados: { fase: r.fase } }, async (ctx) => {
         // Pode ter mudado enquanto esperava na fila (todos prontos no último segundo).
         if (rodadaAtual(ctx.e)?.id === r.id && ctx.e.partida.pausa === "nao") await avancarFase(ctx, "tempo", this.cfg.casosDir);
       });
       return;
     }
-    if (r && numeroDaRodada(r.fase) && s.avisouFinal !== r.id && r.terminaEm.getTime() - agora <= AVISO_FINAL_S * 1000 * partida.escalaTempo) {
+    if (r && r.duracaoMs === null && todosDecidiram(s.e, agora)) {
+      // Fase sem limite: o último que travava ficou sem sinal.
+      await this.jogar(s, { tipo: "relogio:todos_prontos", dados: { fase: r.fase } }, async (ctx) => {
+        if (rodadaAtual(ctx.e)?.id === r.id && ctx.e.partida.pausa === "nao") await avancarSeTodosDecidiram(ctx, this.cfg.casosDir);
+      });
+      return;
+    }
+    if (r?.terminaEm && r.numero && s.avisouFinal !== r.id && r.terminaEm.getTime() - agora <= AVISO_FINAL_S * 1000 * partida.escalaTempo) {
       s.avisouFinal = r.id;
       this.saida.aviso(s, { seq: partida.seq, tipo: "falta_1_min" });
     }
-    const proxima = proximaFalaEm(s.e);
+    const proxima = proximaFalaEm(s);
     if (proxima !== null && proxima <= agora) await this.jogar(s, { tipo: "delegado:fila" }, andarFila);
 
     if (agora - (partida.ultimoPulsoEm?.getTime() ?? 0) >= this.cfg.pulsoMs) await this.gravarSolto(s, () => this.pulsar(s));
@@ -282,15 +393,11 @@ export class Motor {
 
   // ---------- Faxina ----------
 
-  /** Sala vazia por 30 min é apagada. Uma hora depois do fim, somem apelidos, anotações e tokens. */
+  /**
+   * Partida aberta nunca é apagada aqui, nem parada nem vazia: só "partida:apagar" faz isso.
+   * Uma hora depois do fim do caso, somem apelidos, anotações e tokens.
+   */
   async faxina(agora = Date.now()) {
-    for (const s of this.salas.values()) {
-      if (s.e.partida.fase !== "encerrada" && s.vaziaDesde && agora - s.vaziaDesde > SALA_VAZIA_MS) {
-        this.salas.delete(s.id);
-        await this.db.delete(t.partida).where(eq(t.partida.id, s.id));
-      }
-    }
-    await this.db.delete(t.partida).where(eq(t.partida.fase, "abandonada"));
     const velhas = await this.db
       .select({ id: t.partida.id })
       .from(t.partida)
