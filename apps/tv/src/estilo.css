@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --disp: "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  --txt: "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+}
+html, body, #raiz { height: 100%; margin: 0; background: #000; overflow: hidden; }
+body { color: #eef5fb; font-family: var(--txt); }
+.din { font-family: var(--disp); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.helv { font-family: var(--txt); }
+
+/* Palco fixo de 1920x1080, escalado para a janela. */
+.moldura { position: fixed; inset: 0; overflow: hidden; }
+.palco { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; overflow: hidden; }
+.fundo, .camada { position: absolute; inset: 0; width: 100%; height: 100%; }
+.caixa { position: absolute; background: rgb(12 22 34 / 0.92); border: 2px solid #5a7a94; }
+.centro { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(4 8 14 / 0.55); }
+.centro > .caixa { position: relative; }
+.botao-tv { margin-top: 36px; min-height: 92px; padding: 0 56px; background: #ffd166; color: #101a24; font: 700 40px var(--txt); border-radius: 10px; cursor: pointer; }
+.botao-tv:disabled { opacity: 0.6; cursor: default; }
+.botao-tv:focus-visible { outline: 5px solid #fff; outline-offset: 4px; }
+.botao-tv.menor { min-height: 68px; font-size: 30px; margin-top: 20px; }
+.faixa-aviso { position: absolute; z-index: 5; left: 50%; top: 0; transform: translateX(-50%); background: #ff9d75; color: #101a24; font-size: 30px; font-weight: 700; padding: 8px 32px; }
+
+.qr { width: 560px; height: 560px; margin-top: 26px; background: #fff; }
+.qr svg { width: 100%; height: 100%; }
+.aviso-caixa { font-size: 28px; color: #ff9d75; text-align: center; margin: 16px 0 0; }
+.ficha { display: flex; align-items: center; gap: 16px; height: 68px; background: #101f30; border: 2px solid #2f4357; padding-right: 16px; overflow: hidden; }
+.ficha-barra, .plaquinha-barra { display: grid; place-items: center; font: 700 26px var(--txt); }
+.ficha-barra { width: 60px; align-self: stretch; flex: none; }
+
+.aviso-relogio { position: absolute; left: -2px; right: -2px; top: 100%; margin: 0; background: #ff9d75; color: #101a24; font-size: 25px; font-weight: 700; line-height: 1.15; padding: 8px 10px; z-index: 2; }
+
+.plaquinha { width: 219px; height: 80px; color: #f5f6f4; overflow: hidden; }
+.plaquinha-barra { position: absolute; left: -2px; top: -2px; bottom: -2px; width: 32px; font-size: 22px; }
+.plaquinha-nome { position: absolute; left: 42px; right: 4px; top: 4px; font-size: 36px; line-height: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plaquinha-sit { position: absolute; left: 42px; right: 2px; top: 43px; font-size: 29px; line-height: 32px; white-space: nowrap; }
+
+/* Entre o mural (acaba em y 755) e as plaquinhas (começam em y 990). */
+.delegado { position: absolute; left: 48px; top: 772px; width: 930px; height: 206px; display: flex; background: rgb(12 22 34 / 0.96); border: 2px solid #5a7a94; z-index: 3; }
+.delegado-foto { position: relative; width: 170px; flex: none; background: #1d3a55; overflow: hidden; }
+.delegado-foto > svg, .delegado-foto > img { width: 100%; height: 100%; object-fit: cover; }
+.provisoria { position: absolute; left: 0; right: 0; bottom: 0; background: #ffd166; color: #101a24; font-size: 18px; font-weight: 700; text-align: center; padding: 2px 0; }
+.delegado-texto { position: relative; flex: 1; padding: 10px 22px 16px; min-width: 0; }
+.delegado-nome { font: 700 30px/1.1 var(--disp); color: #ffd166; margin: 0; }
+.delegado-expr { color: #b9c9d8; font-size: 22px; }
+.delegado-legenda { margin: 4px 0 0; line-height: 1.24; }
+.delegado-tempo { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #2f4357; }
+.delegado-tempo > div { height: 100%; transition: width 0.25s linear; }
+
+.avisos { position: absolute; right: 48px; bottom: 102px; width: 860px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.aviso-item { display: flex; align-items: center; gap: 14px; margin: 0; background: rgb(12 22 34 / 0.94); border: 2px solid #5a7a94; font-size: 28px; font-weight: 600; padding: 9px 20px; }
+.aviso-ponto { width: 22px; height: 22px; border-radius: 50%; flex: none; }
+.faixa-acusacao { position: absolute; left: 1002px; top: 772px; width: 870px; height: 206px; background: rgb(12 22 34 / 0.96); border: 2px solid #ffd166; padding: 20px 28px; line-height: 1.12; }
+
+@media (prefers-reduced-motion: reduce) {
+  .delegado-tempo > div { transition: none; }
+}

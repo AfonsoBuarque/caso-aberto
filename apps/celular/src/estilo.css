@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-fundo: #0f1a26;
+  --color-painel: #0c1622;
+  --color-fg: #eef5fb;
+  --color-sub: #b9c9d8;
+  --color-fio: #2f4357;
+  --color-papel: #edf2f6;
+  --color-tinta: #101a24;
+  --color-img: #c2cfd9;
+  --color-acento: #ffd166;
+  --color-marca: #b8360f;
+  --color-aviso: #ff9d75;
+  --font-din: "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-txt: "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+html, body, #raiz { height: 100%; background: var(--color-fundo); }
+body { font: 17px/1.4 var(--font-txt); color: var(--color-fg); -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+button { touch-action: manipulation; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--color-acento); outline-offset: 2px; }
+
+@layer components {
+  .tela { position: relative; display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: 0 auto; overflow: hidden; background: var(--color-fundo) url("/fundo-a-celular.webp") center / cover; }
+  .rolo { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 20px 20px; }
+  .d { font-family: var(--font-din); font-weight: 700; line-height: 1.1; }
+  .faixa { background: var(--color-painel); padding: 10px 14px; }
+  .bt { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 6px 14px; border: 2px solid var(--color-sub); border-radius: 8px; font-weight: 700; font-size: 16px; line-height: 1.2; text-align: center; }
+  .bt:disabled { opacity: 0.5; }
+  .bt.p { width: 100%; min-height: 60px; font-size: 20px; background: var(--color-acento); border-color: var(--color-acento); color: var(--color-tinta); }
+  .campo { width: 100%; min-height: 54px; padding: 8px 14px; border: 2px solid var(--color-sub); border-radius: 8px; background: var(--color-papel); color: var(--color-tinta); font-size: 20px; }
+  .selo { display: inline-block; font-size: 15px; font-weight: 700; padding: 1px 8px; border: 2px solid var(--color-tinta); }
+}

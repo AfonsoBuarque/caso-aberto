@@ -1,0 +1,431 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { DETETIVES, MURAL, type Relogio, type VisaoCelular } from "@caso-aberto/compartilhado";
+import { useConexao, type EstadoConexao } from "../../comum/conexao";
+import { AVISO_PAUSA, NOME_FASE, corMesa, mmss, semExemplo, textoSobre, useRestante } from "../../comum/visual";
+import { Acusar } from "./Acusar";
+import { vigiarToques } from "./acordado";
+import { Entrada } from "./Entrada";
+import { Mural } from "./Mural";
+import { Folha, Imagem, LinhaPista, Secao, conexao, gravarSessao, lerSessao, pistasVisiveis, usarToken, type Fazer, type PropsTela, type Sessao } from "./pecas";
+
+const salaDaUrl = new URLSearchParams(location.search).get("sala")?.toUpperCase();
+
+export function App() {
+  const e = useConexao(conexao);
+  // Leu o QR de outra sala: mostra a entrada, mas guarda o caminho de volta para a antiga.
+  const [guardada, setGuardada] = useState(lerSessao);
+  const [sessao, setSessao] = useState<Sessao | null>(() => (guardada && (!salaDaUrl || salaDaUrl === guardada.codigo) ? guardada : null));
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!sessao) return;
+    usarToken(sessao.token);
+    conexao.conectar();
+    const parar = vigiarToques();
+    return () => {
+      parar();
+      conexao.desconectar();
+    };
+  }, [sessao]);
+
+  useEffect(() => {
+    if (e.fim !== "invalida") return;
+    gravarSessao(null);
+    setGuardada(null);
+    setSessao(null);
+    setAviso("A partida anterior não existe mais. Leia o QR da TV.");
+  }, [e.fim]);
+
+  if (!sessao)
+    return (
+      <Entrada
+        aviso={aviso}
+        antiga={guardada}
+        voltar={() => setSessao(guardada)}
+        pronto={(s) => {
+          gravarSessao(s);
+          setGuardada(s);
+          setAviso(null);
+          setSessao(s);
+        }}
+      />
+    );
+  if (e.fim === "substituida")
+    return <Recado titulo="Sua mesa abriu em outro lugar" texto="Outra aba ou outro celular está com ela." botao="Usar este celular" acao={() => conexao.conectar()} />;
+  if (!e.visao) return <Recado titulo="Entrando na delegacia…" texto="Se demorar, confira se o celular está no mesmo Wi-Fi da TV." />;
+  return <Partida e={e} v={e.visao} />;
+}
+
+function Recado({ titulo, texto, botao, acao }: { titulo: string; texto: string; botao?: string; acao?: () => void }) {
+  return (
+    <div className="tela justify-center p-5">
+      <div className="faixa p-5">
+        <h1 className="d text-[36px]">{titulo}</h1>
+        <p className="mt-1 text-sub">{texto}</p>
+        {botao && <button className="bt p mt-5" onClick={acao}>{botao}</button>}
+      </div>
+    </div>
+  );
+}
+
+type Aba = "acusar" | "pistas" | "mural" | "arquivo" | "caderno";
+const NOME_ABA: Record<Aba, string> = { acusar: "Acusar", pistas: "Pistas", mural: "Mural", arquivo: "Arquivo", caderno: "Caderno" };
+
+function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) {
+  const { fase } = v.partida;
+  const [aba, setAba] = useState<Aba>("pistas");
+  const [sel, setSel] = useState<string[]>([]);
+  const [menu, setMenu] = useState(false);
+  const [pistaAberta, setPistaAberta] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ t: string; ruim: boolean; n: number } | null>(null);
+  const [noAr, setNoAr] = useState(0);
+  const caderno = useCaderno(v);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
+  useEffect(() => {
+    setSel([]);
+    setAba(fase === "acusacao" ? "acusar" : "pistas");
+  }, [fase]);
+
+  const avisar = useCallback((t: string, ruim = false) => setToast((x) => ({ t, ruim, n: (x?.n ?? 0) + 1 })), []);
+  const fazer: Fazer = useCallback(async (nome, dados) => {
+    setNoAr((n) => n + 1);
+    const r = await conexao.pedir<typeof nome, Record<string, unknown>>(nome, dados);
+    setNoAr((n) => n - 1);
+    if (!r.ok) avisar(r.mensagem, true);
+    return r;
+  }, [avisar]);
+
+  const props: PropsTela = { v, fazer, avisar, ocupado: noAr > 0 };
+  const jogando = fase.startsWith("rodada_") || fase === "acusacao";
+  const abas: Aba[] = fase === "acusacao" ? ["acusar", "pistas", "mural", "arquivo", "caderno"] : ["pistas", "mural", "arquivo", "caderno"];
+  const pedidosDeOutros = v.mural.pedidos.filter((p) => p.pedidoPorMesa !== v.eu.mesa).length;
+  const ligando = aba === "mural" && sel.filter((id) => v.mural.cartoes.some((c) => c.id === id)).length === 2;
+
+  return (
+    <div className="tela">
+      <Topo v={v} relogio={e.relogio} desvio={e.desvio} abrirMenu={() => setMenu(true)} />
+      {!e.conectado && <p role="status" className="mx-2.5 bg-aviso px-3 py-1.5 text-[16px] font-bold text-tinta">Sem conexão. Tentando voltar…</p>}
+      {jogando && v.eu.situacao !== "ativa" && <p className="mx-2.5 bg-aviso px-3 py-1.5 text-[16px] font-bold text-tinta">Você está assistindo.</p>}
+      {fase === "entrada" && <Espera {...props} />}
+      {fase === "abertura" && <Abertura v={v} />}
+      {(fase === "revelacao" || fase === "encerrada") && <Fim v={v} />}
+      {fase === "abandonada" && <div className="rolo"><p className="faixa">Esta partida foi encerrada.</p></div>}
+      {jogando && aba === "acusar" && <Acusar {...props} />}
+      {jogando && aba === "pistas" && <Pistas {...props} abrir={setPistaAberta} />}
+      {jogando && aba === "mural" && <Mural {...props} sel={sel} setSel={setSel} abrirPista={setPistaAberta} />}
+      {jogando && aba === "arquivo" && <Arquivo v={v} abrir={setPistaAberta} />}
+      {jogando && aba === "caderno" && <Caderno {...caderno} />}
+      {jogando && !ligando && (
+        <nav className="flex bg-painel p-2" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
+          {abas.map((a) => (
+            <button key={a} aria-current={a === aba ? "page" : undefined} onClick={() => setAba(a)} className={`relative min-h-[54px] flex-1 rounded-lg text-[16px] font-bold ${a === aba ? "bg-papel text-tinta" : "text-sub"}`}>
+              {NOME_ABA[a]}
+              {a === "mural" && pedidosDeOutros > 0 && <span className="absolute top-0.5 right-1 grid size-5.5 place-items-center rounded-full bg-acento text-[14px] text-tinta" aria-label={`${pedidosDeOutros} pedido para confirmar`}>{pedidosDeOutros}</span>}
+            </button>
+          ))}
+        </nav>
+      )}
+      <AnimatePresence>
+        {pistaAberta && <FolhaPista key={pistaAberta} {...props} id={pistaAberta} fechar={() => setPistaAberta(null)} />}
+        {menu && <Menu key="menu" v={v} fechar={() => setMenu(false)} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {toast && (
+          <motion.p key={toast.n} role={toast.ruim ? "alert" : "status"} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} className={`absolute inset-x-4 top-20 z-30 px-4 py-3 font-bold text-tinta shadow-lg ${toast.ruim ? "bg-aviso" : "bg-acento"}`}>{toast.t}</motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Topo({ v, relogio, desvio, abrirMenu }: { v: VisaoCelular; relogio: Relogio | null; desvio: number; abrirMenu: () => void }) {
+  const resta = useRestante(relogio, desvio);
+  const cor = corMesa(v.eu.mesa);
+  const parado = !!relogio && AVISO_PAUSA[relogio.pausa];
+  return (
+    <header className="mx-2.5 mt-3">
+      <div className="flex min-h-14 items-center gap-2 bg-painel py-1.5 pr-1.5 pl-2.5">
+        <b className="min-w-0 truncate px-2 py-0.5 text-[18px]" style={{ background: cor, color: textoSobre(cor) }}>{v.eu.apelido}</b>
+        <span className="text-[16px] whitespace-nowrap tabular-nums">{NOME_FASE[v.partida.fase]}{resta !== null ? ` · ${mmss(resta)}` : ""}</span>
+        {v.partida.exemplo && <i className="bg-acento px-1.5 max-[379px]:hidden text-[14px] font-bold text-tinta not-italic">exemplo</i>}
+        <button className="bt ml-auto" style={{ minHeight: 48, borderWidth: 1.5, padding: "0 11px" }} onClick={abrirMenu}>Menu</button>
+      </div>
+      {parado && <p role="status" className="bg-aviso px-3 py-1 text-[16px] font-bold text-tinta">{parado}</p>}
+    </header>
+  );
+}
+
+function Detetives({ v }: { v: VisaoCelular }) {
+  return (
+    <ul>
+      {v.mesas.map((m) => {
+        const cor = corMesa(m.mesa);
+        const s = m.situacao === "saiu" ? "saiu" : !m.comSinal ? "sem sinal" : m.situacao === "assistindo" ? "assistindo" : m.pronto ? "pronto" : m.anfitriao ? "anfitrião" : "";
+        return (
+          <li key={m.id} className="faixa mb-1.5 flex items-center gap-3" style={{ padding: "6px 12px 6px 6px" }}>
+            <span className="grid size-10 place-items-center font-bold" style={{ background: cor, color: textoSobre(cor) }}>{m.iniciais}</span>
+            <span aria-hidden="true">{m.avatar}</span>
+            <b className="d text-[24px]">{m.apelido}{m.mesa === v.eu.mesa ? " (você)" : ""}</b>
+            <span className="ml-auto text-[16px] text-sub">{s}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Espera({ v, fazer, ocupado }: PropsTela) {
+  const n = v.mesas.filter((m) => m.situacao === "ativa").length;
+  const faltam = Math.max(0, DETETIVES.minimo - n);
+  const anfitriao = v.mesas.find((m) => m.anfitriao);
+  return (
+    <div className="rolo">
+      <div className="faixa">
+        <h1 className="d text-[36px]">Você está na mesa {v.eu.mesa}</h1>
+        <p className="text-sub">Sala {v.partida.codigo} · {n} de {DETETIVES.maximo} detetives</p>
+      </div>
+      <div className="mt-3"><Detetives v={v} /></div>
+      {v.eu.anfitriao ? (
+        <button className="bt p mt-3" disabled={faltam > 0 || ocupado} onClick={() => fazer("sala:comecar", {})}>
+          {faltam ? `Falta${faltam > 1 ? "m" : ""} ${faltam} detetive${faltam > 1 ? "s" : ""}` : `Começar com ${n}`}
+        </button>
+      ) : (
+        <p className="faixa mt-3">{anfitriao ? `${anfitriao.apelido} toca em Começar quando todos entrarem.` : "Esperando os detetives."}</p>
+      )}
+      <CodigoVolta v={v} />
+    </div>
+  );
+}
+
+function CodigoVolta({ v }: { v: VisaoCelular }) {
+  return (
+    <div className="faixa mt-3">
+      <p className="text-[16px] text-sub">Código de volta, para retomar sua mesa em outro celular:</p>
+      <p className="d text-[34px] tracking-widest">{v.eu.codigoVolta}</p>
+    </div>
+  );
+}
+
+function Abertura({ v }: { v: VisaoCelular }) {
+  const { caso } = v;
+  return (
+    <div className="rolo">
+      <div className="faixa">
+        <h1 className="d text-[36px]">{semExemplo(caso.titulo)}</h1>
+        <p className="mt-2">{semExemplo(caso.abertura.texto)}</p>
+      </div>
+      <FichaDoCaso v={v} />
+    </div>
+  );
+}
+
+function FichaDoCaso({ v }: { v: VisaoCelular }) {
+  const { caso } = v;
+  return (
+    <>
+      <Secao titulo="Vítima">
+        <div className="faixa"><b className="d text-[24px]">{semExemplo(caso.vitima.nome)}</b><p className="text-[16px] text-sub">{semExemplo(caso.vitima.texto)}</p></div>
+      </Secao>
+      {([["Suspeitos", caso.suspeitos], ["Armas", caso.armas], ["Locais", caso.locais]] as const).map(([t, l]) => (
+        <Secao key={t} titulo={t}>
+          {l.map((o) => (
+            <div key={o.id} className="faixa mb-1.5 flex items-center gap-3">
+              {o.imagem && <Imagem p={o} tamanho="size-14" />}
+              <div><b className="d text-[24px]">{semExemplo(o.nome)}</b>{o.descricao && <p className="text-[16px] leading-snug text-sub">{semExemplo(o.descricao)}</p>}</div>
+            </div>
+          ))}
+        </Secao>
+      ))}
+    </>
+  );
+}
+
+function Pistas({ v, fazer, ocupado, abrir }: PropsTela & { abrir: (id: string) => void }) {
+  const [confirmar, setConfirmar] = useState(false);
+  const { rodada } = v.partida;
+  const guardadas = v.eu.pistas.filter((p) => !p.compartilhada);
+  const noMural = (id: string) => {
+    const c = v.mural.cartoes.find((x) => x.item === id);
+    return c ? `No mural, número ${c.numero}` : undefined;
+  };
+  const daCaso = v.caso.rodadas.find((r) => r.numero === rodada);
+  const recentes = <T extends { rodada: number }>(l: T[]) => [...l].sort((a, b) => b.rodada - a.rodada);
+  const esperando = v.mesas.filter((m) => m.situacao === "ativa" && m.comSinal && !m.pronto);
+  return (
+    <div className="rolo">
+      <div className="faixa">
+        <h1 className="d text-[36px]">{daCaso ? semExemplo(daCaso.titulo) : "Minhas pistas"}</h1>
+        {daCaso?.texto && <p className="text-[16px]">{semExemplo(daCaso.texto)}</p>}
+        <p className="text-[16px] text-sub">{guardadas.length ? `Você guarda ${guardadas.length} pista${guardadas.length > 1 ? "s" : ""} que só você vê.` : "Você já compartilhou tudo o que recebeu."}</p>
+      </div>
+      <Secao titulo="Entregues só a você" vazio={v.eu.pistas.length ? undefined : "Nada por enquanto."}>
+        {recentes(v.eu.pistas).map((p) => (
+          <LinhaPista key={p.id} p={p} estado={p.compartilhada ? { t: "Compartilhada" } : { t: "Guardada", forte: true }} nota={noMural(p.id) ?? (p.compartilhada ? "No Arquivo" : "Só você vê")} abrir={() => abrir(p.id)} />
+        ))}
+      </Secao>
+      <Secao titulo="De todos" vazio={v.comuns.length ? undefined : "Nada por enquanto."}>
+        {recentes(v.comuns).map((p) => <LinhaPista key={p.id} p={p} estado={{ t: "Comum" }} nota={noMural(p.id)} abrir={() => abrir(p.id)} />)}
+      </Secao>
+      {rodada && v.eu.situacao === "ativa" &&
+        (v.eu.pronto ? (
+          <p className="faixa mt-4 border-2 border-acento"><b>Você está pronto.</b> {esperando.length ? `Falta: ${esperando.map((m) => m.apelido).join(", ")}.` : ""}</p>
+        ) : (
+          <button className="bt p mt-4" disabled={ocupado} onClick={() => setConfirmar(true)}>Pronto, por mim pode seguir</button>
+        ))}
+      <AnimatePresence>
+        {confirmar && !v.eu.pronto && (
+          <Folha titulo="Terminou esta rodada?" fechar={() => setConfirmar(false)}>
+            <p className="mb-3">Quando todos tocarem em Pronto, a rodada acaba antes do tempo. Você continua podendo usar o mural até lá.</p>
+            {guardadas.length > 0 && <p className="mb-3 text-acento">Você ainda guarda {guardadas.length} pista{guardadas.length > 1 ? "s" : ""}.</p>}
+            <button className="bt p" disabled={ocupado} onClick={async () => (await fazer("rodada:pronto", {})).ok && setConfirmar(false)}>Estou pronto</button>
+          </Folha>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function FolhaPista({ v, fazer, avisar, ocupado, id, fechar }: PropsTela & { id: string; fechar: () => void }) {
+  const [certeza, setCerteza] = useState<null | "compartilhar" | "prender">(null);
+  const p = pistasVisiveis(v).get(id);
+  if (!p) return null;
+  const minha = v.eu.pistas.find((x) => x.id === id);
+  const guardada = !!minha && !minha.compartilhada;
+  const cartao = v.mural.cartoes.find((c) => c.item === id);
+  const ativo = v.eu.situacao === "ativa";
+  const podePrender = ativo && !v.mural.travado && !cartao;
+  const cheio = v.mural.cartoes.length >= MURAL.maxCartoes;
+  const compartilhar = async () => {
+    if ((await fazer("evidencia:compartilhar", { evidenciaId: id })).ok) {
+      avisar("Pista no Arquivo. Todos já podem ler.");
+      fechar();
+    }
+  };
+  const prender = async () => {
+    if ((await fazer("mural:prender", { item: id })).ok) {
+      avisar("Presa no mural. Olhe na TV.");
+      fechar();
+    }
+  };
+  return (
+    <Folha titulo={semExemplo(p.titulo)} fechar={fechar}>
+      {p.imagem && <img src={p.imagem} alt="" className="mb-3 max-h-60 w-full bg-img object-contain" />}
+      <p className="bg-papel p-3.5 text-[18px] whitespace-pre-line text-tinta">{semExemplo(p.texto)}</p>
+      <p className="my-3 text-[16px] text-sub">
+        {guardada ? "Só você vê esta pista." : p.tipo === "comum" ? "Pista comum: todos veem." : `No Arquivo${p.compartilhadaPorMesa ? `, por ${v.mesas.find((m) => m.mesa === p.compartilhadaPorMesa)?.apelido}` : ""}: todos podem ler.`}
+        {cartao ? ` No mural, número ${cartao.numero}.` : ""}
+      </p>
+      {certeza ? (
+        <div className="space-y-2.5">
+          <p className="font-bold text-acento">{certeza === "prender" ? "Prender também mostra a pista a todos." : "Todos vão poder ler."} Não tem volta.</p>
+          <button className="bt p" disabled={ocupado} onClick={certeza === "prender" ? prender : compartilhar}>{certeza === "prender" ? "Prender e compartilhar" : "Compartilhar com todos"}</button>
+          <button className="bt w-full" onClick={() => setCerteza(null)}>Guardar comigo</button>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          {podePrender && <button className="bt p" disabled={ocupado || cheio} onClick={() => (guardada ? setCerteza("prender") : prender())}>{cheio ? "Mural cheio: tire uma antes" : "Prender no mural"}</button>}
+          {guardada && ativo && <button className="bt w-full" disabled={ocupado} onClick={() => setCerteza("compartilhar")}>Compartilhar no Arquivo</button>}
+        </div>
+      )}
+    </Folha>
+  );
+}
+
+function Arquivo({ v, abrir }: { v: VisaoCelular; abrir: (id: string) => void }) {
+  const apelido = (mesa?: number) => v.mesas.find((m) => m.mesa === mesa)?.apelido;
+  return (
+    <div className="rolo">
+      <div className="faixa"><h1 className="d text-[36px]">Arquivo do caso</h1><p className="text-[16px] text-sub">O que todos podem ler.</p></div>
+      <Secao titulo="Compartilhadas" vazio={v.arquivo.pistas.length ? undefined : "Ninguém compartilhou uma pista ainda."}>
+        {[...v.arquivo.pistas].reverse().map((p) => <LinhaPista key={p.id} p={p} nota={p.compartilhadaPorMesa ? `Por ${apelido(p.compartilhadaPorMesa)}` : undefined} abrir={() => abrir(p.id)} />)}
+      </Secao>
+      <Secao titulo="Pistas comuns" vazio={v.comuns.length ? undefined : "Nada por enquanto."}>
+        {v.comuns.map((p) => <LinhaPista key={p.id} p={p} abrir={() => abrir(p.id)} />)}
+      </Secao>
+      <Secao titulo={`Recados: ${semExemplo(v.caso.delegado.nome)}`} vazio={v.arquivo.recados.length ? undefined : "Nenhum recado ainda."}>
+        {[...v.arquivo.recados].reverse().map((r) => <p key={r.id} className="faixa mb-1.5">{semExemplo(r.texto)}</p>)}
+      </Secao>
+      <FichaDoCaso v={v} />
+    </div>
+  );
+}
+
+/** Anotações: ficam neste componente (sobrevivem à troca de aba) e vão para o servidor 0,8 s depois da última tecla. */
+function useCaderno(v: VisaoCelular) {
+  const [texto, setTexto] = useState(v.eu.anotacoes);
+  const [salvo, setSalvo] = useState(true);
+  const ultimo = useRef(texto), fila = useRef(false), ocupado = useRef(false), timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const salvar = useCallback(async () => {
+    if (ocupado.current) return void (fila.current = true); // um envio por vez, para o antigo não chegar depois do novo
+    ocupado.current = true;
+    const enviado = ultimo.current;
+    const r = await conexao.pedir("anotacoes:salvar", { texto: enviado });
+    ocupado.current = false;
+    if (fila.current || (r.ok && ultimo.current !== enviado)) {
+      fila.current = false;
+      void salvar();
+    } else if (r.ok) setSalvo(true);
+    else timer.current = setTimeout(salvar, 5000);
+  }, []);
+  const mudar = (t: string) => {
+    setTexto(t);
+    ultimo.current = t;
+    setSalvo(false);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(salvar, 800);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return { texto, salvo, mudar };
+}
+
+function Caderno({ texto, salvo, mudar }: ReturnType<typeof useCaderno>) {
+  return (
+    <div className="rolo flex flex-col">
+      <div className="faixa flex items-baseline justify-between"><h1 className="d text-[36px]">Caderno</h1><span className="text-[16px] text-sub">{salvo ? "Salvo" : "Salvando…"}</span></div>
+      <textarea className="mt-2.5 min-h-60 w-full flex-1 resize-none bg-papel p-3.5 text-[18px] leading-relaxed text-tinta" maxLength={5000} value={texto} onChange={(e) => mudar(e.target.value)} placeholder="Suas anotações. Só você lê." aria-label="Suas anotações" />
+    </div>
+  );
+}
+
+function Menu({ v, fechar }: { v: VisaoCelular; fechar: () => void }) {
+  return (
+    <Folha titulo={`Sala ${v.partida.codigo}`} fechar={fechar}>
+      <CodigoVolta v={v} />
+      <h3 className="d mt-3 mb-2 text-[24px]">Detetives</h3>
+      <Detetives v={v} />
+      <p className="mt-3 text-[16px] text-sub">Tela apagando? Aumente o tempo de bloqueio nos ajustes do celular. O volume pode ficar no zero.</p>
+    </Folha>
+  );
+}
+
+/** Sem pontos nem ranking: a contagem espera as regras novas. */
+function Fim({ v }: { v: VisaoCelular }) {
+  const r = v.revelacao;
+  if (!r) return <div className="rolo"><p className="faixa">Olhe para a TV.</p></div>;
+  const itens = [["Quem", v.caso.suspeitos, "suspeito"], ["Com o quê", v.caso.armas, "arma"], ["Onde", v.caso.locais, "local"]] as const;
+  return (
+    <div className="rolo">
+      <div className="faixa">
+        <h1 className={`d text-[36px] ${r.casoResolvido ? "text-acento" : "text-aviso"}`}>{r.casoResolvido ? "Caso encerrado!" : "O caso não foi encerrado"}</h1>
+        <p className="text-sub">A história completa está na TV.</p>
+      </div>
+      {itens.map(([t, lista, k]) => {
+        const meu = v.eu.acusacao[k], certo = meu === r.solucao[k];
+        const nome = (id: string | null) => semExemplo(lista.find((o) => o.id === id)?.nome ?? "nada");
+        return (
+          <div key={k} className="mt-2.5 bg-papel p-3.5 text-tinta">
+            <p className="text-[16px]">{t}</p>
+            <p className="d text-[28px]">{nome(r.solucao[k])}</p>
+            <p className="text-[16px]">{certo ? "✓ Você acertou" : `✗ Você marcou: ${nome(meu)}`}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
