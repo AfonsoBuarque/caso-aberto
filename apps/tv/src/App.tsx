@@ -1,7 +1,7 @@
 // TV: entrada com QR, abertura, sala com mural, acusação e revelação. Palco fixo de 1920x1080, escalado.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { LIXEIRA } from "@caso-aberto/compartilhado";
+import { LIXEIRA, MURAL as REGRAS_MURAL } from "@caso-aberto/compartilhado";
 import type { Aviso, MesaPublica, OpcaoPublica, PartidaNaLixeira, PartidaSalva, RespostaCriarPartida, VisaoTv } from "@caso-aberto/compartilhado";
 import { Conexao, guardado, useConexao } from "../../comum/conexao";
 import { A, AVISO_PAUSA, NOME_ETIQUETA, Simbolo, corMesa, iniciais, mmss, nomeFase, semExemplo, textoSobre, useRestante } from "../../comum/visual";
@@ -447,7 +447,11 @@ function textoAviso(a: Aviso, apelidos: Map<number, string>) {
 }
 
 function Sala({ v, restante, letras, apelidos, avisos }: { v: VisaoTv; restante: number | null; letras: Map<number, string>; apelidos: Map<number, string>; avisos: Array<Aviso & { chegouEm: number }> }) {
-  const imagens = useMemo(() => new Map([...v.comuns, ...v.arquivo.pistas].map((p) => [p.id, p.imagem])), [v.comuns, v.arquivo.pistas]);
+  // A época de cada evidência pinta o post-it (1998 amarelo, 2026 verde).
+  const epocas = useMemo(
+    () => new Map<string, string | undefined>([...v.comuns, ...v.arquivo.pistas, ...v.arquivo.lembrancas].map((p) => [p.id, p.epoca])),
+    [v.comuns, v.arquivo.pistas, v.arquivo.lembrancas],
+  );
   const posicionar = useCallback((cartoes: Array<{ id: string; x: number; y: number }>) => void conexao.pedir("mural:posicoes", { cartoes }), []);
   const acusacao = v.partida.fase === "acusacao";
   const [agora, setAgora] = useState(Date.now());
@@ -462,8 +466,8 @@ function Sala({ v, restante, letras, apelidos, avisos }: { v: VisaoTv; restante:
       <Relogio v={v} restante={restante} />
       <div className="caixa" style={{ left: 48, top: 362, width: 232, height: 332, padding: "16px 20px" }}>
         <p className="din" style={{ fontSize: 41, margin: 0 }}>Mural</p>
-        <p className="din" style={{ fontSize: 32, margin: "2px 0 0", color: A.sub }}>{v.mural.cartoes.length} de 12 evidências</p>
-        <p className="din" style={{ fontSize: 32, margin: 0, color: A.sub }}>{v.mural.ligacoes.length} de 16 linhas</p>
+        <p className="din" style={{ fontSize: 32, margin: "2px 0 0", color: A.sub, whiteSpace: "nowrap" }}>{v.mural.cartoes.length}/{REGRAS_MURAL.maxCartoes} evidências</p>
+        <p className="din" style={{ fontSize: 32, margin: 0, color: A.sub, whiteSpace: "nowrap" }}>{v.mural.ligacoes.length}/{REGRAS_MURAL.maxLigacoes} linhas</p>
         <div style={{ height: 2, background: A.fio, margin: "10px 0 12px" }} />
         {ETIQUETAS.map((e) => (
           <div key={e} style={{ display: "flex", alignItems: "center", gap: 8, height: 44 }}>
@@ -502,7 +506,7 @@ function Sala({ v, restante, letras, apelidos, avisos }: { v: VisaoTv; restante:
           </div>
         )}
       </div>
-      <Mural cartoes={v.mural.cartoes} ligacoes={v.mural.ligacoes} apelidos={apelidos} letras={letras} imagens={imagens} aoPosicionar={posicionar} />
+      <Mural cartoes={v.mural.cartoes} ligacoes={v.mural.ligacoes} apelidos={apelidos} letras={letras} epocas={epocas} aoPosicionar={posicionar} />
       {(acusacao || v.mural.travado) && (
         <div className="faixa-acusacao">
           <p className="din" style={{ fontSize: 52, margin: 0 }}>Hora de decidir. Cada um marca no celular, em segredo.</p>

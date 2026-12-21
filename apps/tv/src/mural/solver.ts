@@ -5,15 +5,37 @@ export type Ponto = [number, number];
 export type Caixa = [number, number, number, number];
 
 export const MURAL: Caixa = [346, 64, 1228, 650]; // superfície branca do quadro com rodinhas (x, y, largura, altura); para acima dos ímãs e do apagador (y 720)
-export const CARTAO: [number, number] = [270, 146]; // 270 de largura: título em 42 px cabe em 2 linhas
 export const ROTULO: [number, number] = [76, 76];
 
-/** As 12 vagas do mural, 4 colunas x 3 linhas. Devolve o canto de cima à esquerda. */
-export function vagas(M: Caixa = MURAL, c = CARTAO, pad: [number, number] = [20, 22]): Ponto[] {
+/**
+ * Molde do mural de post-its: grade, tamanho do post-it e quanto ele pode girar e sair do lugar.
+ * Até 12 evidências (o limite de hoje, MURAL.maxCartoes): 4 x 3, título manuscrito de 40 px (mínimo 36).
+ * 13 a 24 (só na prévia; o servidor não passa de 12): 6 x 4, post-it menor, giro e deslocamento menores.
+ * A folga é o quanto o canto do post-it girado sai da caixa reta; as linhas e os anéis desviam dela.
+ */
+export interface Molde {
+  cols: number;
+  rows: number;
+  card: [number, number];
+  pad: [number, number];
+  giro: number;
+  desvio: [number, number];
+  folga: number;
+  pxTitulo: number[];
+  /** Raio do anel com o símbolo da linha. */
+  anel: number;
+}
+export const MOLDE_12: Molde = { cols: 4, rows: 3, card: [264, 132], pad: [22, 14], giro: 5, desvio: [8, 6], folga: 12, pxTitulo: [40, 36], anel: 34 };
+export const MOLDE_24: Molde = { cols: 6, rows: 4, card: [186, 112], pad: [8, 4], giro: 2, desvio: [3, 2], folga: 3, pxTitulo: [36], anel: 24 };
+export const molde = (capacidade: number) => (capacidade <= 12 ? MOLDE_12 : MOLDE_24);
+export const CARTAO: [number, number] = MOLDE_12.card;
+
+/** As vagas do mural (cols x rows). Devolve o canto de cima à esquerda. */
+export function vagas(M: Caixa = MURAL, c: [number, number] = CARTAO, pad: [number, number] = MOLDE_12.pad, cols = 4, rows = 3): Ponto[] {
   const [x, y, w, h] = M;
-  const px = (w - 2 * pad[0] - c[0]) / 3;
-  const py = (h - 2 * pad[1] - c[1]) / 2;
-  return Array.from({ length: 12 }, (_, n) => [x + pad[0] + (n % 4) * px, y + pad[1] + Math.floor(n / 4) * py] as Ponto);
+  const px = (w - 2 * pad[0] - c[0]) / (cols - 1);
+  const py = (h - 2 * pad[1] - c[1]) / (rows - 1);
+  return Array.from({ length: cols * rows }, (_, n) => [x + pad[0] + (n % cols) * px, y + pad[1] + Math.floor(n / cols) * py] as Ponto);
 }
 
 function rng(s: number) {
@@ -43,11 +65,14 @@ interface Candidato extends Rota {
 
 const NS = 25;
 const TS = [6, 8, 10, 12, 14, 16, 18];
+const BENDS = [0, 0.07, -0.07, 0.14, -0.14, 0.21, -0.21, 0.28, -0.28, 0.35, -0.35, 0.42, -0.42];
 
 /** pos: canto de cada cartão (por índice); arestas: pares de índices. */
-export function rotas(pos: Ponto[], arestas: Array<[number, number]>, { M = MURAL, card = CARTAO, rot = ROTULO, keep = 40, starts = 6 } = {}): Rota[] {
+export function rotas(pos: Ponto[], arestas: Array<[number, number]>, { M = MURAL, card = CARTAO, rot = ROTULO, keep = 40, starts = 6, folga = 0 } = {}): Rota[] {
   const [w, h] = card;
   const R: Caixa[] = pos.map(([x, y]) => [x, y, x + w, y + h]);
+  // Os outros post-its, com a folga do giro: a linha e o anel desviam do canto que sai da caixa reta.
+  const RX: Caixa[] = R.map(([a, b, c, d]) => [a - folga, b - folga, c + folga, d + folga]);
   const portas = ([x, y]: Ponto): Ponto[] => [
     ...[0.2, 0.5, 0.8].map((f) => [x + w * f, y] as Ponto),
     ...[0.2, 0.5, 0.8].map((f) => [x + w * f, y + h] as Ponto),
@@ -61,7 +86,7 @@ export function rotas(pos: Ponto[], arestas: Array<[number, number]>, { M = MURA
     const A = portas(pos[a]!), B = portas(pos[b]!), c: Candidato[] = [];
     for (let i = 0; i < 10; i++)
       for (let j = 0; j < 10; j++)
-        for (const bend of [0, 0.14, -0.14, 0.28, -0.28, 0.42, -0.42]) {
+        for (const bend of BENDS) {
           const p = A[i]!, q = B[j]!, dx = q[0] - p[0], dy = q[1] - p[1];
           const cx = (p[0] + q[0]) / 2 - dy * bend, cy = (p[1] + q[1]) / 2 + dx * bend;
           const pts: Ponto[] = [];
@@ -73,7 +98,7 @@ export function rotas(pos: Ponto[], arestas: Array<[number, number]>, { M = MURA
             if (s) ln += Math.hypot(x - pts[s - 1]![0], y - pts[s - 1]![1]);
             if (x < X0 || x > X1 || y < Y0 || y > Y1) hard++;
             for (let n = 0; n < R.length; n++) {
-              const me = n === a || n === b, m = me ? -3 : 5, r = R[n]!;
+              const me = n === a || n === b, m = me ? -3 : 5, r = me ? R[n]! : RX[n]!;
               if (x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m) {
                 if (me) cost += 900;
                 else hard++;
@@ -85,9 +110,10 @@ export function rotas(pos: Ponto[], arestas: Array<[number, number]>, { M = MURA
             const [mx, my] = pts[t]!;
             const b4: Caixa = [mx - lw / 2, my - lh / 2, mx + lw / 2, my + lh / 2];
             let lc = cost + Math.abs(t - 12) * 3, lh2 = hard;
-            for (const r of R)
+            for (const r of RX)
               if (b4[0] < r[2] + 4 && b4[2] > r[0] - 4 && b4[1] < r[3] + 4 && b4[3] > r[1] - 4) {
-                lc += 3000;
+                // Anel em cima de post-it esconde texto: pior que dois anéis encostados.
+                lc += 6000;
                 lh2++;
               }
             if (b4[0] < X0 || b4[2] > X1 || b4[1] < Y0 || b4[3] > Y1) {
@@ -174,8 +200,7 @@ export function rotas(pos: Ponto[], arestas: Array<[number, number]>, { M = MURA
 }
 
 /** Nota rápida do mural com linhas retas: cruzamentos e linhas que passam atrás de outro cartão. */
-function embolo(vaga: Map<string, number>, ligacoes: Array<{ cartaoA: string; cartaoB: string }>, V: Ponto[]) {
-  const [w, h] = CARTAO;
+function embolo(vaga: Map<string, number>, ligacoes: Array<{ cartaoA: string; cartaoB: string }>, V: Ponto[], [w, h]: [number, number] = CARTAO) {
   const centro = (id: string): Ponto => {
     const [x, y] = V[vaga.get(id)!]!;
     return [x + w / 2, y + h / 2];
@@ -209,8 +234,8 @@ function embolo(vaga: Map<string, number>, ligacoes: Array<{ cartaoA: string; ca
  * Chegou uma ligação nova: se ela embola o mural, tenta mudar 1 cartão para uma vaga livre
  * ou trocar 2 de lugar. Só mexe quando o mural melhora de verdade. Altera `vaga`.
  */
-export function arrumar(vaga: Map<string, number>, ligacoes: Array<{ cartaoA: string; cartaoB: string }>, nova: { cartaoA: string; cartaoB: string }, V: Ponto[]) {
-  const antes = embolo(vaga, ligacoes, V);
+export function arrumar(vaga: Map<string, number>, ligacoes: Array<{ cartaoA: string; cartaoB: string }>, nova: { cartaoA: string; cartaoB: string }, V: Ponto[], card: [number, number] = CARTAO) {
+  const antes = embolo(vaga, ligacoes, V, card);
   if (antes < 1) return;
   const porVaga = new Map([...vaga].map(([id, v]) => [v, id]));
   let melhor = antes - 0.99, troca: [string, number] | null = null;
@@ -223,7 +248,7 @@ export function arrumar(vaga: Map<string, number>, ligacoes: Array<{ cartaoA: st
       t.set(id, v);
       if (outro) t.set(outro, vaga.get(id)!);
       // Mover 2 cartões vale menos que mover 1.
-      const nota = embolo(t, ligacoes, V) + (outro ? 0.3 : 0);
+      const nota = embolo(t, ligacoes, V, card) + (outro ? 0.3 : 0);
       if (nota < melhor) {
         melhor = nota;
         troca = [id, v];

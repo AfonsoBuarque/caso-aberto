@@ -1,100 +1,185 @@
-// Mural na TV: até 12 cartões e 16 linhas. Só mostra quem prendeu e quem ligou, nunca se está certo.
-import { useEffect, useMemo, useRef } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import type { CartaoMural, LigacaoMural, Etiqueta } from "@caso-aberto/compartilhado";
+// Mural na TV: cada evidência é um post-it no quadro branco. Até 12 evidências (24 só na prévia) e 16 linhas.
+// Só mostra quem prendeu e quem ligou, nunca se está certo.
+// O giro, o deslocamento e o enfeite de cada post-it saem do id da evidência: são sempre os mesmos,
+// depois de pausar, recarregar ou voltar outro dia. As vagas continuam retas (o servidor guarda 0 a 1).
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { MURAL as REGRAS_MURAL, type CartaoMural, type LigacaoMural, type Etiqueta } from "@caso-aberto/compartilhado";
 import { A, Simbolo, corMesa, semExemplo, textoSobre } from "../../../comum/visual";
-import { CARTAO, MURAL, arrumar, rotas, vagas, type Ponto } from "./solver";
+import { MURAL, MOLDE_24, arrumar, molde, rotas, vagas, type Molde, type Ponto } from "./solver";
 
 export const FONTE_TITULO = `"DIN Condensed","Avenir Next Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif`;
+/** Só o título do post-it é manuscrito (Patrick Hand, licença OFL, em public/fontes). O resto fica na fonte de sempre. */
+export const FONTE_MAO = `"Patrick Hand","Bradley Hand","Segoe Print",cursive`;
 
 let ctx: CanvasRenderingContext2D | null = null;
-function largura(texto: string, px: number) {
+function largura(texto: string, px: number, fonte = FONTE_TITULO, peso = 700) {
   ctx ??= document.createElement("canvas").getContext("2d");
-  if (!ctx) return texto.length * px * 0.4;
-  ctx.font = `700 ${px}px ${FONTE_TITULO}`;
+  if (!ctx) return texto.length * px * 0.45;
+  ctx.font = `${peso} ${px}px ${fonte}`;
   return ctx.measureText(texto).width;
 }
 
-/** Quebra o título em até 2 linhas de `max` px, sempre em 42 px (decisão da Zelda: ler do sofá vem antes).
- *  Se não couber, corta o fim da segunda linha com reticências. */
-export const PX_TITULO = 42;
-export function ajustar(texto: string, max: number, px = PX_TITULO) {
-  const palavras = texto.replace(/-/g, "- ").split(/\s+/).filter(Boolean);
-  const linhas: string[] = [];
-  let atual = "";
-  for (const p of palavras) {
-    const teste = atual ? (atual.endsWith("-") ? atual + p : `${atual} ${p}`) : p;
-    if (largura(teste, px) <= max) atual = teste;
-    else {
-      if (atual) linhas.push(atual);
-      atual = p;
+/**
+ * Quebra o título manuscrito em até 2 linhas. maxs[0] é a 1ª linha (divide espaço com o número), maxs[1] a 2ª.
+ * Tenta cada tamanho de pxs, do maior ao mínimo (36 px, para ler do sofá). Palavra que não cabe nem sozinha
+ * é partida com hífen, como se faz à mão. Se nem o mínimo couber, a 2ª linha termina em reticências.
+ */
+export function ajustar(texto: string, maxs: [number, number], pxs: number[]) {
+  const palavras = texto.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const montar = (px: number) => {
+    const medir = (t: string) => largura(t, px, FONTE_MAO, 400);
+    const linhas: string[] = [""];
+    const fila = [...palavras];
+    while (fila.length) {
+      const i = linhas.length - 1, max = maxs[Math.min(i, 1)]!, p = fila[0]!;
+      const teste = linhas[i] ? `${linhas[i]} ${p}` : p;
+      if (medir(teste) <= max) {
+        linhas[i] = teste;
+        fila.shift();
+        continue;
+      }
+      // Não coube: se a palavra é longa demais até para uma linha inteira, parte com hífen.
+      if (medir(p) > maxs[1]! || (!linhas[i] && medir(p) > max)) {
+        // Parte entre sílabas (vogal | consoante + vogal), como "Depoi-mento".
+        const vogal = (ch: string | undefined) => !!ch && /[aeiouáéíóúâêôãõà]/i.test(ch);
+        const silaba = (k: number) => vogal(p[k - 1]) && !vogal(p[k]) && vogal(p[k + 1]);
+        let n = p.length - 3;
+        while (n >= 3 && (!silaba(n) || medir(`${linhas[i] ? linhas[i] + " " : ""}${p.slice(0, n)}-`) > max)) n--;
+        if (n >= 3) {
+          linhas[i] = `${linhas[i] ? linhas[i] + " " : ""}${p.slice(0, n)}-`;
+          fila[0] = p.slice(n);
+        }
+      }
+      if (linhas.length === 2) return { linhas, resto: fila.join(" ") };
+      linhas.push("");
     }
+    return { linhas: linhas.filter(Boolean), resto: "" };
+  };
+  for (const px of pxs) {
+    const r = montar(px);
+    if (!r.resto) return { linhas: r.linhas, px };
   }
-  if (atual) linhas.push(atual);
-  if (linhas.length <= 2 && linhas.every((l) => largura(l, px) <= max)) return { linhas, px };
-  // Não coube: a primeira linha leva o que cabe; a segunda, o resto com reticências.
-  let l1 = linhas[0] ?? "";
-  while (l1.length > 1 && largura(l1, px) > max) l1 = l1.slice(0, -1);
-  let l2 = texto.replace(/-/g, "- ").replace(/\s+/g, " ").slice(l1.length).trim().replace(/- /g, "-");
-  if (largura(l2, px) > max) {
-    while (l2.length > 1 && largura(l2 + "…", px) > max) l2 = l2.slice(0, -1);
-    l2 = l2.trimEnd() + "…";
-  }
-  return { linhas: l2 ? [l1, l2] : [l1], px };
+  const px = pxs.at(-1)!;
+  const { linhas, resto } = montar(px);
+  const l1 = linhas[1] ?? "";
+  let l2 = l1.endsWith("-") ? l1.slice(0, -1) + resto : `${l1} ${resto}`.trim();
+  while (l2.length > 1 && largura(l2 + "…", px, FONTE_MAO, 400) > maxs[1]) l2 = l2.slice(0, -1);
+  return { linhas: [linhas[0]!, l2.trimEnd() + "…"], px };
 }
+
+function hash(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0x5bd1e995);
+  return (h ^ (h >>> 15)) >>> 0;
+}
+
+const IMAS = ["#d7263d", "#2a9d5b", "#2f6fdb", "#f2c230"];
+/** O jeito de cada post-it: sempre o mesmo para a mesma evidência. */
+function jeito(item: string, m: Molde) {
+  const a = hash(item), b = hash(item + "#");
+  const f = (h: number, k: number) => ((h >>> (k * 8)) & 255) / 255;
+  const e = f(b, 0);
+  return {
+    giro: Math.round((f(a, 0) * 2 - 1) * m.giro * 10) / 10,
+    dx: Math.round((f(a, 1) * 2 - 1) * m.desvio[0]),
+    dy: Math.round((f(a, 2) * 2 - 1) * m.desvio[1]),
+    enfeite: e < 0.3 ? ("fita" as const) : e < 0.48 ? ("ima" as const) : null,
+    giroFita: Math.round((f(b, 1) * 2 - 1) * 9),
+    ima: IMAS[Math.floor(f(b, 2) * IMAS.length) % IMAS.length]!,
+  };
+}
+
+/** Cor por época, conferida contra a tinta (#101a24, contraste acima de 12:1). Sem depender só da cor:
+ *  a época vem escrita no post-it e só o de 1998 tem o canto dobrado. */
+const COR_EPOCA: Record<string, { fundo: string; dobra: string }> = {
+  "1998": { fundo: "#ffd75e", dobra: "#d6a530" },
+  "2026": { fundo: "#b2eccb", dobra: "#78c79c" },
+};
+const SEM_EPOCA = { fundo: "#ffd3de", dobra: "#e0a2b4" };
+
+/** Medidas de dentro do post-it, por molde. */
+const DENTRO = {
+  normal: { num: [34, 32, 26], tx: [50, 12], base: 38, dobra: 22, rodape: 12, pxRodape: 28, chip: 13, xAutor: 40 },
+  menor: { num: [28, 26, 22], tx: [40, 9], base: 32, dobra: 18, rodape: 9, pxRodape: 28, chip: 11, xAutor: 34 },
+} as const;
+
+const girar = ([x, y]: Ponto, [cx, cy]: Ponto, graus: number): Ponto => {
+  const r = (graus * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r), u = x - cx, v = y - cy;
+  return [cx + u * c - v * s, cy + u * s + v * c];
+};
 
 interface Props {
   cartoes: CartaoMural[];
   ligacoes: LigacaoMural[];
   apelidos: Map<number, string>;
   letras: Map<number, string>;
-  imagens: Map<string, string | undefined>;
+  /** item (id da pista ou da lembrança) -> "1998", "2026" ou nada. */
+  epocas: Map<string, string | undefined>;
+  /** Quantas evidências cabem. Hoje o servidor para em 12; a prévia testa 24. */
+  capacidade?: number;
   /** A TV manda as posições (0 a 1) ao servidor, no máximo 1 vez por segundo. */
   aoPosicionar: (p: Array<{ id: string; x: number; y: number }>) => void;
 }
 
-const [CW, CH] = CARTAO;
-const VAGAS = vagas();
+export function Mural({ cartoes, ligacoes, apelidos, letras, epocas, capacidade = REGRAS_MURAL.maxCartoes, aoPosicionar }: Props) {
+  const m = molde(capacidade);
+  const d = m === MOLDE_24 ? DENTRO.menor : DENTRO.normal;
+  const [CW, CH] = m.card;
+  const VAGAS = useMemo(() => vagas(MURAL, m.card, m.pad, m.cols, m.rows), [m]);
+  const calmo = useReducedMotion() ?? false;
 
-/** Centro do cartão em 0..1 dentro do mural, como vai para o servidor. */
-const paraFracao = ([x, y]: Ponto) => ({ x: (x + CW / 2 - MURAL[0]) / MURAL[2], y: (y + CH / 2 - MURAL[1]) / MURAL[3] });
-const vagaMaisPerto = (fx: number, fy: number) => {
-  let melhor = 0, d = Infinity;
-  VAGAS.forEach((v, i) => {
-    const f = paraFracao(v), dd = (f.x - fx) ** 2 + (f.y - fy) ** 2;
-    if (dd < d) {
-      d = dd;
-      melhor = i;
-    }
-  });
-  return melhor;
-};
+  // O título é medido na fonte manuscrita: quando ela termina de carregar, mede de novo.
+  const [, setFonte] = useState(0);
+  useEffect(() => {
+    let vivo = true;
+    document.fonts?.load(`40px "Patrick Hand"`).then(() => vivo && setFonte((n) => n + 1), () => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
 
-export function Mural({ cartoes, ligacoes, apelidos, letras, imagens, aoPosicionar }: Props) {
-  // Cada cartão fica na vaga em que entrou; o número da evidência nunca muda.
-  // Só uma ligação NOVA pode mudar cartões de lugar, e o mínimo deles; desfazer não mexe em nada.
+  /** Centro da vaga em 0..1 dentro do mural, como vai para o servidor. */
+  const paraFracao = ([x, y]: Ponto) => ({ x: (x + CW / 2 - MURAL[0]) / MURAL[2], y: (y + CH / 2 - MURAL[1]) / MURAL[3] });
+  const vagaMaisPerto = (fx: number, fy: number) => {
+    let melhor = 0, dd = Infinity;
+    VAGAS.forEach((v, i) => {
+      const f = paraFracao(v), e = (f.x - fx) ** 2 + (f.y - fy) ** 2;
+      if (e < dd) {
+        dd = e;
+        melhor = i;
+      }
+    });
+    return melhor;
+  };
+
+  // Cada post-it fica na vaga em que entrou; o número da evidência nunca muda.
+  // Só uma ligação NOVA pode mudar post-its de lugar, e o mínimo deles; desfazer não mexe em nada.
   const vagaDe = useRef(new Map<string, number>());
   const linhasVistas = useRef<Set<string> | null>(null);
   const mapa = useMemo(() => {
-    const m = vagaDe.current;
+    const mp = vagaDe.current;
     const ids = new Set(cartoes.map((c) => c.id));
-    for (const k of [...m.keys()]) if (!ids.has(k)) m.delete(k);
-    const ocupadas = new Set(m.values());
+    for (const k of [...mp.keys()]) if (!ids.has(k)) mp.delete(k);
+    const ocupadas = new Set(mp.values());
     for (const c of [...cartoes].sort((a, b) => a.numero - b.numero)) {
-      if (m.has(c.id)) continue;
+      if (mp.has(c.id)) continue;
       // Ao recarregar a TV, volta para a vaga que o servidor guardou.
       let v = c.x > 0 || c.y > 0 ? vagaMaisPerto(c.x, c.y) : -1;
       if (v < 0 || ocupadas.has(v)) v = [...VAGAS.keys()].find((i) => !ocupadas.has(i)) ?? 0;
-      m.set(c.id, v);
+      mp.set(c.id, v);
       ocupadas.add(v);
     }
-    const validas = ligacoes.filter((l) => m.has(l.cartaoA) && m.has(l.cartaoB));
+    const validas = ligacoes.filter((l) => mp.has(l.cartaoA) && mp.has(l.cartaoB));
     const vistas = linhasVistas.current;
     // Na primeira carga (TV recarregada) nada se move: as posições já vieram do servidor.
-    if (vistas) for (const l of validas) if (!vistas.has(l.id)) arrumar(m, validas, l, VAGAS);
+    if (vistas) for (const l of validas) if (!vistas.has(l.id)) arrumar(mp, validas, l, VAGAS, m.card);
     linhasVistas.current = new Set(validas.map((l) => l.id));
-    return new Map(m);
-  }, [cartoes, ligacoes]);
+    return new Map(mp);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartoes, ligacoes, VAGAS]);
 
   const chavePos = [...mapa].map(([id, v]) => `${id}:${v}`).sort().join(",");
   const ultimoEnvio = useRef({ chave: "", em: 0 });
@@ -107,95 +192,143 @@ export function Mural({ cartoes, ligacoes, apelidos, letras, imagens, aoPosicion
     const espera = Math.max(0, 1000 - (Date.now() - ultimoEnvio.current.em));
     const t = setTimeout(enviar, espera);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chavePos, cartoes.length, mapa, aoPosicionar]);
 
+  const jeitos = useMemo(() => new Map(cartoes.map((c) => [c.id, jeito(c.item, m)])), [cartoes, m]);
+  /** Canto de cima à esquerda do post-it: a vaga reta mais o deslocamento dele. */
+  const canto = (c: CartaoMural): Ponto => {
+    const [x, y] = VAGAS[mapa.get(c.id) ?? 0]!, j = jeitos.get(c.id)!;
+    return [x + j.dx, y + j.dy];
+  };
+
   const indice = useMemo(() => new Map(cartoes.map((c, i) => [c.id, i])), [cartoes]);
+  const ligValidas = ligacoes.filter((l) => indice.has(l.cartaoA) && indice.has(l.cartaoB));
   const chaveRotas = chavePos + "|" + ligacoes.map((l) => `${l.cartaoA}-${l.cartaoB}`).join(",");
   const solucao = useMemo(() => {
-    const pos = cartoes.map((c) => VAGAS[mapa.get(c.id) ?? 0]!);
-    const arestas = ligacoes
-      .map((l) => [indice.get(l.cartaoA), indice.get(l.cartaoB)] as const)
-      .filter((p): p is readonly [number, number] => p[0] !== undefined && p[1] !== undefined)
-      .map((p) => [p[0], p[1]] as [number, number]);
+    const pos = cartoes.map(canto);
+    const arestas = ligValidas.map((l) => [indice.get(l.cartaoA)!, indice.get(l.cartaoB)!] as [number, number]);
     if (!arestas.length) return [];
-    return rotas(pos, arestas);
+    // As pontas saem da caixa reta; depois giram junto com o post-it, para o pino ficar na borda dele.
+    return rotas(pos, arestas, { M: MURAL, card: m.card, folga: m.folga, rot: [m.anel * 2 + (m === MOLDE_24 ? 2 : 8), m.anel * 2 + (m === MOLDE_24 ? 2 : 8)], ...(m === MOLDE_24 ? { keep: 70, starts: 12 } : {}) }).map((r, i) => {
+      const [a, b] = arestas[i]!;
+      const ponta = (p: Ponto, k: number) => {
+        const c = cartoes[k]!;
+        return girar(p, [pos[k]![0] + CW / 2, pos[k]![1] + CH / 2], jeitos.get(c.id)!.giro);
+      };
+      const p = ponta(r.p, a), q = ponta(r.q, b);
+      const ctl: Ponto = [r.ctl[0] + (p[0] - r.p[0] + q[0] - r.q[0]) / 2, r.ctl[1] + (p[1] - r.p[1] + q[1] - r.q[1]) / 2];
+      return { ...r, p, q, ctl };
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chaveRotas]);
+  }, [chaveRotas, m]);
 
-  const ligValidas = ligacoes.filter((l) => indice.has(l.cartaoA) && indice.has(l.cartaoB));
   const curva = (i: number) => {
     const r = solucao[i];
     if (!r) return "";
     const f = (p: Ponto) => p.map((v) => v.toFixed(1)).join(" ");
     return `M${f(r.p)}Q${f(r.ctl)} ${f(r.q)}`;
   };
+  const mover = calmo ? { duration: 0 } : { duration: 1, ease: "easeInOut" as const };
 
   return (
     <svg className="camada" viewBox="0 0 1920 1080" aria-label={`Mural com ${cartoes.length} evidências e ${ligValidas.length} linhas`}>
       <defs>
-        <filter id="papel" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#000" floodOpacity=".45" />
+        <filter id="sombra-postit" x="-20%" y="-20%" width="140%" height="160%">
+          <feDropShadow dx="0" dy="5" stdDeviation="4.5" floodColor="#000" floodOpacity=".32" />
         </filter>
+        <linearGradient id="luz-postit" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" stopOpacity=".06" />
+          <stop offset=".12" stopColor="#000" stopOpacity="0" />
+          <stop offset=".8" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity=".05" />
+        </linearGradient>
       </defs>
       <AnimatePresence>
         {cartoes.map((c) => {
-          const [x, y] = VAGAS[mapa.get(c.id) ?? 0]!;
-          const cor = corMesa(c.autorMesa);
-          const t = ajustar(semExemplo(c.titulo), CW - 88);
-          const autor = `por ${apelidos.get(c.autorMesa) ?? "?"}`;
-          const pxAutor = largura(autor, 40) <= CW - 20 ? 40 : 32;
-          const img = imagens.get(c.item);
+          const [x, y] = canto(c);
+          const j = jeitos.get(c.id)!;
+          const epoca = epocas.get(c.item);
+          const cor = (epoca && COR_EPOCA[epoca]) || SEM_EPOCA;
+          const dobra = epoca === "1998";
+          const F = d.dobra;
+          const corAutor = corMesa(c.autorMesa);
+          const t = ajustar(semExemplo(c.titulo), [CW - d.tx[0] - 10, CW - d.tx[1] - 10], m.pxTitulo);
+          const yTitulo = t.linhas.length === 1 ? d.base + Math.round(t.px * 0.45) : d.base;
+          const by = CH - d.rodape;
+          const xEpoca = CW - (dobra ? F + 6 : 10);
+          const lEpoca = epoca ? largura(epoca, d.pxRodape) : 0;
+          let autor = `${m === MOLDE_24 ? "" : "por "}${apelidos.get(c.autorMesa) ?? "?"}`;
+          const cabe = xEpoca - lEpoca - 10 - d.xAutor;
+          while (autor.length > 5 && largura(autor, d.pxRodape) > cabe) autor = autor.slice(0, -2) + "…";
           return (
             <motion.g
               key={c.id}
-              initial={{ opacity: 0, scale: 0.85, x, y: y - 30 }}
-              animate={{ opacity: 1, scale: 1, x, y }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              transition={{ duration: 1, ease: "easeInOut", opacity: { duration: 0.3 } }}
-              style={{ transformBox: "fill-box", transformOrigin: "center" }}
+              initial={{ opacity: 0, x, y }}
+              animate={{ opacity: 1, x, y }}
+              exit={{ opacity: 0 }}
+              transition={{ x: mover, y: mover, opacity: { duration: calmo ? 0.15 : 0.25 } }}
             >
-              <rect width={CW} height={CH} fill={A.papel} filter="url(#papel)" />
-              <rect x="5" y="5" width="66" height="88" fill={A.img} />
-              {img ? (
-                <image href={img} x="5" y="5" width="66" height="88" preserveAspectRatio="xMidYMid slice" />
-              ) : (
-                <g fill="none" stroke={A.traco} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" transform="translate(16 40)">
-                  <path d="M6 2h26l10 10v34H6z M32 2v10h10 M13 22h22 M13 30h22 M13 38h14" />
-                </g>
-              )}
-              <rect x="5" y="5" width="38" height="35" fill={A.tinta} />
-              <text x="24" y="33" fontSize="33" fontWeight="700" fill={A.papel} textAnchor="middle" className="din">
-                {c.numero}
-              </text>
-              {t.linhas.map((l, i) => (
-                <text key={i} x="80" y={t.linhas.length === 1 ? 64 : 42 + i * 44} fontSize={t.px} fontWeight="700" fill={A.tinta} className="din">
-                  {l}
-                </text>
-              ))}
-              <rect y="100" width={CW} height={CH - 100} fill={cor} />
-              <text x="10" y="134" fontSize={pxAutor} fontWeight="700" fill={textoSobre(cor)} className="din">
-                {autor}
-              </text>
-              {/* Com linha, a ponta da linha já é o alfinete. */}
-              {!ligValidas.some((l) => l.cartaoA === c.id || l.cartaoB === c.id) && <circle cx={CW / 2} cy="0" r="7" fill={A.linha} stroke={A.borda} strokeWidth="2" />}
+              <g transform={`rotate(${j.giro} ${CW / 2} ${CH / 2})`}>
+                <motion.g
+                  initial={calmo ? false : { scale: 1.16, rotate: 7, y: -16 }}
+                  animate={{ scale: 1, rotate: 0, y: 0 }}
+                  transition={{ duration: 0.5, ease: [0.34, 1.5, 0.64, 1] }}
+                  style={{ transformBox: "fill-box", transformOrigin: "center" }}
+                >
+                  <path d={dobra ? `M0 0H${CW}V${CH - F}L${CW - F} ${CH}H0Z` : `M0 0H${CW}V${CH}H0Z`} fill={cor.fundo} filter="url(#sombra-postit)" />
+                  <path d={dobra ? `M0 0H${CW}V${CH - F}L${CW - F} ${CH}H0Z` : `M0 0H${CW}V${CH}H0Z`} fill="url(#luz-postit)" />
+                  {dobra && <path d={`M${CW - F} ${CH}L${CW} ${CH - F}H${CW - F}Z`} fill={cor.dobra} stroke="#00000022" strokeWidth="1" />}
+                  {j.enfeite === "fita" && (
+                    <rect x={CW / 2 - 38} y={-15} width={76} height={22} fill="#f6f3ea" fillOpacity=".72" stroke="#00000014" transform={`rotate(${j.giroFita} ${CW / 2} 0)`} />
+                  )}
+                  {j.enfeite === "ima" && (
+                    <g>
+                      <circle cx={CW / 2} cy={-4} r={12} fill={j.ima} stroke="#00000044" strokeWidth="1.5" />
+                      <circle cx={CW / 2 - 4} cy={-8} r={4} fill="#fff" fillOpacity=".45" />
+                    </g>
+                  )}
+                  <rect x={d.tx[1] - 2} y={d.tx[1] - 2} width={d.num[0]} height={d.num[1]} rx="3" fill={A.tinta} />
+                  <text x={d.tx[1] - 2 + d.num[0] / 2} y={d.tx[1] - 2 + d.num[1] / 2 + d.num[2] * 0.36} fontSize={d.num[2]} fontWeight="700" fill="#fff" textAnchor="middle" className="din">
+                    {c.numero}
+                  </text>
+                  {t.linhas.map((l, i) => (
+                    <text key={i} x={i ? d.tx[1] : d.tx[0]} y={yTitulo + i * Math.round(t.px * (m === MOLDE_24 ? 0.94 : 0.98))} fontSize={t.px} fill={A.tinta} style={{ fontFamily: FONTE_MAO }}>
+                      {l}
+                    </text>
+                  ))}
+                  <circle cx={8 + d.chip} cy={by - d.chip + 3} r={d.chip} fill={corAutor} stroke={A.tinta} strokeWidth="2" />
+                  <text x={8 + d.chip} y={by - d.chip + 3 + d.chip * 0.42} fontSize={d.chip * 1.15} fontWeight="700" fill={textoSobre(corAutor)} textAnchor="middle" className="helv">
+                    {letras.get(c.autorMesa) ?? "?"}
+                  </text>
+                  <text x={d.xAutor} y={by} fontSize={d.pxRodape} fontWeight="700" fill={A.tinta} className="din">
+                    {autor}
+                  </text>
+                  {epoca && (
+                    <text x={xEpoca} y={by} fontSize={d.pxRodape} fontWeight="700" fill={A.tinta} textAnchor="end" className="din">
+                      {epoca}
+                    </text>
+                  )}
+                </motion.g>
+              </g>
             </motion.g>
           );
         })}
       </AnimatePresence>
       <AnimatePresence>
         {ligValidas.map((l, i) => {
-          const d = curva(i);
-          if (!d) return null;
+          const dd = curva(i);
+          if (!dd) return null;
           const r = solucao[i]!;
           const nb = l.etiqueta === "nao_bate";
           return (
             <motion.g key={l.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <motion.path d={d} animate={{ d }} fill="none" stroke={A.borda} strokeWidth="10" strokeOpacity=".75" strokeLinecap="round" />
+              <motion.path d={dd} animate={{ d: dd }} transition={mover} fill="none" stroke={A.borda} strokeWidth="10" strokeOpacity=".75" strokeLinecap="round" />
               <motion.path
-                d={d}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1, d }}
-                transition={{ duration: 0.8 }}
+                d={dd}
+                initial={calmo ? false : { pathLength: 0 }}
+                animate={{ pathLength: 1, d: dd }}
+                transition={calmo ? { duration: 0 } : { duration: 0.8 }}
                 fill="none"
                 stroke={A.linha}
                 strokeWidth="5.5"
@@ -214,8 +347,8 @@ export function Mural({ cartoes, ligacoes, apelidos, letras, imagens, aoPosicion
         if (!r) return null;
         const mx = (r.rotulo[0] + r.rotulo[2]) / 2, my = (r.rotulo[1] + r.rotulo[3]) / 2;
         return (
-          <motion.g key={l.id + "r"} initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6 }} style={{ transformBox: "fill-box", transformOrigin: "center" }}>
-            <Anel x={mx} y={my} r={34} etiqueta={l.etiqueta} mesa={l.autorMesa} letras={letras.get(l.autorMesa) ?? "?"} />
+          <motion.g key={l.id + "r"} initial={calmo ? false : { opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: calmo ? 0 : 0.6 }} style={{ transformBox: "fill-box", transformOrigin: "center" }}>
+            <Anel x={mx} y={my} r={m.anel} etiqueta={l.etiqueta} mesa={l.autorMesa} letras={letras.get(l.autorMesa) ?? "?"} />
           </motion.g>
         );
       })}
