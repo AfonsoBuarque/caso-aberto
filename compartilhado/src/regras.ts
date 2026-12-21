@@ -58,6 +58,9 @@ export type MotivoVisita = (typeof MOTIVOS_VISITA)[number];
 /** Aviso na TV quando falta este tempo na rodada. */
 export const AVISO_FINAL_S = 60;
 
+/** Partida apagada fica na lixeira, restaurável, e some de vez depois disto. */
+export const LIXEIRA = { dias: 7 } as const;
+
 // Todo capítulo é a mesma fase, "rodada"; o número vem à parte (partida.rodada), sem limite de quantidade.
 export const FASES = ["entrada", "abertura", "rodada", "acusacao", "revelacao", "encerrada", "abandonada"] as const;
 export type Fase = (typeof FASES)[number];

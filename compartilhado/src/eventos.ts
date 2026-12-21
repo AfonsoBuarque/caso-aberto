@@ -8,7 +8,7 @@
 // (não existe em página http).
 import { z } from "zod";
 import { ETIQUETAS, MOTIVOS_VISITA, VERSOES_REGRAS } from "./regras.ts";
-import type { DelegadoNaTela, PartidaSalva, Relogio, Visao } from "./visoes.ts";
+import type { DelegadoNaTela, PartidaNaLixeira, PartidaSalva, Relogio, Visao } from "./visoes.ts";
 
 const base = { idCliente: z.number().int().positive().optional() };
 const id = z.string().min(1).max(64);
@@ -18,8 +18,10 @@ export const pedidos = {
   // "Continuar um caso": só de uma tela que não seja celular de detetive.
   "partidas:listar": z.object({}).optional(),
   "tv:continuar": z.object({ ...base, partidaId: id }),
-  // Apaga para sempre. `codigo` é o da sala, mostrado na lista: prova que a pessoa confirmou a partida certa.
+  // Manda para a lixeira (some de vez em 7 dias). `codigo` é o da sala, mostrado na lista: prova que a pessoa confirmou a partida certa.
   "partida:apagar": z.object({ ...base, partidaId: id, codigo: z.string().trim().toUpperCase().length(4) }),
+  // Tira da lixeira: volta para "Continuar um caso". A resposta traz o código (muda se outra sala já usa o antigo).
+  "partida:restaurar": z.object({ ...base, partidaId: id }),
   // Para quem perdeu o código de volta: a TV mostra o da cadeira vazia.
   "tv:codigo_volta": z.object({ ...base, mesa: z.number().int().min(1).max(8) }),
   // Toque de cada um. Pausar vale com metade dos presentes; continuar, com mais da metade. `quero: false` tira o próprio voto.
@@ -90,9 +92,10 @@ type Ack<T = {}> = (r: Resposta<T>) => void;
 /** Do aparelho para o servidor. */
 export interface EventosDoCliente {
   "tv:criar_partida": (d: Pedido<"tv:criar_partida">, ack: Ack<RespostaCriarPartida>) => void;
-  "partidas:listar": (d: Pedido<"partidas:listar">, ack: Ack<{ partidas: PartidaSalva[] }>) => void;
+  "partidas:listar": (d: Pedido<"partidas:listar">, ack: Ack<{ partidas: PartidaSalva[]; lixeira: PartidaNaLixeira[] }>) => void;
   "tv:continuar": (d: Pedido<"tv:continuar">, ack: Ack<RespostaCriarPartida>) => void;
   "partida:apagar": (d: Pedido<"partida:apagar">, ack: Ack) => void;
+  "partida:restaurar": (d: Pedido<"partida:restaurar">, ack: Ack<{ codigo: string }>) => void;
   "tv:codigo_volta": (d: Pedido<"tv:codigo_volta">, ack: Ack<{ codigoVolta: string }>) => void;
   "pausa:votar": (d: Pedido<"pausa:votar">, ack: Ack) => void;
   "sala:entrar": (d: Pedido<"sala:entrar">, ack: Ack<RespostaEntrada>) => void;

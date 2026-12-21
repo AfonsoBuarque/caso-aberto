@@ -224,7 +224,7 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
 
       case "partidas:listar":
         naoCelular(soq);
-        return { ok: true, partidas: await motor.listar() };
+        return { ok: true, partidas: await motor.listar(), lixeira: await motor.lixeira() };
 
       case "tv:continuar": {
         naoCelular(soq);
@@ -237,6 +237,11 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
         const d = dados as Dados<"partida:apagar">;
         await motor.apagar(d.partidaId, d.codigo);
         return { ok: true };
+      }
+
+      case "partida:restaurar": {
+        naoCelular(soq);
+        return { ok: true, ...(await motor.restaurar((dados as Dados<"partida:restaurar">).partidaId)) };
       }
 
       case "tv:codigo_volta": {

@@ -64,7 +64,7 @@ export const partida = pgTable(
     apagadaEm: quando("apagada_em"),
   },
   (t) => [
-    uniqueIndex("partida_codigo_aberta").on(t.codigo).where(sql`${t.fase} not in ('encerrada', 'abandonada')`),
+    uniqueIndex("partida_codigo_aberta").on(t.codigo).where(sql`${t.fase} not in ('encerrada', 'abandonada') and ${t.apagadaEm} is null`),
   ],
 );
 

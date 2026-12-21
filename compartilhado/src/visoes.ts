@@ -46,6 +46,21 @@ export interface PartidaSalva {
   impedimento: string | null;
 }
 
+/** Partida apagada, ainda restaurável. */
+export interface PartidaNaLixeira {
+  id: string;
+  codigo: string;
+  titulo: string;
+  exemplo: boolean;
+  detetives: Array<{ mesa: number; apelido: string; iniciais: string; avatar: string }>;
+  criadaEm: number;
+  onde: PartidaSalva["onde"];
+  /** Quando foi apagada (ms desde 1970, hora do servidor). */
+  apagadaEm: number;
+  /** Quando some de vez (apagadaEm + 7 dias). */
+  someEm: number;
+}
+
 export interface OpcaoPublica {
   id: string;
   nome: string;

@@ -1,7 +1,7 @@
 // O motor de cada partida: uma fila (uma jogada por vez), a transação, o relógio e a volta depois de um reinício.
 // Ordem de toda jogada: valida → BEGIN → confere a regra → grava → COMMIT → só então atualiza a memória e repassa.
-import { and, eq, exists, gt, inArray, isNull, lt, max, notInArray, or, sql } from "drizzle-orm";
-import { AVISO_FINAL_S, type Aviso, type PartidaSalva, type Revelacao, type VersaoRegras } from "@caso-aberto/compartilhado";
+import { and, desc, eq, exists, gt, inArray, isNull, lt, max, notInArray, or, sql } from "drizzle-orm";
+import { AVISO_FINAL_S, LIXEIRA, type Aviso, type PartidaNaLixeira, type PartidaSalva, type Revelacao, type VersaoRegras } from "@caso-aberto/compartilhado";
 import { carregarCaso, casoDaCopia, esquecerCasos, type CasoCarregado } from "../caso/carregar.ts";
 import type { Config } from "../config.ts";
 import { esquema as t, type Banco } from "../db/index.ts";
@@ -21,6 +21,7 @@ const RELOGIO_MS = 30_000;
 /** Dois tiques com mais que isto entre eles: a máquina dormiu. */
 const SALTO_MS = 10_000;
 const APAGAR_APELIDOS_MS = 60 * 60_000;
+const LIXEIRA_MS = LIXEIRA.dias * 24 * 60 * 60_000;
 
 export interface Sala {
   id: string;
@@ -74,20 +75,15 @@ export class Motor {
   /** Remonta do banco as partidas abertas (e as encerradas há pouco) e começa a contar o tempo. */
   async subir() {
     esquecerCasos();
+    // Primeiro a faxina: o que passou de 7 dias na lixeira some antes de qualquer coisa.
+    await this.faxina().catch((err) => this.log("faxina falhou", err));
     const linhas = await this.db.select().from(t.partida).where(
-      or(notInArray(t.partida.fase, ["abandonada", "encerrada"]), gt(t.partida.encerradaEm, new Date(Date.now() - APAGAR_APELIDOS_MS))),
+      and(
+        isNull(t.partida.apagadaEm),
+        or(notInArray(t.partida.fase, ["abandonada", "encerrada"]), gt(t.partida.encerradaEm, new Date(Date.now() - APAGAR_APELIDOS_MS))),
+      ),
     );
-    for (const p of linhas) {
-      try {
-        await this.reabrir(p);
-      } catch (err) {
-        // Um caso com problema não impede os outros. A partida continua no banco e aparece na lista com o motivo.
-        this.log(`partida ${p.codigo}: não deu para abrir`, err);
-        this.salas.delete(p.id);
-        const e = await carregar(this.db, p.id);
-        if (e && p.fase !== "encerrada") this.impedidas.set(p.id, { e, motivo: "Não consegui ler os arquivos deste caso." });
-      }
-    }
+    for (const p of linhas) await this.abrirSalva(p);
     this.relogio = setInterval(() => {
       for (const s of this.salas.values()) void this.tique(s);
       if (Date.now() - this.ultimaFaxina > 60_000) {
@@ -95,6 +91,18 @@ export class Motor {
         this.faxina().catch((err) => this.log("faxina falhou", err));
       }
     }, TIQUE_MS);
+  }
+
+  /** Abre uma partida do banco. Um caso com problema não impede os outros: fica na lista com o motivo. */
+  private async abrirSalva(p: Partida) {
+    try {
+      await this.reabrir(p);
+    } catch (err) {
+      this.log(`partida ${p.codigo}: não deu para abrir`, err);
+      this.salas.delete(p.id);
+      const e = await carregar(this.db, p.id);
+      if (e && p.fase !== "encerrada") this.impedidas.set(p.id, { e, motivo: "Não consegui ler os arquivos deste caso." });
+    }
   }
 
   private async reabrir(p: Partida) {
@@ -147,10 +155,15 @@ export class Motor {
     return iguais.find((s) => s.e.partida.fase !== "encerrada") ?? iguais[0];
   }
 
+  /** Código em uso por uma partida aberta (inclusive as impedidas): o banco não aceita dois iguais. */
+  private codigoOcupado(codigo: string) {
+    return [...this.salas.values(), ...this.impedidas.values()].some((x) => x.e.partida.codigo === codigo && x.e.partida.fase !== "encerrada");
+  }
+
   async criarPartida(d: { casoId?: string; regras?: VersaoRegras }): Promise<{ sala: Sala; aparelho: Aparelho }> {
     const c = await carregarCaso(this.cfg.casosDir, d.casoId ?? this.cfg.casoPadrao);
     let codigo = codigoDaSala();
-    while (this.porCodigo(codigo)) codigo = codigoDaSala();
+    while (this.codigoOcupado(codigo) || this.porCodigo(codigo)) codigo = codigoDaSala();
     const { id, aparelho } = await this.db.transaction(async (tx) => {
       const [p] = await tx
         .insert(t.partida)
@@ -229,18 +242,74 @@ export class Motor {
     return { sala: s, aparelho: resultado };
   }
 
-  /** O único jeito de uma partida aberta sair do banco. */
+  /**
+   * Manda para a lixeira: some das listas e dos aparelhos, mas fica no banco por 7 dias e dá para restaurar.
+   * Só a faxina tira uma partida do banco, e só depois desse prazo.
+   */
   async apagar(partidaId: string, codigo: string) {
     const s = this.salas.get(partidaId);
     const e = s?.e ?? this.impedidas.get(partidaId)?.e;
     if (!e) throw new ErroJogo("partida_nao_existe");
     if (e.partida.codigo !== codigo) throw new ErroJogo("codigo_nao_confere");
     if (s && this.saida.ligados(s).tv) throw new ErroJogo("partida_em_uso");
-    const apagar = () => this.db.delete(t.partida).where(eq(t.partida.id, partidaId)).then(() => {});
+    const apagar = () => this.db.update(t.partida).set({ apagadaEm: new Date() }).where(eq(t.partida.id, partidaId)).then(() => {});
     await (s ? this.gravarSolto(s, apagar) : apagar());
     if (s) this.saida.encerrarSessoes(s, "Esta partida foi apagada.");
     this.salas.delete(partidaId);
     this.impedidas.delete(partidaId);
+  }
+
+  /** Tira da lixeira. Se outra sala aberta já usa o código, ganha um novo. Repetir o pedido não muda nada. */
+  async restaurar(partidaId: string, agora = Date.now()): Promise<{ codigo: string }> {
+    const aberta = this.salas.get(partidaId) ?? this.impedidas.get(partidaId);
+    if (aberta && !aberta.e.partida.apagadaEm) return { codigo: aberta.e.partida.codigo };
+    const [p] = await this.db
+      .select()
+      .from(t.partida)
+      .where(and(eq(t.partida.id, partidaId), gt(t.partida.apagadaEm, new Date(agora - LIXEIRA_MS))));
+    if (!p) throw new ErroJogo("partida_nao_existe");
+    let codigo = p.codigo;
+    while (this.codigoOcupado(codigo)) codigo = codigoDaSala();
+    const [volta] = await this.db
+      .update(t.partida)
+      .set({ apagadaEm: null, codigo })
+      .where(and(eq(t.partida.id, partidaId), sql`${t.partida.apagadaEm} is not null`))
+      .returning();
+    if (!volta) return { codigo: this.salas.get(partidaId)?.e.partida.codigo ?? codigo }; // outro pedido restaurou antes
+    await this.abrirSalva(volta);
+    return { codigo };
+  }
+
+  /** Lixeira: apagadas há menos de 7 dias, da mais recente para a mais antiga. */
+  async lixeira(agora = Date.now()): Promise<PartidaNaLixeira[]> {
+    const linhas = await this.db
+      .select()
+      .from(t.partida)
+      .where(gt(t.partida.apagadaEm, new Date(agora - LIXEIRA_MS)))
+      .orderBy(desc(t.partida.apagadaEm));
+    if (!linhas.length) return [];
+    const detetives = await this.db.select().from(t.detetive).where(inArray(t.detetive.partidaId, linhas.map((p) => p.id))).orderBy(t.detetive.mesa);
+    return linhas.map((p): PartidaNaLixeira => {
+      const caso = p.casoDados?.caso;
+      const ds = detetives.filter((d) => d.partidaId === p.id);
+      const ini = iniciaisPorDetetive(ds);
+      return {
+        id: p.id,
+        codigo: p.codigo,
+        titulo: caso?.titulo ?? p.casoId,
+        exemplo: caso?.exemplo ?? false,
+        detetives: ds.map((d) => ({ mesa: d.mesa, apelido: d.apelido, iniciais: ini.get(d.id)!, avatar: d.avatar })),
+        criadaEm: p.criadaEm.getTime(),
+        onde: {
+          fase: p.fase,
+          rodada: p.rodada,
+          totalRodadas: caso?.rodadas.length ?? 0,
+          tituloRodada: caso?.rodadas.find((r) => r.numero === p.rodada)?.titulo ?? null,
+        },
+        apagadaEm: p.apagadaEm!.getTime(),
+        someEm: p.apagadaEm!.getTime() + LIXEIRA_MS,
+      };
+    });
   }
 
   // ---------- Jogada ----------
@@ -394,10 +463,16 @@ export class Motor {
   // ---------- Faxina ----------
 
   /**
-   * Partida aberta nunca é apagada aqui, nem parada nem vazia: só "partida:apagar" faz isso.
+   * Partida aberta nunca é apagada aqui, nem parada nem vazia: só "partida:apagar" a manda para a lixeira.
+   * Na lixeira há mais de 7 dias: some de vez do banco (com tudo o que é dela).
    * Uma hora depois do fim do caso, somem apelidos, anotações e tokens.
    */
   async faxina(agora = Date.now()) {
+    const vencidas = await this.db
+      .delete(t.partida)
+      .where(lt(t.partida.apagadaEm, new Date(agora - LIXEIRA_MS)))
+      .returning({ id: t.partida.id, codigo: t.partida.codigo });
+    if (vencidas.length) this.log(`lixeira: ${vencidas.length} partida(s) apagada(s) de vez`);
     const velhas = await this.db
       .select({ id: t.partida.id })
       .from(t.partida)

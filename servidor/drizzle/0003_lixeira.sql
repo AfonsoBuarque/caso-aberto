@@ -1,0 +1,2 @@
+DROP INDEX "partida_codigo_aberta";--> statement-breakpoint
+CREATE UNIQUE INDEX "partida_codigo_aberta" ON "partida" USING btree ("codigo") WHERE "partida"."fase" not in ('encerrada', 'abandonada') and "partida"."apagada_em" is null;
