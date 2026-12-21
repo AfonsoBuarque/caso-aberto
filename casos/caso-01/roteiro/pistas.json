@@ -1,0 +1,1889 @@
+{
+ "_aviso": "SPOILER: este arquivo revela a logica do caso. Quem vai jogar nao deve abrir. Nunca enviar a TV nem aos celulares.",
+ "caso": "caso-01",
+ "suspeitos": [
+  "S1",
+  "S2",
+  "S3",
+  "S4",
+  "S5",
+  "S6"
+ ],
+ "armas": [
+  "A1",
+  "A2",
+  "A3",
+  "A4",
+  "A5",
+  "A6"
+ ],
+ "locais": [
+  "L1",
+  "L2",
+  "L3",
+  "L4",
+  "L5",
+  "L6"
+ ],
+ "fato_senha": "SENHA",
+ "capitulo_trancado": 4,
+ "capitulos_com_pista": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "capitulos": [
+  {
+   "numero": 1,
+   "titulo": "A mesma cena",
+   "tipo": "investigacao"
+  },
+  {
+   "numero": 2,
+   "titulo": "A caixa de 1998",
+   "tipo": "investigacao",
+   "anterior": "A equipe assumiu a morte de Téo Vilar e leu o material da cena. Falta saber se Josué Damasceno é inocente e quem matou Téo. As pistas, o mural e as anotações estão como vocês deixaram. Agora, a caixa de 1998 chega do arquivo."
+  },
+  {
+   "numero": 3,
+   "titulo": "A visita a Josué",
+   "tipo": "visita",
+   "anterior": "A equipe abriu a caixa de 1998 e leu o material daquele ano. Josué Damasceno continua preso, e a morte de Téo Vilar continua sem resposta. As pistas, o mural e as anotações estão como vocês deixaram. Agora, Josué aceitou receber vocês."
+  },
+  {
+   "numero": 4,
+   "titulo": "O celular de Téo",
+   "tipo": "aparelho",
+   "anterior": "A equipe visitou Josué Damasceno e guardou no Arquivo o que ele contou. O pedido de revisão continua aberto, e a morte de Téo Vilar continua sem resposta. As pistas, o mural e as anotações estão como vocês deixaram. Agora, o celular de Téo chegou da perícia."
+  },
+  {
+   "numero": 5,
+   "titulo": "As câmeras",
+   "tipo": "investigacao",
+   "anterior": "A equipe leu o celular de Téo Vilar. O pedido de revisão de Josué Damasceno continua aberto, e falta saber quem matou Téo. As pistas, o mural e as anotações estão como vocês deixaram. Agora, chegam as imagens das câmeras."
+  },
+  {
+   "numero": 6,
+   "titulo": "Os interrogatórios",
+   "tipo": "interrogatorio",
+   "anterior": "A equipe viu as imagens das câmeras e os registros do casarão. O pedido de revisão de Josué Damasceno continua aberto, e falta saber quem matou Téo Vilar. As pistas, o mural e as anotações estão como vocês deixaram. Agora, os seis da lista vão depor."
+  },
+  {
+   "numero": 7,
+   "titulo": "A decisão",
+   "tipo": "decisao",
+   "anterior": "A equipe ouviu os depoimentos e recebeu os últimos exames. Todo o material do caso está na mesa. As pistas, o mural e as anotações estão como vocês deixaram. Agora, o Tribunal espera uma resposta sobre Josué Damasceno, e a cidade, sobre Téo Vilar."
+  }
+ ],
+ "delegado": {
+  "fixas": [
+   "abertura",
+   "capítulo 2",
+   "capítulo 3",
+   "capítulo 4",
+   "capítulo 5",
+   "capítulo 6",
+   "acusação"
+  ],
+  "por_capitulo": 3,
+  "a_mais": { "6": 2 },
+  "sem_comentario": [
+   3,
+   7
+  ],
+  "segundos": 300
+ },
+ "visita": {
+  "pessoa": "Josué Damasceno",
+  "capitulo": 3,
+  "lembrancas": [
+   {
+    "id": "M01",
+    "peso": false,
+    "dica": "E21",
+    "abre": [
+     "E21",
+     "P33"
+    ]
+   },
+   {
+    "id": "M02",
+    "peso": true,
+    "dica": "E23",
+    "abre": [
+     "E23",
+     "P31"
+    ]
+   },
+   {
+    "id": "M03",
+    "peso": false,
+    "dica": "E18",
+    "abre": [
+     "E18",
+     "P32"
+    ]
+   },
+   {
+    "id": "M04",
+    "peso": true,
+    "dica": "E19",
+    "abre": [
+     "E19"
+    ]
+   },
+   {
+    "id": "M05",
+    "peso": false,
+    "dica": "E25",
+    "abre": [
+     "E25"
+    ]
+   },
+   {
+    "id": "M06",
+    "peso": true,
+    "dica": "E20",
+    "abre": [
+     "E20",
+     "P37"
+    ]
+   },
+   {
+    "id": "M07",
+    "peso": true,
+    "dica": "E24",
+    "abre": [
+     "E24",
+     "P38"
+    ]
+   }
+  ],
+  "contestacoes": [
+   {
+    "lembranca": "M04",
+    "prova": "E22"
+   }
+  ]
+ },
+ "revisao": {
+  "basta": 2,
+  "fecha_antes_de": 6,
+  "perguntas": [
+   {
+    "id": "hora",
+    "fato": "MORTE98",
+    "aceita": [
+     ["E29"],
+     ["E21", "E31", "P30"],
+     ["E22", "E31", "P30"],
+     ["P30", "P48"]
+    ]
+   },
+   {
+    "id": "digital",
+    "fato": "DIGITAL",
+    "aceita": [
+     ["E23"],
+     ["P31"],
+     ["E19", "E29"]
+    ]
+   },
+   {
+    "id": "mesma",
+    "fato": "MESMA",
+    "aceita": [
+     ["E09", "E30"],
+     ["E32", "P29"]
+    ]
+   }
+  ]
+ },
+ "evidencias": {
+  "E02": {
+   "tipo": "comum",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [
+    "Do centro até aqui são vinte minutos de serra, no mínimo, e atalho não existe"
+   ]
+  },
+  "E04": {
+   "tipo": "comum",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [
+    "superfície lisa e abaulada. Não há marca de quina, de dente nem de borda fina",
+    "completamente secos, sem nenhuma marca de água"
+   ],
+   "sem_hora": "A roupa seca nao tem horario; quem cobre o horario na mesma regra e a chuva"
+  },
+  "E05": {
+   "tipo": "comum",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [
+    "quadro Linha Aberta, no estúdio principal",
+    "com o microfone aberto o tempo todo",
+    "começou a chover faz uns vinte minutos"
+   ]
+  },
+  "E07": {
+   "tipo": "comum",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [
+    "Chuva forte e contínua sobre toda a cidade e a serra das 22h05 às 23h40"
+   ]
+  },
+  "E09": {
+   "tipo": "comum",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [
+    "no ar desde 03/09/1991",
+    "ponteiro encostado no fim da faixa"
+   ]
+  },
+  "E11": {
+   "tipo": "comum",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [
+    "Rádio até o centro | 20 minutos",
+    "Não há atalho",
+    "o Clube Recreativo, a rodoviária, o pronto-socorro e a Pousada das Araucárias",
+    "Em menos tempo, ninguém faz"
+   ]
+  },
+  "P14": {
+   "tipo": "pessoal",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [
+    "o extintor passou a sexta-feira inteira na oficina dela, no centro"
+   ]
+  },
+  "P17": {
+   "tipo": "pessoal",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [
+    "Há fibras de carpete no cabelo",
+    "elas grudaram quando Téo caiu, logo depois do golpe"
+   ]
+  },
+  "P21": {
+   "tipo": "pessoal",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [
+    "deixei o peso de porta lá dentro",
+    "Às 22h10, tranquei a porta e levei comigo a única chave. Só abri à 23h05",
+    "a cera seguia lisa e o peso estava na pia"
+   ]
+  },
+  "P23": {
+   "tipo": "pessoal",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P25": {
+   "tipo": "pessoal",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P26": {
+   "tipo": "pessoal",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P27": {
+   "tipo": "pessoal",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P28": {
+   "tipo": "pessoal",
+   "capitulo": 1,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "E18": {
+   "tipo": "comum",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": []
+  },
+  "E19": {
+   "tipo": "comum",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [
+    "a linha datilografada está coberta de tinta"
+   ]
+  },
+  "E20": {
+   "tipo": "comum",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [
+    "Fiquei na guarita com o Josué, das 22h às 23h10"
+   ]
+  },
+  "E21": {
+   "tipo": "comum",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [
+    "desde três de setembro de 1991",
+    "às 20h30, no estádio municipal"
+   ]
+  },
+  "E22": {
+   "tipo": "comum",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [
+    "O das 20h10 é o último do dia"
+   ]
+  },
+  "E23": {
+   "tipo": "comum",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [
+    "estão marcadas como \"feito\""
+   ]
+  },
+  "P29": {
+   "tipo": "pessoal",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [
+    "um par de óculos, dobrado, com uma lente partida"
+   ]
+  },
+  "P30": {
+   "tipo": "pessoal",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [
+    "Ponteiros parados às 22h16"
+   ]
+  },
+  "P31": {
+   "tipo": "pessoal",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [
+    "com um pedestal de microfone nos braços"
+   ]
+  },
+  "P32": {
+   "tipo": "pessoal",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [],
+   "falsa": true
+  },
+  "P33": {
+   "tipo": "pessoal",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [],
+   "falsa": true
+  },
+  "P34": {
+   "tipo": "pessoal",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [],
+   "falsa": true
+  },
+  "P35": {
+   "tipo": "pessoal",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [],
+   "falsa": true
+  },
+  "P36": {
+   "tipo": "pessoal",
+   "capitulo": 2,
+   "epoca": "1998",
+   "trechos": [],
+   "falsa": true
+  },
+  "E24": {
+   "tipo": "comum",
+   "capitulo": 3,
+   "epoca": "2026",
+   "trechos": [
+    "conferência das 22h, Josué Damasceno presente na cela"
+   ]
+  },
+  "E25": {
+   "tipo": "comum",
+   "capitulo": 3,
+   "epoca": "1998",
+   "trechos": []
+  },
+  "P37": {
+   "tipo": "pessoal",
+   "capitulo": 3,
+   "epoca": "1998",
+   "trechos": [
+    "Uma mulher falava com ele o tempo todo"
+   ]
+  },
+  "P38": {
+   "tipo": "pessoal",
+   "capitulo": 3,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P39": {
+   "tipo": "pessoal",
+   "capitulo": 3,
+   "epoca": "1998",
+   "trechos": [],
+   "falsa": true
+  },
+  "P40": {
+   "tipo": "pessoal",
+   "capitulo": 3,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P41": {
+   "tipo": "pessoal",
+   "capitulo": 3,
+   "epoca": "1998",
+   "trechos": [],
+   "falsa": true
+  },
+  "P42": {
+   "tipo": "pessoal",
+   "capitulo": 3,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P43": {
+   "tipo": "pessoal",
+   "capitulo": 3,
+   "epoca": "2026",
+   "trechos": [
+    "A câmera mostra a porta da cela de Josué fechada das 21h às 6h"
+   ]
+  },
+  "P44": {
+   "tipo": "pessoal",
+   "capitulo": 3,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "E12": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "E03": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [
+    "22h14 | Recebida, atendida"
+   ]
+  },
+  "E16": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [
+    "22h19, Téo:** mensagem de voz, gravada na hora"
+   ]
+  },
+  "E08": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "E17": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "E01": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "E13": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "E06": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "E10": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "E15": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "E14": {
+   "tipo": "comum",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [
+    "A noite lá fora está seca",
+    "Episódio transmitido das 23h00 às 23h50"
+   ]
+  },
+  "P01": {
+   "tipo": "pessoal",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P03": {
+   "tipo": "pessoal",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [
+    "Gravado das 20h04 às 20h54"
+   ]
+  },
+  "P07": {
+   "tipo": "pessoal",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [
+    "gravada e enviada às 22h27 de sexta"
+   ]
+  },
+  "P10": {
+   "tipo": "pessoal",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P12": {
+   "tipo": "pessoal",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [
+    "confirmam a hora e o lugar: 22h31, no centro"
+   ]
+  },
+  "P16": {
+   "tipo": "pessoal",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P24": {
+   "tipo": "pessoal",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [
+    "Gravado às 22h29 de sexta"
+   ]
+  },
+  "P45": {
+   "tipo": "pessoal",
+   "capitulo": 4,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "E26": {
+   "tipo": "comum",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "E27": {
+   "tipo": "comum",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "E28": {
+   "tipo": "comum",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": []
+  },
+  "P02": {
+   "tipo": "pessoal",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": [
+    "Sala de transmissão: aberta na sexta das 20h58 às 21h06. Terraço da antena: aberto na quinta das 18h11 às 18h24. Depois disso, as duas só foram abertas à 0h50"
+   ]
+  },
+  "P06": {
+   "tipo": "pessoal",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": [
+    "marcam 22h28 de sexta"
+   ]
+  },
+  "P09": {
+   "tipo": "pessoal",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": [
+    "no centro, sexta, 22h27,"
+   ]
+  },
+  "P11": {
+   "tipo": "pessoal",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": [
+    "das 19h02 às 19h09. O registro seguinte é da polícia, à 0h55"
+   ]
+  },
+  "P13": {
+   "tipo": "pessoal",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": [
+    "três chamadas seguidas",
+    "conversaram ao vivo com Caio, sem pausa"
+   ]
+  },
+  "P15": {
+   "tipo": "pessoal",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": [
+    "plataforma 2 das 22h11 às 22h55, sem sair do quadro"
+   ]
+  },
+  "P46": {
+   "tipo": "pessoal",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": [
+    "Entre 20h58 e 23h01, a porta do estúdio não se abriu"
+   ]
+  },
+  "P47": {
+   "tipo": "pessoal",
+   "capitulo": 5,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "E29": {
+   "tipo": "comum",
+   "capitulo": 6,
+   "epoca": "1998",
+   "trechos": [
+    "entre 22h e 23h",
+    "O pedestal tem base chata e borda fina, e não deixa essa marca"
+   ]
+  },
+  "E30": {
+   "tipo": "comum",
+   "capitulo": 6,
+   "epoca": "1998",
+   "trechos": [
+    "ponteiro encostado no fim da faixa"
+   ]
+  },
+  "E31": {
+   "tipo": "comum",
+   "capitulo": 6,
+   "epoca": "1998",
+   "trechos": [
+    "o jogo começa daqui a pouco"
+   ]
+  },
+  "E32": {
+   "tipo": "comum",
+   "capitulo": 6,
+   "epoca": "2026",
+   "trechos": [
+    "Estavam dobrados, no bolso de dentro do casaco, com uma lente partida"
+   ]
+  },
+  "P04": {
+   "tipo": "pessoal",
+   "capitulo": 6,
+   "epoca": "2026",
+   "trechos": [
+    "Porta aberta às 22h57"
+   ]
+  },
+  "P05": {
+   "tipo": "pessoal",
+   "capitulo": 6,
+   "epoca": "2026",
+   "trechos": [
+    "não há nenhum traço de um nem de outro"
+   ]
+  },
+  "P08": {
+   "tipo": "pessoal",
+   "capitulo": 6,
+   "epoca": "2026",
+   "trechos": [
+    "a luz acendeu uma única vez",
+    "O sensor foi testado e funciona"
+   ]
+  },
+  "P18": {
+   "tipo": "pessoal",
+   "capitulo": 6,
+   "epoca": "2026",
+   "trechos": [],
+   "falsa": true
+  },
+  "P19": {
+   "tipo": "pessoal",
+   "capitulo": 6,
+   "epoca": "2026",
+   "trechos": [
+    "Última leitura de batimentos: 22h31"
+   ]
+  },
+  "P20": {
+   "tipo": "pessoal",
+   "capitulo": 6,
+   "epoca": "2026",
+   "trechos": [
+    "Das 22h24 às 22h36, a senhora Ivone Tavares fez o discurso"
+   ]
+  },
+  "P22": {
+   "tipo": "pessoal",
+   "capitulo": 6,
+   "epoca": "2026",
+   "trechos": [
+    "quatro pontos, das 22h28 às 22h40."
+   ]
+  },
+  "P48": {
+   "tipo": "pessoal",
+   "capitulo": 6,
+   "epoca": "1998",
+   "trechos": [
+    "Toca a fita sozinho, na hora marcada."
+   ]
+  }
+ },
+ "fichas": {
+  "S1": [
+   "chefe técnico da rádio",
+   "repetidora do Morro do Sino"
+  ],
+  "S2": [
+   "a voz mais conhecida da rádio",
+   "sonhava com o horário"
+  ],
+  "S3": [
+   "diretora da rádio",
+   "renovação da concessão"
+  ],
+  "S4": [
+   "sobrinha e herdeira",
+   "Pousada das Araucárias"
+  ],
+  "S5": [
+   "acervo de discos e fitas",
+   "se arrependeu"
+  ],
+  "S6": [
+   "comerciante e patrocinador",
+   "Ameaçou processar Téo"
+  ],
+  "A1": [
+   "Ferro sem pintura",
+   "Não tem nenhuma parte lisa e larga"
+  ],
+  "A2": [
+   "Aço pintado de vermelho",
+   "solta lascas ao menor toque"
+  ],
+  "A3": [
+   "base chata, de borda fina",
+   "solta lascas ao menor toque"
+  ],
+  "A4": [
+   "Pedra-sabão",
+   "Solta um pó claro"
+  ],
+  "A5": [
+   "Bronze sem pintura",
+   "Era de Anselmo"
+  ],
+  "A6": [
+   "toda de quinas vivas",
+   "vitrine do saguão"
+  ]
+ },
+ "regras": [
+  {
+   "conclui": "SENHA",
+   "requer": [
+    "E09"
+   ],
+   "porque": "A placa traz o dia e o mes da estreia"
+  },
+  {
+   "conclui": "SENHA",
+   "requer": [
+    "E21"
+   ],
+   "porque": "O jornal de 1998 traz o dia e o mes da estreia"
+  },
+  {
+   "conclui": "DISTANCIA",
+   "requer": [
+    "E11"
+   ],
+   "porque": "Mapa: 20 minutos ate o centro, sem atalho"
+  },
+  {
+   "conclui": "DISTANCIA",
+   "requer": [
+    "E02"
+   ],
+   "porque": "Porteiro: 20 minutos ate o centro, sem atalho"
+  },
+  {
+   "conclui": "CHUVA",
+   "requer": [
+    "E07"
+   ],
+   "porque": "Chuva continua das 22h05 as 23h40"
+  },
+  {
+   "conclui": "GRAVADO",
+   "requer": [
+    "E14",
+    "CHUVA"
+   ],
+   "porque": "As 23h chovia, e a voz descreve noite seca"
+  },
+  {
+   "conclui": "GRAVADO",
+   "requer": [
+    "P03"
+   ],
+   "porque": "Comprovante da gravacao, das 20h04 as 20h54"
+  },
+  {
+   "conclui": "VIVO",
+   "requer": [
+    "E16"
+   ],
+   "porque": "Mensagem de voz gravada na hora, as 22h19"
+  },
+  {
+   "conclui": "VIVO",
+   "requer": [
+    "E03"
+   ],
+   "porque": "Atendeu uma ligacao as 22h14"
+  },
+  {
+   "conclui": "HORA",
+   "requer": [
+    "GRAVADO",
+    "VIVO",
+    "P19"
+   ],
+   "porque": "Vivo depois das 22h14 e sem batimentos depois das 22h31"
+  },
+  {
+   "conclui": "HORA",
+   "requer": [
+    "GRAVADO",
+    "VIVO",
+    "P08"
+   ],
+   "porque": "Vivo depois das 22h14, e o corpo so pode ter chegado ao saguao entre 22h39 e 22h42"
+  },
+  {
+   "conclui": "S2",
+   "requer": [
+    "HORA",
+    "CHUVA",
+    "E05"
+   ],
+   "porque": "No ar das 22h10 as 22h46, e o ouvinte comenta a chuva ao vivo"
+  },
+  {
+   "conclui": "S2",
+   "requer": [
+    "HORA",
+    "P13"
+   ],
+   "porque": "Tres chamadas seguidas, ouvintes confirmam a conversa ao vivo"
+  },
+  {
+   "conclui": "S3",
+   "requer": [
+    "HORA",
+    "DISTANCIA",
+    "P06"
+   ],
+   "porque": "Fotografada no centro as 22h28"
+  },
+  {
+   "conclui": "S3",
+   "requer": [
+    "HORA",
+    "DISTANCIA",
+    "P20"
+   ],
+   "porque": "Discurso no centro das 22h24 as 22h36"
+  },
+  {
+   "conclui": "S4",
+   "requer": [
+    "HORA",
+    "DISTANCIA",
+    "P09"
+   ],
+   "porque": "Fotografada no centro as 22h27"
+  },
+  {
+   "conclui": "S4",
+   "requer": [
+    "HORA",
+    "DISTANCIA",
+    "P24"
+   ],
+   "porque": "Ligou do telefone fixo do centro as 22h29"
+  },
+  {
+   "conclui": "S5",
+   "requer": [
+    "HORA",
+    "DISTANCIA",
+    "P12"
+   ],
+   "porque": "Autorretrato no centro as 22h31"
+  },
+  {
+   "conclui": "S5",
+   "requer": [
+    "HORA",
+    "DISTANCIA",
+    "P15"
+   ],
+   "porque": "Filmada no centro das 22h11 as 22h55"
+  },
+  {
+   "conclui": "S6",
+   "requer": [
+    "HORA",
+    "DISTANCIA",
+    "P07"
+   ],
+   "porque": "Voz gravada no pronto-socorro as 22h27"
+  },
+  {
+   "conclui": "S6",
+   "requer": [
+    "HORA",
+    "DISTANCIA",
+    "P22"
+   ],
+   "porque": "Atendido no centro das 22h28 as 22h40"
+  },
+  {
+   "conclui": "A1",
+   "requer": [
+    "E04"
+   ],
+   "porque": "So tem dentes e quinas, e a marca e lisa e abaulada"
+  },
+  {
+   "conclui": "A1",
+   "requer": [
+    "HORA",
+    "DISTANCIA",
+    "P09"
+   ],
+   "porque": "A chave estava no centro as 22h27"
+  },
+  {
+   "conclui": "A2",
+   "requer": [
+    "P05"
+   ],
+   "porque": "A pintura solta lascas, e nao ha tinta no ferimento"
+  },
+  {
+   "conclui": "A2",
+   "requer": [
+    "P14"
+   ],
+   "porque": "Passou a sexta inteira fora da radio"
+  },
+  {
+   "conclui": "A3",
+   "requer": [
+    "E04"
+   ],
+   "porque": "Base de borda fina, e a marca nao tem borda"
+  },
+  {
+   "conclui": "A3",
+   "requer": [
+    "P05"
+   ],
+   "porque": "A pintura solta lascas, e nao ha tinta no ferimento"
+  },
+  {
+   "conclui": "A4",
+   "requer": [
+    "P05"
+   ],
+   "porque": "E de pedra e solta po; o ferimento nao tem po de pedra"
+  },
+  {
+   "conclui": "A4",
+   "requer": [
+    "HORA",
+    "P21"
+   ],
+   "porque": "Trancado das 22h10 as 23h05, e a hora do golpe cabe inteira nessa tranca"
+  },
+  {
+   "conclui": "A6",
+   "requer": [
+    "E04"
+   ],
+   "porque": "So tem quinas, e a marca e lisa e abaulada"
+  },
+  {
+   "conclui": "A6",
+   "requer": [
+    "HORA",
+    "DISTANCIA",
+    "P06"
+   ],
+   "porque": "Estava no centro as 22h28"
+  },
+  {
+   "conclui": "L1",
+   "requer": [
+    "P17"
+   ],
+   "porque": "Nao tem carpete"
+  },
+  {
+   "conclui": "L1",
+   "requer": [
+    "HORA",
+    "P21"
+   ],
+   "porque": "Trancada das 22h10 as 23h05, cera lisa, e a hora do golpe cabe inteira nessa tranca"
+  },
+  {
+   "conclui": "L3",
+   "requer": [
+    "VIVO",
+    "P46"
+   ],
+   "porque": "A copia completa mostra a porta fechada enquanto ele ainda vivia"
+  },
+  {
+   "conclui": "L3",
+   "requer": [
+    "HORA",
+    "CHUVA",
+    "E05"
+   ],
+   "porque": "Programa ao vivo ali das 22h10 as 22h46"
+  },
+  {
+   "conclui": "L3",
+   "requer": [
+    "HORA",
+    "P13"
+   ],
+   "porque": "Conversas ao vivo ali, sem pausa"
+  },
+  {
+   "conclui": "L4",
+   "requer": [
+    "P17"
+   ],
+   "porque": "Nao tem carpete"
+  },
+  {
+   "conclui": "L4",
+   "requer": [
+    "HORA",
+    "P11"
+   ],
+   "porque": "Nenhum movimento das 19h09 a 0h55"
+  },
+  {
+   "conclui": "L5",
+   "requer": [
+    "P17"
+   ],
+   "porque": "Nao tem carpete"
+  },
+  {
+   "conclui": "L5",
+   "requer": [
+    "HORA",
+    "P02"
+   ],
+   "porque": "Porta fechada das 21h06 a 0h50"
+  },
+  {
+   "conclui": "L6",
+   "requer": [
+    "P17"
+   ],
+   "porque": "Nao tem carpete"
+  },
+  {
+   "conclui": "L6",
+   "requer": [
+    "HORA",
+    "P02"
+   ],
+   "porque": "Porta fechada desde quinta"
+  },
+  {
+   "conclui": "L6",
+   "requer": [
+    "HORA",
+    "CHUVA",
+    "E04"
+   ],
+   "porque": "Chovia, o lugar e aberto, e a roupa estava seca"
+  },
+  {
+   "conclui": "GRAVADO98",
+   "requer": [
+    "E31",
+    "E21"
+   ],
+   "porque": "A fita que foi ao ar as 23h fala de um jogo que comecava as 20h30"
+  },
+  {
+   "conclui": "GRAVADO98",
+   "requer": [
+    "E31",
+    "E22"
+   ],
+   "porque": "O apito na fita e o do ultimo trem, as 20h10, e o programa foi ao ar as 23h"
+  },
+  {
+   "conclui": "GRAVADO98",
+   "requer": [
+    "P48"
+   ],
+   "porque": "O temporizador da mesa estava marcado para as 23h"
+  },
+  {
+   "conclui": "MORTE98",
+   "requer": [
+    "E29"
+   ],
+   "porque": "Por baixo da correcao, a hora datilografada e entre 22h e 23h"
+  },
+  {
+   "conclui": "MORTE98",
+   "requer": [
+    "P30",
+    "GRAVADO98"
+   ],
+   "porque": "O relogio parou as 22h16, e a voz das 23h era fita"
+  },
+  {
+   "conclui": "DIGITAL",
+   "requer": [
+    "E23"
+   ],
+   "porque": "Levar o pedestal naquela sexta era o servico dele, e a escala marca feito"
+  },
+  {
+   "conclui": "DIGITAL",
+   "requer": [
+    "P31"
+   ],
+   "porque": "A foto das 17h05 o mostra com o pedestal nos bracos"
+  },
+  {
+   "conclui": "DIGITAL",
+   "requer": [
+    "E19",
+    "E29"
+   ],
+   "porque": "O pedestal fotografado na cena nao deixa a marca do ferimento"
+  },
+  {
+   "conclui": "MESMA",
+   "requer": [
+    "E09",
+    "E30"
+   ],
+   "porque": "O radio do balcao estava aceso e fora de estacao nas duas noites, e o filme de 1998 nunca tinha sido visto"
+  },
+  {
+   "conclui": "MESMA",
+   "requer": [
+    "P29",
+    "E32"
+   ],
+   "porque": "Nas duas noites os oculos foram dobrados, com a lente partida, e postos no bolso"
+  },
+  {
+   "conclui": "ALIBI",
+   "requer": [
+    "E20"
+   ],
+   "porque": "Dirce disse em 1998 que ficou com ele das 22h as 23h10"
+  },
+  {
+   "conclui": "ALIBI",
+   "requer": [
+    "P37"
+   ],
+   "porque": "A companhia de luz registrou os dois na linha, das 22h12 as 22h24"
+  },
+  {
+   "conclui": "PRESO",
+   "requer": [
+    "E24"
+   ],
+   "porque": "A conferencia das 22h e a da 0h o acharam na cela"
+  },
+  {
+   "conclui": "PRESO",
+   "requer": [
+    "P43"
+   ],
+   "porque": "A camera da cela ficou sem corte a noite toda"
+  }
+ ],
+ "relogio": {
+  "_nota": "Nenhum horario digitado aqui: os moldes sao lidos do texto. Horas de 0 a 8 contam como madrugada de sabado.",
+  "inicio": [
+   {
+    "pista": "E16",
+    "ler": "**{em}, Téo:** mensagem de voz, gravada na hora"
+   },
+   {
+    "pista": "E03",
+    "ler": "| {em} | Recebida, atendida |"
+   }
+  ],
+  "fim": [
+   {
+    "pista": "P19",
+    "ler": "Última leitura de batimentos: {em}."
+   },
+   {
+    "pista": "P08",
+    "ler": "uma única vez: das {*} às {em}."
+   }
+  ],
+  "viagem": [
+   {
+    "pista": "E11",
+    "ler": "| Rádio até o centro | {num} minutos |"
+   },
+   {
+    "pista": "E02",
+    "ler": "Do centro até aqui são {num} minutos de serra, no mínimo"
+   }
+  ],
+  "longe": [
+   {
+    "pista": "P06",
+    "ler": "marcam {em} de sexta",
+    "suspeito": "S3"
+   },
+   {
+    "pista": "P20",
+    "ler": "\"Das {de} às {ate}, a senhora Ivone Tavares fez o discurso",
+    "suspeito": "S3"
+   },
+   {
+    "pista": "P09",
+    "ler": "no centro, sexta, {em},",
+    "suspeito": "S4"
+   },
+   {
+    "pista": "P24",
+    "ler": "Gravado às {em} de sexta",
+    "suspeito": "S4"
+   },
+   {
+    "pista": "P12",
+    "ler": "confirmam a hora e o lugar: {em}, no centro",
+    "suspeito": "S5"
+   },
+   {
+    "pista": "P15",
+    "ler": "plataforma 2 das {de} às {ate}, sem sair do quadro",
+    "suspeito": "S5"
+   },
+   {
+    "pista": "P07",
+    "ler": "gravada e enviada às {em} de sexta",
+    "suspeito": "S6"
+   },
+   {
+    "pista": "P22",
+    "ler": "quatro pontos, das {de} às {ate}.",
+    "suspeito": "S6"
+   }
+  ],
+  "cobre": [
+   {
+    "pista": "E05",
+    "ler": "**{de} às {ate}:** quadro Linha Aberta",
+    "suspeito": "S2"
+   },
+   {
+    "pista": "P13",
+    "ler": "seguidas, das {de} às {*} e das {*} às {ate}.",
+    "suspeito": "S2"
+   },
+   {
+    "pista": "E07",
+    "ler": "a serra das {de} às {ate}."
+   },
+   {
+    "pista": "P21",
+    "ler": "Às {de}, tranquei a porta{*}Só abri à {ate},"
+   },
+   {
+    "pista": "P11",
+    "ler": "das {*} às {de}. O registro seguinte é da polícia, à {ate}."
+   },
+   {
+    "pista": "P02",
+    "ler": "aberta na sexta das {*} às {de}. Terraço da antena: aberto na quinta{*}só foram abertas à {ate},"
+   }
+  ],
+  "gravado": {
+   "transmissao": {
+    "pista": "E14",
+    "ler": "transmitido das {de} às {ate}."
+   },
+   "chuva": {
+    "pista": "E07",
+    "ler": "a serra das {de} às {ate}."
+   },
+   "gravacao": {
+    "pista": "P03",
+    "ler": "Gravado das {de} às {ate}, no estúdio"
+   }
+  },
+  "ao_vivo": {
+   "quando": {
+    "pista": "E05",
+    "ler": "Trecho que foi ao ar às {em}:"
+   },
+   "ha": {
+    "pista": "E05",
+    "ler": "faz uns {num} minutos"
+   }
+  },
+  "possivel": {
+   "trajeto": {
+    "pista": "E11",
+    "ler": "| Rádio até o Morro do Sino | {num} minutos |"
+   },
+   "chegada": {
+    "pista": "P04",
+    "ler": "Porta aberta às {em}."
+   },
+   "chuva": {
+    "pista": "E11",
+    "ler": "cada caminho leva até {num} minutos a mais"
+   }
+  },
+  "desmente": [
+   {
+    "fala": {
+     "pista": "Q07",
+     "ler": "Às {em} eu já estava"
+    },
+    "prova": [
+     {
+      "pista": "P04",
+      "ler": "Porta aberta às {em}."
+     }
+    ]
+   }
+  ],
+  "laudo": {
+   "pista": "E04",
+   "ler": "Hora estimada da morte: entre {de} e {ate}."
+  },
+  "portaria": [
+   {
+    "pista": "E02",
+    "ler": "| Breno Salgueiro | {de} | {ate} |",
+    "suspeito": "S1"
+   },
+   {
+    "pista": "E02",
+    "ler": "| Caio Fontoura | {de} | {ate} |",
+    "suspeito": "S2"
+   },
+   {
+    "pista": "E02",
+    "ler": "| Ivone Tavares | {de} | {ate} |",
+    "suspeito": "S3"
+   },
+   {
+    "pista": "E02",
+    "ler": "| Lívia Quintela | {de} | {ate} |",
+    "suspeito": "S4"
+   },
+   {
+    "pista": "E02",
+    "ler": "| Norma Lacerda | {de} | {ate} |",
+    "suspeito": "S5"
+   },
+   {
+    "pista": "E02",
+    "ler": "| Raul Pimenta | {de} | {ate} |",
+    "suspeito": "S6"
+   }
+  ],
+  "fuga": {
+   "portaria": {
+    "pista": "Q07",
+    "ler": "Saí daqui às {em}, são"
+   },
+   "saida_da_frente": {
+    "pista": "@linha-do-tempo.md",
+    "ler": "| {em} | Breno sai pelo portão da frente"
+   },
+   "saida": {
+    "pista": "@linha-do-tempo.md",
+    "ler": "| {em} | Com a capa e as botas, sai pelos fundos"
+   },
+   "chegada": {
+    "pista": "@linha-do-tempo.md",
+    "ler": "| {em} | Abre a cabine da repetidora."
+   },
+   "estrada": {
+    "pista": "@linha-do-tempo.md",
+    "ler": "na chuva; levou {num} minutos"
+   },
+   "na_tela": {
+    "pista": "@revelacao-outras-pistas.md",
+    "ler": "Breno saiu às {de} e levou {num} minutos. Chegou às {ate}, como o painel"
+   }
+  },
+  "historia": [
+   {
+    "pista": "@linha-do-tempo.md",
+    "ler": "| Entre {de} e {ate} |"
+   },
+   {
+    "pista": "@solucao.md",
+    "ler": "O crime foi antes, entre {de} e {ate}."
+   }
+  ]
+ },
+ "respostas": {
+  "_nota": "tende_a_eliminar = o que um jogador que acredita em tudo riscaria. desmentida_por = basta um grupo inteiro para derrubar a fala.",
+  "Q01": {
+   "suspeito": "S2"
+  },
+  "Q02": {
+   "suspeito": "S4"
+  },
+  "Q03": {
+   "suspeito": "S1"
+  },
+  "Q04": {
+   "suspeito": "S6",
+   "tende_a_eliminar": [
+    "S6"
+   ]
+  },
+  "Q05": {
+   "suspeito": "S3"
+  },
+  "Q06": {
+   "suspeito": "S5"
+  },
+  "Q07": {
+   "suspeito": "S1",
+   "tende_a_eliminar": [
+    "S1"
+   ],
+   "desmentida_por": [
+    [
+     "P04"
+    ],
+    [
+     "S2",
+     "S3",
+     "S4",
+     "S5",
+     "S6"
+    ]
+   ]
+  },
+  "Q08": {
+   "suspeito": "S5"
+  },
+  "Q09": {
+   "suspeito": "S3"
+  },
+  "Q10": {
+   "suspeito": "S2",
+   "tende_a_eliminar": [
+    "S2",
+    "L3"
+   ]
+  },
+  "Q11": {
+   "suspeito": "S4"
+  },
+  "Q12": {
+   "suspeito": "S1"
+  },
+  "Q13": {
+   "suspeito": "S6"
+  },
+  "Q14": {
+   "suspeito": "S5"
+  },
+  "Q15": {
+   "suspeito": "S2"
+  },
+  "Q16": {
+   "suspeito": "S4",
+   "tende_a_eliminar": [
+    "S4"
+   ]
+  },
+  "Q17": {
+   "suspeito": "S3"
+  },
+  "Q18": {
+   "suspeito": "S6"
+  }
+ },
+ "senha": [
+  {
+   "pista": "E09",
+   "ler": "no ar desde {dia}/{mes}/"
+  },
+  {
+   "pista": "E21",
+   "ler": "no ar desde {dia_mes} de"
+  }
+ ],
+ "estragos_de_texto": [
+  {
+   "nome": "horario 1",
+   "teste": "relogio",
+   "trocas": [
+    [
+     "P08",
+     "das 22h39 às 22h42",
+     "das 22h58 às 23h01"
+    ]
+   ]
+  },
+  {
+   "nome": "distancia",
+   "teste": "relogio",
+   "trocas": [
+    [
+     "E11",
+     "Rádio até o centro | 20 minutos",
+     "Rádio até o centro | 5 minutos"
+    ],
+    [
+     "E02",
+     "são vinte minutos de serra",
+     "são cinco minutos de serra"
+    ]
+   ]
+  },
+  {
+   "nome": "distancia so em uma",
+   "teste": "relogio",
+   "trocas": [
+    [
+     "E11",
+     "Rádio até o centro | 20 minutos",
+     "Rádio até o centro | 5 minutos"
+    ]
+   ]
+  },
+  {
+   "nome": "evidencia desconhecida",
+   "teste": "ids",
+   "acrescentar": "\n### P99 · Bilhete\nTexto que ninguém cadastrou.\n"
+  },
+  {
+   "nome": "frase nova 1",
+   "teste": "leituras",
+   "trocas": [
+    [
+     "E10",
+     "Mandem perguntas.",
+     "Mandem perguntas. O Breno passou a noite toda comigo no estúdio."
+    ]
+   ]
+  },
+  {
+   "nome": "frase nova 2",
+   "teste": "leituras",
+   "trocas": [
+    [
+     "P08",
+     "O sensor foi testado e funciona.",
+     "O sensor foi testado e funciona. O sensor falhou a noite toda."
+    ]
+   ]
+  },
+  {
+   "nome": "senha",
+   "teste": "senha",
+   "trocas": [
+    [
+     "",
+     "Senha para o sistema: 0309",
+     "Senha para o sistema: 1234"
+    ]
+   ]
+  },
+  {
+   "nome": "narracao com outro nome",
+   "teste": "historia",
+   "releitura": true,
+   "trocas": [
+    {
+     "arquivo": "solucao.md",
+     "de": "Às 22h04, Breno Salgueiro saiu",
+     "para": "Às 22h04, Caio Fontoura saiu"
+    }
+   ]
+  },
+  {
+   "nome": "tela das outras pistas apagada",
+   "teste": "leituras",
+   "apagar": "revelacao-outras-pistas.md"
+  },
+  {
+   "nome": "tela das outras pistas contradiz",
+   "teste": "leituras",
+   "trocas": [
+    {
+     "arquivo": "revelacao-outras-pistas.md",
+     "de": "Breno a tirou da prateleira",
+     "para": "Norma a tirou da prateleira"
+    }
+   ]
+  },
+  {
+   "nome": "linha do tempo com outra hora, relida",
+   "teste": "historia",
+   "releitura": true,
+   "trocas": [
+    {
+     "arquivo": "linha-do-tempo.md",
+     "de": "Entre 22h28 e 22h31",
+     "para": "Entre 21h28 e 21h31"
+    }
+   ]
+  },
+  {
+   "nome": "laudo contra a janela",
+   "teste": "relogio",
+   "trocas": [
+    [
+     "E04",
+     "entre 22h e 0h.",
+     "entre 23h e 1h."
+    ]
+   ]
+  },
+  {
+   "nome": "laudo contra a janela, relido",
+   "teste": "relogio",
+   "releitura": true,
+   "trocas": [
+    [
+     "E04",
+     "entre 22h e 0h.",
+     "entre 23h e 1h."
+    ]
+   ]
+  },
+  {
+   "nome": "portaria contra um alibi, relida",
+   "teste": "relogio",
+   "releitura": true,
+   "trocas": [
+    [
+     "E02",
+     "| Ivone Tavares | 9h02 | 21h05 |",
+     "| Ivone Tavares | 9h02 | 22h35 |"
+    ]
+   ]
+  },
+  {
+   "nome": "luz do saguao mais longa, relida",
+   "teste": "relogio",
+   "releitura": true,
+   "trocas": [
+    [
+     "P08",
+     "das 22h39 às 22h42",
+     "das 22h39 às 22h52"
+    ]
+   ]
+  },
+  {
+   "nome": "chuva sem numero, relida",
+   "teste": "relogio",
+   "releitura": true,
+   "trocas": [
+    [
+     "E11",
+     "cada caminho leva até 2 minutos a mais",
+     "pode demorar mais"
+    ]
+   ]
+  },
+  {
+   "nome": "chuva que nao cabe, relida",
+   "teste": "relogio",
+   "releitura": true,
+   "trocas": [
+    [
+     "E11",
+     "leva até 2 minutos a mais",
+     "leva até 9 minutos a mais"
+    ]
+   ]
+  },
+  {
+   "nome": "blocos de perguntas trocados, relidos",
+   "teste": "falas",
+   "releitura": true,
+   "trocas": [
+    [
+     "",
+     "#### Breno Salgueiro",
+     "#### TROCA"
+    ],
+    [
+     "",
+     "#### Caio Fontoura",
+     "#### Breno Salgueiro"
+    ],
+    [
+     "",
+     "#### TROCA",
+     "#### Caio Fontoura"
+    ]
+   ]
+  },
+  {
+   "nome": "portaria contra a fala de quem saiu, relida",
+   "teste": "historia",
+   "releitura": true,
+   "trocas": [
+    [
+     "E02",
+     "| 14h10 | 22h04 |",
+     "| 14h10 | 22h30 |"
+    ]
+   ]
+  },
+  {
+   "nome": "linha do tempo com saida que nao cabe, relida",
+   "teste": "historia",
+   "releitura": true,
+   "trocas": [
+    {
+     "arquivo": "linha-do-tempo.md",
+     "de": "| 22h43 | Com a capa",
+     "para": "| 22h50 | Com a capa"
+    }
+   ]
+  },
+  {
+   "nome": "tela das outras pistas com outra estrada, relida",
+   "teste": "historia",
+   "releitura": true,
+   "trocas": [
+    {
+     "arquivo": "revelacao-outras-pistas.md",
+     "de": "levou 14 minutos",
+     "para": "levou 9 minutos"
+    }
+   ]
+  },
+  {
+   "nome": "tela das outras pistas acusa outro, relida",
+   "teste": "historia",
+   "releitura": true,
+   "trocas": [
+    {
+     "arquivo": "revelacao-outras-pistas.md",
+     "de": "Breno disse que já estava lá",
+     "para": "Caio disse que já estava lá"
+    }
+   ]
+  }
+ ]
+}
