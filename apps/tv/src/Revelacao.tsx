@@ -220,7 +220,7 @@ export function EsbocoRevelacao() {
   return (
     <div className="moldura">
       <div className="palco" style={{ transform: `translate(-50%,-50%) scale(${k})` }}>
-        <img className="fundo" src={`${import.meta.env.BASE_URL}fundo-a-tv.webp`} alt="" />
+        <img className="fundo" src={`${import.meta.env.BASE_URL}fundo-quadro-tv.webp`} alt="" />
         <TelaRevelacaoV3 r={r} mesas={MESAS} exemplo agora={0} />
       </div>
     </div>

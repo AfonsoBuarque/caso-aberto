@@ -4,7 +4,7 @@
 export type Ponto = [number, number];
 export type Caixa = [number, number, number, number];
 
-export const MURAL: Caixa = [326, 76, 1267, 679]; // área do mural na arte A (x, y, largura, altura)
+export const MURAL: Caixa = [346, 64, 1228, 650]; // superfície branca do quadro com rodinhas (x, y, largura, altura); para acima dos ímãs e do apagador (y 720)
 export const CARTAO: [number, number] = [270, 146]; // 270 de largura: título em 42 px cabe em 2 linhas
 export const ROTULO: [number, number] = [76, 76];
 

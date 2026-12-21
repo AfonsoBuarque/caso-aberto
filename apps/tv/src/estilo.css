@@ -43,7 +43,7 @@ body { color: #eef5fb; font-family: var(--txt); }
 .plaquinha-nome { position: absolute; left: 42px; right: 4px; top: 4px; font-size: 36px; line-height: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plaquinha-sit { position: absolute; left: 42px; right: 2px; top: 43px; font-size: 29px; line-height: 32px; white-space: nowrap; }
 
-/* Entre o mural (acaba em y 755) e as plaquinhas (começam em y 990). */
+/* Entre o quadro branco (superfície até y 748) e as plaquinhas (começam em y 990). */
 .delegado { position: absolute; left: 48px; top: 772px; width: 930px; height: 206px; display: flex; background: rgb(12 22 34 / 0.96); border: 2px solid #5a7a94; z-index: 3; }
 .delegado-foto { position: relative; width: 170px; flex: none; background: #1d3a55; overflow: hidden; }
 .delegado-foto > svg, .delegado-foto > img { width: 100%; height: 100%; object-fit: cover; }
