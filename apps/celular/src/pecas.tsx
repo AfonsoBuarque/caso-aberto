@@ -1,7 +1,7 @@
 // Peças pequenas usadas em várias telas do celular.
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion } from "motion/react";
-import type { NomePedido, Pedido, PistaPublica, Resposta, VisaoCelular } from "@caso-aberto/compartilhado";
+import type { LembrancaNoArquivo, NomePedido, Pedido, PistaPublica, Resposta, VisaoCelular } from "@caso-aberto/compartilhado";
 import { Conexao, guardado } from "../../comum/conexao";
 import { semExemplo } from "../../comum/visual";
 
@@ -102,7 +102,7 @@ export function LinhaPista({ p, estado, nota, abrir }: { p: PistaPublica; estado
       <span className="min-w-0 flex-1">
         <span className="d block text-[25px]">{semExemplo(p.titulo)}</span>
         {estado && <span className={`selo my-0.5 ${estado.forte ? "bg-tinta text-papel" : ""}`}>{estado.t}</span>}
-        {nota && <span className="block text-[16px] leading-tight">{nota}</span>}
+        {(nota || p.epoca) && <span className="block text-[16px] leading-tight">{[p.epoca, nota].filter(Boolean).join(" · ")}</span>}
       </span>
     </button>
   );
@@ -114,9 +114,21 @@ export const Certo = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
+/** A lembrança entra nas mesmas telas das pistas; corrigida, mostra as duas versões. */
+export const comoPista = (l: LembrancaNoArquivo): PistaPublica => ({
+  id: l.id,
+  tipo: "comum",
+  formato: "lembranca",
+  rodada: l.rodada,
+  titulo: l.titulo,
+  epoca: `${l.pessoa}, ${l.selo}`,
+  texto: l.versoes.length > 1 ? `Primeiro contou: “${l.versoes[0]!.texto}”\n\nDepois contou: “${l.versoes.at(-1)!.texto}”` : `“${l.versoes[0]?.texto ?? l.comeco}”`,
+});
+
 /** Todas as pistas que este celular pode ler, sem repetir. */
 export function pistasVisiveis(v: VisaoCelular) {
   const m = new Map<string, PistaPublica>();
   for (const p of [...v.eu.pistas, ...v.comuns, ...v.arquivo.pistas]) m.set(p.id, { ...m.get(p.id), ...p });
+  for (const l of v.arquivo.lembrancas) m.set(l.id, comoPista(l));
   return m;
 }

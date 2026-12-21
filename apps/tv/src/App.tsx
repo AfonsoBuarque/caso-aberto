@@ -1,14 +1,17 @@
 // TV: entrada com QR, abertura, sala com mural, acusação e revelação. Palco fixo de 1920x1080, escalado.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import type { Aviso, MesaPublica, OpcaoPublica, VisaoTv } from "@caso-aberto/compartilhado";
+import { LIXEIRA } from "@caso-aberto/compartilhado";
+import type { Aviso, MesaPublica, OpcaoPublica, PartidaNaLixeira, PartidaSalva, RespostaCriarPartida, VisaoTv } from "@caso-aberto/compartilhado";
 import { Conexao, guardado, useConexao } from "../../comum/conexao";
-import { A, AVISO_PAUSA, NOME_ETIQUETA, NOME_FASE, Simbolo, corMesa, iniciais, mmss, semExemplo, textoSobre, useRestante } from "../../comum/visual";
+import { A, AVISO_PAUSA, NOME_ETIQUETA, Simbolo, corMesa, iniciais, mmss, nomeFase, semExemplo, textoSobre, useRestante } from "../../comum/visual";
 import { Anel, Mural } from "./mural/Mural";
 import { Delegado } from "./Delegado";
+import { Visita } from "./Visita";
+import { TelaRevelacaoV3 } from "./Revelacao";
 
 const CHAVE = "caso-aberto:tv";
-type Guardado = { token: string; codigo: string };
+type Guardado = { token: string; codigo: string; partidaId?: string };
 const lerTv = (): Guardado | null => {
   try {
     return JSON.parse(guardado.ler(CHAVE) ?? "null");
@@ -18,7 +21,7 @@ const lerTv = (): Guardado | null => {
 };
 const conexao = new Conexao<VisaoTv>(() => lerTv()?.token ?? null);
 
-function usePalco() {
+export function usePalco() {
   const [k, setK] = useState(1);
   useLayoutEffect(() => {
     const f = () => setK(Math.min(innerWidth / 1920, innerHeight / 1080));
@@ -50,7 +53,9 @@ export function App() {
     setErro("A partida anterior não existe mais. Abra uma nova.");
   }, [e.fim]);
 
-  const comecar = useCallback(async () => {
+  /** Abre uma partida nova ou, com partidaId, uma que estava guardada. */
+  const comecar = useCallback(async (partidaId?: string) => {
+    guardado.gravar(CHAVE, null); // conecta como tela nova, sem o token antigo
     setCriando(true);
     setErro(null);
     // O clique libera o som do navegador para depois (voz e efeitos entram em outra etapa).
@@ -60,13 +65,15 @@ export function App() {
       /* sem som não impede o jogo */
     }
     conexao.conectar();
-    const r = await conexao.pedir<"tv:criar_partida", { token: string; codigo: string; enderecoQr: string }>("tv:criar_partida", {});
+    const r = partidaId
+      ? await conexao.pedir<"tv:continuar", RespostaCriarPartida>("tv:continuar", { partidaId })
+      : await conexao.pedir<"tv:criar_partida", RespostaCriarPartida>("tv:criar_partida", {});
     setCriando(false);
     if (!r.ok) {
       setErro(r.mensagem);
       return;
     }
-    const nova = { token: r.token, codigo: r.codigo };
+    const nova = { token: r.token, codigo: r.codigo, partidaId: r.partidaId };
     guardado.gravar(CHAVE, JSON.stringify(nova));
     setSessao(nova); // o efeito acima reconecta já com o token da TV
   }, []);
@@ -79,9 +86,9 @@ export function App() {
 
   let tela: React.ReactNode;
   if (e.fim === "substituida")
-    tela = <Recado titulo="Esta partida abriu em outra janela" texto="Só uma tela pode ser a TV." botao="Usar esta janela" acao={() => conexao.conectar()} />;
+    tela = <Recado titulo="Esta partida abriu em outra janela" texto="Só uma tela pode ser a TV." botao="Usar esta janela" acao={() => (sessao?.partidaId ? void comecar(sessao.partidaId) : conexao.conectar())} />;
   else if (!sessao)
-    tela = <Recado titulo="Caso Aberto" texto={erro ?? "Ligue o som da TV e clique em Começar."} botao={criando ? "Abrindo a sala…" : "Começar"} acao={criando ? undefined : comecar} />;
+    tela = <Inicio erro={erro} criando={criando} comecar={comecar} />;
   else if (!e.visao) tela = <Recado titulo="Conectando ao jogo…" texto="Se demorar, confira se o servidor está ligado." />;
   else tela = <Partida v={e.visao} relogio={e.relogio} desvio={e.desvio} delegado={e.delegado} avisos={e.avisos} conectado={e.conectado} novaPartida={novaPartida} />;
 
@@ -111,6 +118,157 @@ function Recado({ titulo, texto, botao, acao }: { titulo: string; texto: string;
   );
 }
 
+const ha = (ms: number) => {
+  const min = Math.round((Date.now() - ms) / 60000);
+  if (min < 60) return min < 2 ? "agora há pouco" : `há ${min} minutos`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `há ${h} hora${h > 1 ? "s" : ""}`;
+  return `em ${new Date(ms).toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}`;
+};
+
+const DIA = 86_400_000;
+const diasAte = (ms: number) => Math.max(1, Math.ceil((ms - Date.now()) / DIA));
+
+/** Começar um caso novo, continuar um que ficou guardado ou trazer um de volta da lixeira. */
+function Inicio({ erro, criando, comecar }: { erro: string | null; criando: boolean; comecar: (partidaId?: string) => Promise<void> }) {
+  const [salvas, setSalvas] = useState<PartidaSalva[]>([]);
+  const [lixeira, setLixeira] = useState<PartidaNaLixeira[]>([]);
+  const [verLixeira, setVerLixeira] = useState(false);
+  const [apagando, setApagando] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [recado, setRecado] = useState<string | null>(null);
+  const carregar = useCallback(async () => {
+    conexao.conectar();
+    const r = await conexao.pedir<"partidas:listar", { partidas: PartidaSalva[]; lixeira?: PartidaNaLixeira[] }>("partidas:listar", {});
+    if (!r.ok) return;
+    setSalvas(r.partidas.filter((p) => p.detetives.length > 0));
+    setLixeira(r.lixeira ?? []);
+  }, []);
+  useEffect(() => void carregar(), [carregar]);
+  useEffect(() => {
+    if (verLixeira && !lixeira.length) setVerLixeira(false);
+  }, [verLixeira, lixeira.length]);
+
+  const apagar = async (p: PartidaSalva) => {
+    setOcupado(true);
+    const r = await conexao.pedir("partida:apagar", { partidaId: p.id, codigo: p.codigo });
+    setOcupado(false);
+    setApagando(null);
+    setRecado(r.ok ? `“${semExemplo(p.titulo)}” foi para a lixeira. Dá para trazer de volta por ${LIXEIRA.dias} dias.` : r.mensagem);
+    await carregar();
+  };
+  const restaurar = async (p: PartidaNaLixeira) => {
+    setOcupado(true);
+    const r = await conexao.pedir<"partida:restaurar", { codigo: string }>("partida:restaurar", { partidaId: p.id });
+    setOcupado(false);
+    setRecado(r.ok ? `“${semExemplo(p.titulo)}” voltou para Continuar um caso. Sala ${r.codigo}.` : r.mensagem);
+    if (r.ok) setVerLixeira(false);
+    await carregar();
+  };
+
+  const lista = salvas.length > 0 || lixeira.length > 0;
+  const nomeCaso = (p: { titulo: string; exemplo: boolean }) => `${semExemplo(p.titulo)}${p.exemplo ? " (caso de teste)" : ""}`;
+  return (
+    <div className="centro">
+      <div style={{ width: lista ? 1180 : 900 }}>
+        <div className="caixa grande solta" style={{ padding: lista ? "36px 56px 40px" : "56px 64px", textAlign: "center" }}>
+          <h1 className="din" style={{ fontSize: 96, color: A.hora, margin: 0 }}>Caso Aberto</h1>
+          <p style={{ fontSize: 34, margin: "12px 0 0" }}>{erro ?? "Ligue o som da TV e clique em Começar."}</p>
+          <button className="botao-tv" style={{ marginTop: 24 }} disabled={criando} onClick={() => void comecar()}>{criando ? "Abrindo a sala…" : salvas.length ? "Começar um caso novo" : "Começar"}</button>
+        </div>
+        {lista && (
+          <div className="caixa solta" style={{ marginTop: 24, padding: "26px 32px 30px" }}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 24, margin: "0 0 14px" }}>
+              <h2 className="din" style={{ fontSize: 48, margin: 0 }}>{verLixeira ? "Lixeira" : "Continuar um caso"}</h2>
+              <span style={{ fontSize: 26, color: A.sub }}>{verLixeira ? `Cada caso fica ${LIXEIRA.dias} dias aqui e depois some de vez.` : ""}</span>
+              {(verLixeira || lixeira.length > 0) && (
+                <button className="link-tv" style={{ marginLeft: "auto", fontSize: 28 }} onClick={() => { setVerLixeira(!verLixeira); setApagando(null); setRecado(null); }}>
+                  {verLixeira ? "Voltar aos casos" : `Lixeira (${lixeira.length})`}
+                </button>
+              )}
+            </div>
+            {recado && <p style={{ fontSize: 26, margin: "0 0 12px", color: A.acento }} aria-live="polite">{recado}</p>}
+            <div className="lista-salvas">
+              {verLixeira
+                ? lixeira.map((p) => (
+                    <div key={p.id} className="salva">
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <p className="din corta" style={{ fontSize: 38, margin: 0 }}>{nomeCaso(p)}</p>
+                        <p className="corta" style={{ fontSize: 26, margin: "2px 0 0" }}>{p.detetives.map((d) => d.apelido).join(", ")}</p>
+                        <p className="corta" style={{ fontSize: 24, margin: "2px 0 0", color: A.sub }}>{`Apagado ${ha(p.apagadaEm)} · some em ${diasAte(p.someEm)} dia${diasAte(p.someEm) > 1 ? "s" : ""}`}</p>
+                      </div>
+                      <button className="botao-tv menor" disabled={ocupado || criando} onClick={() => void restaurar(p)}>Trazer de volta</button>
+                    </div>
+                  ))
+                : salvas.map((p) =>
+                    apagando === p.id ? (
+                      <div key={p.id} className="salva" style={{ borderColor: A.acento }}>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <p className="din corta" style={{ fontSize: 38, margin: 0 }}>Apagar “{nomeCaso(p)}”?</p>
+                          <p style={{ fontSize: 26, margin: "2px 0 0" }}>Ele fica {LIXEIRA.dias} dias na lixeira e dá para trazer de volta.</p>
+                        </div>
+                        <button className="link-tv" style={{ fontSize: 28 }} disabled={ocupado} onClick={() => setApagando(null)}>Cancelar</button>
+                        <button className="botao-tv menor" disabled={ocupado} onClick={() => void apagar(p)}>Mandar para a lixeira</button>
+                      </div>
+                    ) : (
+                      <div key={p.id} className="salva">
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <p className="din corta" style={{ fontSize: 38, margin: 0 }}>{nomeCaso(p)}</p>
+                          <p className="corta" style={{ fontSize: 26, margin: "2px 0 0" }}>{p.detetives.map((d) => d.apelido).join(", ")}</p>
+                          <p className="corta" style={{ fontSize: 24, margin: "2px 0 0", color: p.impedimento ? A.aviso : A.sub }}>{p.impedimento ?? `Sala ${p.codigo} · ${p.onde.tituloRodada ? `${nomeFase(p.onde)}: ${semExemplo(p.onde.tituloRodada)}` : nomeFase(p.onde)} · ${ha(p.ultimaEm)}`}</p>
+                        </div>
+                        {!p.emUso && <button className="link-tv" style={{ fontSize: 28 }} disabled={criando || ocupado} onClick={() => { setApagando(p.id); setRecado(null); }}>Apagar</button>}
+                        <button className="botao-tv menor" disabled={criando || !!p.impedimento} onClick={() => void comecar(p.id)}>{p.emUso ? "Trazer para cá" : "Continuar"}</button>
+                      </div>
+                    ),
+                  )}
+              {!verLixeira && !salvas.length && <p style={{ fontSize: 28, margin: 0, color: A.sub }}>Nenhum caso guardado.</p>}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Caso guardado: QR para quem volta, quem já chegou e quantos aceitaram continuar. */
+function CasoGuardado({ v, letras }: { v: VisaoTv; letras: Map<number, string> }) {
+  const [codigos, setCodigos] = useState<Record<number, string>>({});
+  const q = v.votacaoPausa;
+  const mostrar = async (mesa: number) => {
+    const r = await conexao.pedir<"tv:codigo_volta", { codigoVolta: string }>("tv:codigo_volta", { mesa });
+    if (r.ok) setCodigos((c) => ({ ...c, [mesa]: r.codigoVolta }));
+  };
+  return (
+    <>
+      <div className="caixa" style={{ left: 120, top: 90, width: 760, height: 900, padding: 48, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <h1 className="din" style={{ fontSize: 60, margin: 0 }}>Para voltar, leia com o celular</h1>
+        {v.entrada?.qrSvg && <div className="qr" dangerouslySetInnerHTML={{ __html: v.entrada.qrSvg }} />}
+        <p style={{ fontSize: 30, margin: "18px 0 0", textAlign: "center" }}>O mesmo celular volta sozinho para a sua mesa. Em outro celular, use o código de volta.</p>
+      </div>
+      <div className="caixa" style={{ left: 940, top: 90, width: 860, height: 900, padding: 48 }}>
+        <h1 className="din" style={{ fontSize: 84, margin: 0, color: A.acento }}>Caso guardado</h1>
+        <p style={{ fontSize: 32, margin: "6px 0 0" }}>Está tudo salvo. Podem desligar e voltar outro dia.</p>
+        <p style={{ fontSize: 28, margin: "6px 0 24px", color: A.sub }}>Sala {v.partida.codigo} · {semExemplo(v.caso.titulo)}</p>
+        {v.mesas.map((m) => {
+          const quer = q?.mesas.includes(m.mesa);
+          return (
+            <div key={m.id} className="ficha" style={{ height: 58, marginBottom: 8 }}>
+              <span className="ficha-barra" style={{ background: corMesa(m.mesa), color: textoSobre(corMesa(m.mesa)) }}>{letras.get(m.mesa)}</span>
+              <span className="din" style={{ fontSize: 36 }}>{m.apelido}</span>
+              <span style={{ marginLeft: "auto", fontSize: 26, color: quer ? A.acento : m.comSinal ? A.fg : A.sub }}>
+                {m.comSinal ? (quer ? "quer continuar" : "chegou") : codigos[m.mesa] ? <b className="din" style={{ fontSize: 36, color: A.hora }}>{codigos[m.mesa]}</b> : <button className="link-tv" onClick={() => void mostrar(m.mesa)}>Mostrar código de volta</button>}
+              </span>
+            </div>
+          );
+        })}
+        <p className="din" style={{ fontSize: 42, margin: "24px 0 0" }}>{q ? `${q.mesas.length} de ${q.precisa} aceitaram continuar` : ""}</p>
+        <p style={{ fontSize: 28, margin: "4px 0 0", color: A.sub }}>No celular, toquem em “Continuar o caso”.</p>
+      </div>
+    </>
+  );
+}
+
 type PropsPartida = {
   v: VisaoTv;
   relogio: VisaoTv["relogio"] | null;
@@ -135,17 +293,35 @@ function Partida({ v, relogio, desvio, delegado, avisos, conectado, novaPartida 
     return () => clearInterval(t);
   }, [delegado]);
 
+  if (v.relogio.pausa === "guardada")
+    return (
+      <>
+        {!conectado && <div className="faixa-aviso">Sem sinal do servidor. Tentando de novo…</div>}
+        <CasoGuardado v={v} letras={letras} />
+      </>
+    );
+
   return (
     <>
       {!conectado && <div className="faixa-aviso">Sem sinal do servidor. Tentando de novo…</div>}
       {fase === "entrada" && <Entrada v={v} letras={letras} />}
       {fase === "abertura" && <Abertura v={v} restante={restante} />}
-      {(fase.startsWith("rodada_") || fase === "acusacao") && (
+      {v.visita && (
+        <Visita
+          visita={v.visita}
+          capitulo={{ numero: v.partida.rodada ?? 0, total: v.partida.totalRodadas, titulo: semExemplo(v.caso.rodadas.find((r) => r.numero === v.partida.rodada)?.titulo ?? "") }}
+          mesas={v.mesas}
+          provas={[...v.comuns, ...v.arquivo.pistas]}
+          exemplo={v.partida.exemplo}
+          aviso={v.votacaoPausa?.para === "pausar" ? `Pausar o caso? ${v.votacaoPausa.mesas.length} de ${v.votacaoPausa.precisa} aceitaram` : null}
+        />
+      )}
+      {!v.visita && (v.partida.rodada !== null || fase === "acusacao") && (
         <Sala v={v} restante={restante} letras={letras} apelidos={apelidos} avisos={avisos} />
       )}
-      {(fase === "revelacao" || fase === "encerrada") && <Revelacao v={v} letras={letras} novaPartida={novaPartida} />}
+      {(fase === "revelacao" || fase === "destaque" || fase === "encerrada") && <Revelacao v={v} letras={letras} agora={agoraServidor} novaPartida={novaPartida} />}
       {fase === "abandonada" && <Recado titulo="Partida encerrada" texto="Abra uma nova partida para jogar de novo." botao="Nova partida" acao={novaPartida} />}
-      {fase !== "revelacao" && fase !== "encerrada" && (
+      {fase !== "revelacao" && fase !== "destaque" && fase !== "encerrada" && !v.visita && (
         <Delegado fala={delegado} nome={v.caso.delegado.nome} imagem={v.caso.delegado.imagem} restanteMs={falaRestante} duracaoMs={delegado ? delegado.terminaEm - delegado.comecouEm : 1} />
       )}
     </>
@@ -229,7 +405,7 @@ function Abertura({ v, restante }: { v: VisaoTv; restante: number | null }) {
   );
 }
 
-/* ------------------------------------------------------------------ sala (rodadas e acusação) */
+/* ------------------------------------------------------------------ sala (capítulos e acusação) */
 function Relogio({ v, restante }: { v: VisaoTv; restante: number | null }) {
   const fase = v.partida.fase;
   const rodada = v.partida.rodada;
@@ -238,11 +414,11 @@ function Relogio({ v, restante }: { v: VisaoTv; restante: number | null }) {
   const ultimoMinuto = restante !== null && restante <= 60000 && v.relogio.pausa === "nao";
   return (
     <div className="caixa" style={{ left: 48, top: 54, width: 232, height: 286, textAlign: "center" }}>
-      <p className="din" style={{ fontSize: 103, margin: "24px 0 0", lineHeight: 1, color: ultimoMinuto ? A.aviso : A.hora }}>{mmss(restante)}</p>
-      <p className="din" style={{ fontSize: 33, margin: "6px 0 0", color: A.sub }}>{pausa ? "parado" : "para acabar"}</p>
+      <p className="din" style={{ fontSize: 103, margin: "24px 0 0", lineHeight: 1, color: ultimoMinuto ? A.aviso : A.hora }}>{v.relogio.semLimite ? "livre" : mmss(restante)}</p>
+      <p className="din" style={{ fontSize: 33, margin: "6px 0 0", color: A.sub }}>{pausa ? "parado" : v.relogio.semLimite ? "sem relógio" : "para acabar"}</p>
       <div style={{ height: 2, background: A.fio, margin: "10px 20px" }} />
       <p className="din" style={{ fontSize: 34, margin: 0, color: A.sub }}>
-        {rodada ? `Rodada ${rodada} de ${v.partida.totalRodadas}` : NOME_FASE[fase]}
+        {rodada ? `Capítulo ${rodada} de ${v.partida.totalRodadas}` : nomeFase(v.partida)}
       </p>
       <p className="din" style={{ fontSize: 38, margin: "6px 12px 0", lineHeight: 1.05 }}>{titulo ? semExemplo(titulo) : fase === "acusacao" ? "Decidam" : ""}</p>
       {pausa && <p className="aviso-relogio">{pausa}</p>}
@@ -334,6 +510,7 @@ function Sala({ v, restante, letras, apelidos, avisos }: { v: VisaoTv; restante:
         </div>
       )}
       <div className="avisos" aria-live="polite">
+        {v.votacaoPausa?.para === "pausar" && <p className="aviso-item" style={{ borderColor: A.acento }}>Pausar o caso? {v.votacaoPausa.mesas.length} de {v.votacaoPausa.precisa} aceitaram, no celular.</p>}
         <AnimatePresence>
           {(acusacao ? [] : recentes).slice(-3).map(({ a, t }) => (
             <motion.p key={a.seq} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="aviso-item">
@@ -352,8 +529,9 @@ function situacao(m: MesaPublica, v: VisaoTv) {
   if (m.situacao === "saiu") return { t: "saiu", alerta: false };
   if (m.situacao === "assistindo") return { t: "assistindo", alerta: false };
   if (!m.comSinal) return { t: "sem sinal", alerta: true };
-  if (v.partida.fase === "acusacao") return { t: m.acusou ? "acusação lacrada" : "acusando…", alerta: false };
-  if (v.partida.fase.startsWith("rodada_")) return { t: m.pronto ? "pronto" : "investigando", alerta: false };
+  // Ninguém vê quem já lacrou: o servidor manda acusou sempre false nesta fase (não reabre a corrida da promoção).
+  if (v.partida.fase === "acusacao") return { t: "acusando…", alerta: false };
+  if (v.partida.rodada !== null) return { t: m.pronto ? "pronto" : "investigando", alerta: false };
   return { t: "ativa", alerta: false };
 }
 
@@ -382,49 +560,21 @@ function Plaquinhas({ v, letras }: { v: VisaoTv; letras: Map<number, string> }) 
 }
 
 /* ------------------------------------------------------------------ revelação */
-function Revelacao({ v, letras, novaPartida }: { v: VisaoTv; letras: Map<number, string>; novaPartida: () => void }) {
+// Regras v3: final, pasta, acusação, promovidos e, com o caso resolvido, o destaque da equipe (fase "destaque").
+function Revelacao({ v, letras, agora, novaPartida }: { v: VisaoTv; letras: Map<number, string>; agora: number; novaPartida: () => void }) {
   const r = v.revelacao;
   if (!r) return <Recado titulo="Revelação" texto="Esperando o resultado…" />;
-  const nome = (lista: OpcaoPublica[], id: string | null | undefined) => semExemplo(lista.find((o) => o.id === id)?.nome ?? "—");
-  const ranking = [...r.pontuacao].sort((a, b) => b.total - a.total);
-  const mesaDe = (apelido: string, mesa: number) => ({ cor: corMesa(mesa), l: letras.get(mesa) ?? apelido[0] });
+  const listas = [...v.caso.suspeitos, ...v.caso.armas, ...v.caso.locais];
+  const nome = (id: string) => semExemplo(listas.find((o) => o.id === id)?.nome ?? id);
+  const mesas = v.mesas.map((m) => ({ mesa: m.mesa, apelido: m.apelido, iniciais: letras.get(m.mesa) ?? m.apelido[0] ?? "?" }));
   return (
-    <>
-      <div className="caixa" style={{ left: 48, top: 48, width: 1100, height: 984, padding: "36px 44px", overflow: "hidden" }}>
-        <p style={{ fontSize: 28, margin: 0, color: A.sub }}>{v.partida.fase === "encerrada" ? "Fim da partida" : "Revelação"}</p>
-        <h1 className="din" style={{ fontSize: 72, margin: "4px 0 10px", color: r.casoResolvido ? A.acento : A.aviso }}>
-          {r.casoResolvido ? "Caso encerrado!" : "O caso não foi encerrado"}
-        </h1>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 20, margin: "10px 0 18px" }}>
-          {([["Quem", nome(v.caso.suspeitos, r.solucao.suspeito)], ["Com o quê", nome(v.caso.armas, r.solucao.arma)], ["Onde", nome(v.caso.locais, r.solucao.local)]] as const).map(([t, n]) => (
-            <motion.div key={t} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} style={{ background: A.papel, color: A.tinta, padding: "12px 18px" }}>
-              <p style={{ fontSize: 24, margin: 0 }}>{t}</p>
-              <p className="din" style={{ fontSize: 46, margin: 0 }}>{n}</p>
-            </motion.div>
-          ))}
-        </div>
-        <p style={{ fontSize: 27, lineHeight: 1.35, margin: 0 }}>{semExemplo(r.texto)}</p>
-        {r.provas.map((p) => (
-          <p key={p.item} style={{ fontSize: 24, lineHeight: 1.3, margin: "10px 0 0", color: A.sub }}>
-            <b style={{ color: A.fg }}>{p.item === "suspeito" ? "Quem" : p.item === "arma" ? "Arma" : "Local"}:</b> {semExemplo(p.explicacao)}
-          </p>
-        ))}
-      </div>
-      <div className="caixa" style={{ left: 1180, top: 48, width: 692, height: 984, padding: "36px 40px" }}>
-        <h2 className="din" style={{ fontSize: 56, margin: "0 0 16px" }}>Pontos</h2>
-        {ranking.map((p, i) => {
-          const m = mesaDe(p.apelido, p.mesa);
-          return (
-            <motion.div key={p.mesa} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.15 }} className="ficha" style={{ marginBottom: 10 }}>
-              <span className="ficha-barra" style={{ background: m.cor, color: textoSobre(m.cor) }}>{m.l}</span>
-              <span className="din" style={{ fontSize: 40 }}>{p.apelido}{p.vencedor ? " ★" : ""}</span>
-              <span className="din" style={{ fontSize: 44, marginLeft: "auto", color: p.vencedor ? A.acento : A.fg }}>{p.total}</span>
-            </motion.div>
-          );
-        })}
-        <p style={{ fontSize: 24, color: A.sub, marginTop: 16 }}>Quem 3 · arma 2 · local 2 · dossiê aberto 1 por rodada · caso encerrado 3</p>
-        {v.partida.fase === "encerrada" && <button className="botao-tv menor" onClick={novaPartida}>Nova partida</button>}
-      </div>
-    </>
+    <TelaRevelacaoV3
+      r={{ ...r, texto: semExemplo(r.texto), destaque: v.destaque }}
+      mesas={mesas}
+      nome={nome}
+      exemplo={v.partida.exemplo}
+      agora={agora}
+      rodape={v.partida.fase === "encerrada" ? <button className="botao-tv menor" onClick={novaPartida}>Nova partida</button> : null}
+    />
   );
 }

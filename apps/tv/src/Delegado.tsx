@@ -1,5 +1,5 @@
 // Delegado Chefe: quadro no canto inferior esquerdo, sem cobrir o mural nem o relógio.
-// Protótipo: imagem provisória, legenda e tempo da fala; sem voz. O relógio da rodada não para.
+// Protótipo: imagem provisória, legenda e tempo da fala; sem voz. O relógio do capítulo não para.
 import { AnimatePresence, motion } from "motion/react";
 import type { DelegadoNaTela } from "@caso-aberto/compartilhado";
 import { A, semExemplo } from "../../comum/visual";

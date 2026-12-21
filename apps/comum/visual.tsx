@@ -82,17 +82,27 @@ export function IconeEtiqueta({ etiqueta, tamanho = 30 }: { etiqueta: Etiqueta; 
   );
 }
 
-export const NOME_FASE: Record<Fase, string> = {
+const NOME_FASE: Partial<Record<Fase, string>> = {
   entrada: "Entrada",
   abertura: "Abertura",
-  rodada_1: "Rodada 1",
-  rodada_2: "Rodada 2",
-  rodada_3: "Rodada 3",
   acusacao: "Acusação",
   revelacao: "Revelação",
+  destaque: "Destaque da equipe",
   encerrada: "Fim da partida",
   abandonada: "Partida encerrada",
 };
+/** No código é "rodada"; na tela é "capítulo". Quantos são, e como se chamam, só o caso sabe. */
+export const nomeFase = (p: { fase: Fase; rodada: number | null }) => (p.rodada === null ? (NOME_FASE[p.fase] ?? "") : `Capítulo ${p.rodada}`);
+
+/** Hora do servidor agora (ms), atualizada 4 vezes por segundo. */
+export function useAgora(desvio: number) {
+  const [agora, setAgora] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setAgora(Date.now()), 250);
+    return () => clearInterval(t);
+  }, []);
+  return agora + desvio;
+}
 
 /** Milissegundos que faltam, já corrigidos pela hora do servidor. Atualiza 4 vezes por segundo. */
 export function useRestante(relogio: Relogio | null, desvio: number) {
@@ -117,4 +127,5 @@ export const AVISO_PAUSA: Record<Relogio["pausa"], string | null> = {
   nao: null,
   tv_caiu: "Relógio parado: a TV saiu do ar",
   tecnica: "Relógio parado: o jogo está voltando",
+  guardada: "Caso guardado",
 };

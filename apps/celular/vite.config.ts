@@ -11,6 +11,6 @@ export default defineConfig({
     host: true,
     port: 5174,
     strictPort: true,
-    proxy: { "/socket.io": { target: servidor, ws: true }, "/midia": servidor, "/api": servidor },
+    proxy: { "/socket.io": { target: servidor, ws: true }, "/tv": "http://127.0.0.1:5173", "/midia": servidor, "/api": servidor },
   },
 });

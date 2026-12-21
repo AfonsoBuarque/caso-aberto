@@ -15,7 +15,14 @@ body { color: #eef5fb; font-family: var(--txt); }
 .fundo, .camada { position: absolute; inset: 0; width: 100%; height: 100%; }
 .caixa { position: absolute; background: rgb(12 22 34 / 0.92); border: 2px solid #5a7a94; }
 .centro { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(4 8 14 / 0.55); }
-.centro > .caixa { position: relative; }
+.centro > .caixa, .caixa.solta { position: relative; }
+.lista-salvas { max-height: 372px; overflow-y: auto; display: grid; gap: 10px; }
+.salva { display: flex; align-items: center; gap: 24px; background: #101f30; border: 2px solid #2f4357; padding: 10px 16px 12px 20px; line-height: 1.2; }
+.salva .botao-tv { margin: 0; flex: none; padding: 0 32px; }
+.duas-linhas { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.corta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link-tv { background: none; border: 0; color: #a9dcff; font: inherit; text-decoration: underline; cursor: pointer; padding: 8px 0; }
+.link-tv:focus-visible { outline: 4px solid #fff; }
 .botao-tv { margin-top: 36px; min-height: 92px; padding: 0 56px; background: #ffd166; color: #101a24; font: 700 40px var(--txt); border-radius: 10px; cursor: pointer; }
 .botao-tv:disabled { opacity: 0.6; cursor: default; }
 .botao-tv:focus-visible { outline: 5px solid #fff; outline-offset: 4px; }
@@ -56,3 +63,18 @@ body { color: #eef5fb; font-family: var(--txt); }
 @media (prefers-reduced-motion: reduce) {
   .delegado-tempo > div { transition: none; }
 }
+
+/* Visita: 883 a 1824 px é a parede livre da foto; a legenda cai sobre a mesa. */
+.visita-topo { position: absolute; left: 0; right: 0; top: 0; height: 76px; padding: 0 0 0 48px; display: flex; align-items: center; gap: 24px; background: rgb(12 22 34 / 0.94); }
+.visita-vez { margin-left: auto; align-self: stretch; min-width: 520px; display: grid; place-items: center; font-size: 50px; padding: 4px 48px 0; }
+.visita-fila { position: absolute; left: 883px; top: 96px; width: 470px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.visita-lembranca { display: flex; gap: 14px; align-items: flex-start; border: 3px solid; padding: 9px 14px 11px 9px; }
+.visita-numero { flex: none; width: 48px; height: 48px; display: grid; place-items: center; font-size: 36px; padding-top: 4px; box-sizing: border-box; }
+.visita-mesa { position: absolute; left: 1373px; top: 96px; width: 451px; }
+.visita-prova { background: #edf2f6; color: #101a24; }
+.visita-prova.vazia { height: 300px; display: grid; place-items: center; background: rgb(12 22 34 / 0.6); color: #b9c9d8; border: 3px dashed #5a7a94; }
+.visita-prova-img { display: block; width: 100%; height: 290px; }
+.visita-epoca { background: #101a24; color: #fff; font-size: 44px; padding: 5px 16px 0; }
+.visita-conta { margin: 10px 0 0; background: rgb(12 22 34 / 0.94); font-size: 34px; padding: 8px 18px 3px; text-align: center; }
+.visita-dica { margin: 12px 0 0; background: rgb(12 22 34 / 0.94); border: 3px solid #ffd166; font-size: 30px; font-weight: 700; padding: 10px 18px; text-align: center; }
+.visita-legenda { position: absolute; left: 96px; right: 96px; top: 832px; height: 151px; box-sizing: border-box; padding: 10px 32px; background: rgb(12 22 34 / 0.94); }

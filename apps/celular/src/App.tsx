@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { DETETIVES, MURAL, type Relogio, type VisaoCelular } from "@caso-aberto/compartilhado";
 import { useConexao, type EstadoConexao } from "../../comum/conexao";
-import { AVISO_PAUSA, NOME_FASE, corMesa, mmss, semExemplo, textoSobre, useRestante } from "../../comum/visual";
+import { AVISO_PAUSA, corMesa, mmss, nomeFase, semExemplo, textoSobre, useRestante } from "../../comum/visual";
 import { Acusar } from "./Acusar";
+import { DestaqueDoJogo } from "./Registro";
 import { vigiarToques } from "./acordado";
 import { Entrada } from "./Entrada";
 import { Mural } from "./Mural";
-import { Folha, Imagem, LinhaPista, Secao, conexao, gravarSessao, lerSessao, pistasVisiveis, usarToken, type Fazer, type PropsTela, type Sessao } from "./pecas";
+import { Visita } from "./Visita";
+import { Folha, Imagem, LinhaPista, Secao, comoPista, conexao, gravarSessao, lerSessao, pistasVisiveis, usarToken, type Fazer, type PropsTela, type Sessao } from "./pecas";
 
 const salaDaUrl = new URLSearchParams(location.search).get("sala")?.toUpperCase();
 
@@ -69,8 +71,8 @@ function Recado({ titulo, texto, botao, acao }: { titulo: string; texto: string;
   );
 }
 
-type Aba = "acusar" | "pistas" | "mural" | "arquivo" | "caderno";
-const NOME_ABA: Record<Aba, string> = { acusar: "Acusar", pistas: "Pistas", mural: "Mural", arquivo: "Arquivo", caderno: "Caderno" };
+type Aba = "visita" | "acusar" | "pistas" | "mural" | "arquivo" | "caderno";
+const NOME_ABA: Record<Aba, string> = { visita: "Visita", acusar: "Acusar", pistas: "Pistas", mural: "Mural", arquivo: "Arquivo", caderno: "Caderno" };
 
 function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) {
   const { fase } = v.partida;
@@ -81,6 +83,7 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
   const [toast, setToast] = useState<{ t: string; ruim: boolean; n: number } | null>(null);
   const [noAr, setNoAr] = useState(0);
   const caderno = useCaderno(v);
+  const emVisita = v.visita !== null;
 
   useEffect(() => {
     if (!toast) return;
@@ -89,8 +92,8 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
   }, [toast]);
   useEffect(() => {
     setSel([]);
-    setAba(fase === "acusacao" ? "acusar" : "pistas");
-  }, [fase]);
+    setAba(fase === "acusacao" ? "acusar" : emVisita ? "visita" : "pistas");
+  }, [fase, v.partida.rodada, emVisita]);
 
   const avisar = useCallback((t: string, ruim = false) => setToast((x) => ({ t, ruim, n: (x?.n ?? 0) + 1 })), []);
   const fazer: Fazer = useCallback(async (nome, dados) => {
@@ -102,8 +105,10 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
   }, [avisar]);
 
   const props: PropsTela = { v, fazer, avisar, ocupado: noAr > 0 };
-  const jogando = fase.startsWith("rodada_") || fase === "acusacao";
-  const abas: Aba[] = fase === "acusacao" ? ["acusar", "pistas", "mural", "arquivo", "caderno"] : ["pistas", "mural", "arquivo", "caderno"];
+  // Caso guardado: só a tela de continuar, em qualquer fase com relógio.
+  const parado = v.relogio.pausa === "guardada";
+  const jogando = !parado && (v.partida.rodada !== null || fase === "acusacao");
+  const abas: Aba[] = fase === "acusacao" ? ["acusar", "pistas", "mural", "arquivo", "caderno"] : [...(emVisita ? (["visita"] as const) : []), "pistas", "mural", "arquivo", "caderno"];
   const pedidosDeOutros = v.mural.pedidos.filter((p) => p.pedidoPorMesa !== v.eu.mesa).length;
   const ligando = aba === "mural" && sel.filter((id) => v.mural.cartoes.some((c) => c.id === id)).length === 2;
 
@@ -112,11 +117,23 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
       <Topo v={v} relogio={e.relogio} desvio={e.desvio} abrirMenu={() => setMenu(true)} />
       {!e.conectado && <p role="status" className="mx-2.5 bg-aviso px-3 py-1.5 text-[16px] font-bold text-tinta">Sem conexão. Tentando voltar…</p>}
       {jogando && v.eu.situacao !== "ativa" && <p className="mx-2.5 bg-aviso px-3 py-1.5 text-[16px] font-bold text-tinta">Você está assistindo.</p>}
+      {parado ? <Guardado {...props} /> : <Votacao {...props} />}
       {fase === "entrada" && <Espera {...props} />}
-      {fase === "abertura" && <Abertura v={v} />}
-      {(fase === "revelacao" || fase === "encerrada") && <Fim v={v} />}
+      {fase === "abertura" && !parado && <Abertura {...props} />}
+      {(fase === "revelacao" || fase === "encerrada") && !parado && <Fim {...props} />}
+      {fase === "destaque" && !parado && <DestaqueDoJogo {...props} desvio={e.desvio} />}
       {fase === "abandonada" && <div className="rolo"><p className="faixa">Esta partida foi encerrada.</p></div>}
       {jogando && aba === "acusar" && <Acusar {...props} />}
+      {jogando && aba === "visita" && v.visita && (
+        <Visita
+          visita={v.visita}
+          mesas={v.mesas}
+          provas={[...v.arquivo.pistas, ...v.comuns]}
+          minhaMesa={v.eu.mesa}
+          pedir={(nome, dados) => void fazer(nome, dados)}
+          pronto={<Pronto {...props} guardadas={v.eu.pistas.filter((p) => !p.compartilhada).length} fala="Pronto, por mim pode seguir" />}
+        />
+      )}
       {jogando && aba === "pistas" && <Pistas {...props} abrir={setPistaAberta} />}
       {jogando && aba === "mural" && <Mural {...props} sel={sel} setSel={setSel} abrirPista={setPistaAberta} />}
       {jogando && aba === "arquivo" && <Arquivo v={v} abrir={setPistaAberta} />}
@@ -132,8 +149,8 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
         </nav>
       )}
       <AnimatePresence>
-        {pistaAberta && <FolhaPista key={pistaAberta} {...props} id={pistaAberta} fechar={() => setPistaAberta(null)} />}
-        {menu && <Menu key="menu" v={v} fechar={() => setMenu(false)} />}
+        {pistaAberta && !parado && <FolhaPista key={pistaAberta} {...props} id={pistaAberta} fechar={() => setPistaAberta(null)} />}
+        {menu && <Menu key="menu" {...props} fechar={() => setMenu(false)} />}
       </AnimatePresence>
       <AnimatePresence>
         {toast && (
@@ -152,11 +169,11 @@ function Topo({ v, relogio, desvio, abrirMenu }: { v: VisaoCelular; relogio: Rel
     <header className="mx-2.5 mt-3">
       <div className="flex min-h-14 items-center gap-2 bg-painel py-1.5 pr-1.5 pl-2.5">
         <b className="min-w-0 truncate px-2 py-0.5 text-[18px]" style={{ background: cor, color: textoSobre(cor) }}>{v.eu.apelido}</b>
-        <span className="text-[16px] whitespace-nowrap tabular-nums">{NOME_FASE[v.partida.fase]}{resta !== null ? ` · ${mmss(resta)}` : ""}</span>
+        <span className="text-[16px] whitespace-nowrap tabular-nums">{nomeFase(v.partida)}{resta !== null ? ` · ${mmss(resta)}` : relogio?.semLimite ? " · sem relógio" : ""}</span>
         {v.partida.exemplo && <i className="bg-acento px-1.5 max-[379px]:hidden text-[14px] font-bold text-tinta not-italic">exemplo</i>}
         <button className="bt ml-auto" style={{ minHeight: 48, borderWidth: 1.5, padding: "0 11px" }} onClick={abrirMenu}>Menu</button>
       </div>
-      {parado && <p role="status" className="bg-aviso px-3 py-1 text-[16px] font-bold text-tinta">{parado}</p>}
+      {parado && relogio.pausa !== "guardada" && <p role="status" className="bg-aviso px-3 py-1 text-[16px] font-bold text-tinta">{parado}</p>}
     </header>
   );
 }
@@ -212,8 +229,8 @@ function CodigoVolta({ v }: { v: VisaoCelular }) {
   );
 }
 
-function Abertura({ v }: { v: VisaoCelular }) {
-  const { caso } = v;
+function Abertura(props: PropsTela) {
+  const { v } = props, { caso } = v;
   return (
     <div className="rolo">
       <div className="faixa">
@@ -221,6 +238,7 @@ function Abertura({ v }: { v: VisaoCelular }) {
         <p className="mt-2">{semExemplo(caso.abertura.texto)}</p>
       </div>
       <FichaDoCaso v={v} />
+      {v.relogio.semLimite && <Pronto {...props} fala="Já li, pode seguir" />}
     </div>
   );
 }
@@ -246,8 +264,8 @@ function FichaDoCaso({ v }: { v: VisaoCelular }) {
   );
 }
 
-function Pistas({ v, fazer, ocupado, abrir }: PropsTela & { abrir: (id: string) => void }) {
-  const [confirmar, setConfirmar] = useState(false);
+function Pistas({ abrir, ...props }: PropsTela & { abrir: (id: string) => void }) {
+  const { v } = props;
   const { rodada } = v.partida;
   const guardadas = v.eu.pistas.filter((p) => !p.compartilhada);
   const noMural = (id: string) => {
@@ -256,10 +274,10 @@ function Pistas({ v, fazer, ocupado, abrir }: PropsTela & { abrir: (id: string) 
   };
   const daCaso = v.caso.rodadas.find((r) => r.numero === rodada);
   const recentes = <T extends { rodada: number }>(l: T[]) => [...l].sort((a, b) => b.rodada - a.rodada);
-  const esperando = v.mesas.filter((m) => m.situacao === "ativa" && m.comSinal && !m.pronto);
   return (
     <div className="rolo">
       <div className="faixa">
+        {rodada && <p className="text-[16px] text-sub">Capítulo {rodada} de {v.partida.totalRodadas}</p>}
         <h1 className="d text-[36px]">{daCaso ? semExemplo(daCaso.titulo) : "Minhas pistas"}</h1>
         {daCaso?.texto && <p className="text-[16px]">{semExemplo(daCaso.texto)}</p>}
         <p className="text-[16px] text-sub">{guardadas.length ? `Você guarda ${guardadas.length} pista${guardadas.length > 1 ? "s" : ""} que só você vê.` : "Você já compartilhou tudo o que recebeu."}</p>
@@ -272,21 +290,67 @@ function Pistas({ v, fazer, ocupado, abrir }: PropsTela & { abrir: (id: string) 
       <Secao titulo="De todos" vazio={v.comuns.length ? undefined : "Nada por enquanto."}>
         {recentes(v.comuns).map((p) => <LinhaPista key={p.id} p={p} estado={{ t: "Comum" }} nota={noMural(p.id)} abrir={() => abrir(p.id)} />)}
       </Secao>
-      {rodada && v.eu.situacao === "ativa" &&
-        (v.eu.pronto ? (
-          <p className="faixa mt-4 border-2 border-acento"><b>Você está pronto.</b> {esperando.length ? `Falta: ${esperando.map((m) => m.apelido).join(", ")}.` : ""}</p>
-        ) : (
-          <button className="bt p mt-4" disabled={ocupado} onClick={() => setConfirmar(true)}>Pronto, por mim pode seguir</button>
-        ))}
+      {rodada && !v.visita && <Pronto {...props} guardadas={guardadas.length} fala="Pronto, por mim pode seguir" />}
+    </div>
+  );
+}
+
+/** Nos capítulos, e em qualquer fase que o caso deixou sem relógio. */
+function Pronto({ v, fazer, ocupado, fala, guardadas = 0 }: PropsTela & { fala: string; guardadas?: number }) {
+  const [confirmar, setConfirmar] = useState(false);
+  const esperando = v.mesas.filter((m) => m.situacao === "ativa" && m.comSinal && !m.pronto);
+  const capitulo = v.partida.rodada !== null;
+  if (v.eu.situacao !== "ativa") return null;
+  if (v.eu.pronto) return <p className="faixa mt-4 border-2 border-acento"><b>Você está pronto.</b> {esperando.length ? `Falta: ${esperando.map((m) => m.apelido).join(", ")}.` : ""}</p>;
+  const enviar = async () => (await fazer("rodada:pronto", {})).ok && setConfirmar(false);
+  return (
+    <>
+      <button className="bt p mt-4" disabled={ocupado} onClick={() => (capitulo ? setConfirmar(true) : enviar())}>{fala}</button>
       <AnimatePresence>
-        {confirmar && !v.eu.pronto && (
-          <Folha titulo="Terminou esta rodada?" fechar={() => setConfirmar(false)}>
-            <p className="mb-3">Quando todos tocarem em Pronto, a rodada acaba antes do tempo. Você continua podendo usar o mural até lá.</p>
-            {guardadas.length > 0 && <p className="mb-3 text-acento">Você ainda guarda {guardadas.length} pista{guardadas.length > 1 ? "s" : ""}.</p>}
-            <button className="bt p" disabled={ocupado} onClick={async () => (await fazer("rodada:pronto", {})).ok && setConfirmar(false)}>Estou pronto</button>
+        {confirmar && (
+          <Folha titulo="Terminou este capítulo?" fechar={() => setConfirmar(false)}>
+            <p className="mb-3">{v.relogio.semLimite ? "O capítulo só acaba quando todos tocarem em Pronto." : "Quando todos tocarem em Pronto, o capítulo acaba antes do tempo."} Você continua podendo usar o mural até lá.</p>
+            {guardadas > 0 && <p className="mb-3 text-acento">Você ainda guarda {guardadas} pista{guardadas > 1 ? "s" : ""}.</p>}
+            <button className="bt p" disabled={ocupado} onClick={enviar}>Estou pronto</button>
           </Folha>
         )}
       </AnimatePresence>
+    </>
+  );
+}
+
+const nomesDas = (v: VisaoCelular, mesas: number[]) => v.mesas.filter((m) => mesas.includes(m.mesa)).map((m) => (m.mesa === v.eu.mesa ? "você" : m.apelido)).join(", ");
+
+/** Alguém pediu para pausar: cada um aceita ou deixa passar. */
+function Votacao({ v, fazer, ocupado }: PropsTela) {
+  const q = v.votacaoPausa;
+  if (!q || q.para !== "pausar") return null;
+  const aceitei = q.mesas.includes(v.eu.mesa);
+  return (
+    <div role="status" className="mx-2.5 flex items-center gap-3 bg-papel px-3 py-2 text-tinta">
+      <p className="flex-1 text-[16px] leading-tight"><b>Pausar o caso?</b> Aceitaram: {nomesDas(v, q.mesas)} ({q.mesas.length} de {q.precisa})</p>
+      {v.eu.situacao === "ativa" && (
+        <button className="min-h-12 rounded-lg border-2 border-tinta px-3 text-[16px] font-bold disabled:opacity-50" disabled={ocupado} onClick={() => fazer("pausa:votar", { para: "pausar", quero: !aceitei })}>{aceitei ? "Desistir" : "Aceitar"}</button>
+      )}
+    </div>
+  );
+}
+
+function Guardado({ v, fazer, ocupado }: PropsTela) {
+  const q = v.votacaoPausa;
+  const aceitei = !!q?.mesas.includes(v.eu.mesa);
+  return (
+    <div className="rolo">
+      <div className="faixa">
+        <h1 className="d text-[36px]">Caso guardado</h1>
+        <p className="mt-1">Pistas, mural e caderno estão salvos. Podem desligar tudo e voltar outro dia.</p>
+      </div>
+      {v.eu.situacao === "ativa" && (
+        <button className={`bt mt-3 w-full ${aceitei ? "" : "p"}`} disabled={ocupado} onClick={() => fazer("pausa:votar", { para: "continuar", quero: !aceitei })}>{aceitei ? "Ainda não, esperar" : "Continuar o caso"}</button>
+      )}
+      {q && <p className="faixa mt-3">{q.mesas.length ? `Querem continuar: ${nomesDas(v, q.mesas)}. ` : ""}{q.mesas.length} de {q.precisa} para voltar.</p>}
+      <CodigoVolta v={v} />
+      <div className="mt-3"><Detetives v={v} /></div>
     </div>
   );
 }
@@ -318,7 +382,8 @@ function FolhaPista({ v, fazer, avisar, ocupado, id, fechar }: PropsTela & { id:
       {p.imagem && <img src={p.imagem} alt="" className="mb-3 max-h-60 w-full bg-img object-contain" />}
       <p className="bg-papel p-3.5 text-[18px] whitespace-pre-line text-tinta">{semExemplo(p.texto)}</p>
       <p className="my-3 text-[16px] text-sub">
-        {guardada ? "Só você vê esta pista." : p.tipo === "comum" ? "Pista comum: todos veem." : `No Arquivo${p.compartilhadaPorMesa ? `, por ${v.mesas.find((m) => m.mesa === p.compartilhadaPorMesa)?.apelido}` : ""}: todos podem ler.`}
+        {p.epoca ? `${p.epoca}. ` : ""}
+        {guardada ? "Só você vê esta pista." : p.formato === "lembranca" ? "No Arquivo: todos podem ler." : p.tipo === "comum" ? "Pista comum: todos veem." : `No Arquivo${p.compartilhadaPorMesa ? `, por ${v.mesas.find((m) => m.mesa === p.compartilhadaPorMesa)?.apelido}` : ""}: todos podem ler.`}
         {cartao ? ` No mural, número ${cartao.numero}.` : ""}
       </p>
       {certeza ? (
@@ -339,15 +404,32 @@ function FolhaPista({ v, fazer, avisar, ocupado, id, fechar }: PropsTela & { id:
 
 function Arquivo({ v, abrir }: { v: VisaoCelular; abrir: (id: string) => void }) {
   const apelido = (mesa?: number) => v.mesas.find((m) => m.mesa === mesa)?.apelido;
+  // Os filtros saem das próprias pistas: capítulo que ainda não entregou nada não aparece.
+  const [cap, setCap] = useState<number | null>(null);
+  const capitulos = [...new Set([...v.arquivo.pistas, ...v.comuns, ...v.arquivo.lembrancas].map((p) => p.rodada))].sort((a, b) => a - b);
+  const doCap = <T extends { rodada: number }>(l: T[]) => (cap === null ? l : l.filter((p) => p.rodada === cap));
+  const compartilhadas = doCap(v.arquivo.pistas), comuns = doCap(v.comuns), lembrancas = doCap(v.arquivo.lembrancas.map(comoPista));
   return (
     <div className="rolo">
       <div className="faixa"><h1 className="d text-[36px]">Arquivo do caso</h1><p className="text-[16px] text-sub">O que todos podem ler.</p></div>
-      <Secao titulo="Compartilhadas" vazio={v.arquivo.pistas.length ? undefined : "Ninguém compartilhou uma pista ainda."}>
-        {[...v.arquivo.pistas].reverse().map((p) => <LinhaPista key={p.id} p={p} nota={p.compartilhadaPorMesa ? `Por ${apelido(p.compartilhadaPorMesa)}` : undefined} abrir={() => abrir(p.id)} />)}
+      {capitulos.length > 1 && (
+        <div role="group" aria-label="Filtrar por capítulo" className="-mx-5 mt-2.5 flex gap-2 overflow-x-auto px-5 pb-1">
+          {[null, ...capitulos].map((c) => (
+            <button key={c ?? 0} aria-pressed={cap === c} onClick={() => setCap(c)} className={`min-h-12 shrink-0 rounded-lg border-2 px-3.5 text-[16px] font-bold ${cap === c ? "border-papel bg-papel text-tinta" : "border-sub bg-painel text-sub"}`}>{c === null ? "Tudo" : `Capítulo ${c}`}</button>
+          ))}
+        </div>
+      )}
+      <Secao titulo="Compartilhadas" vazio={compartilhadas.length ? undefined : cap === null ? "Ninguém compartilhou uma pista ainda." : "Nada compartilhado deste capítulo."}>
+        {[...compartilhadas].reverse().map((p) => <LinhaPista key={p.id} p={p} nota={p.compartilhadaPorMesa ? `Por ${apelido(p.compartilhadaPorMesa)}` : undefined} abrir={() => abrir(p.id)} />)}
       </Secao>
-      <Secao titulo="Pistas comuns" vazio={v.comuns.length ? undefined : "Nada por enquanto."}>
-        {v.comuns.map((p) => <LinhaPista key={p.id} p={p} abrir={() => abrir(p.id)} />)}
+      <Secao titulo="Pistas comuns" vazio={comuns.length ? undefined : "Nada por enquanto."}>
+        {comuns.map((p) => <LinhaPista key={p.id} p={p} abrir={() => abrir(p.id)} />)}
       </Secao>
+      {lembrancas.length > 0 && (
+        <Secao titulo="Lembranças">
+          {lembrancas.map((l) => <LinhaPista key={l.id} p={l} abrir={() => abrir(l.id)} />)}
+        </Secao>
+      )}
       <Secao titulo={`Recados: ${semExemplo(v.caso.delegado.nome)}`} vazio={v.arquivo.recados.length ? undefined : "Nenhum recado ainda."}>
         {[...v.arquivo.recados].reverse().map((r) => <p key={r.id} className="faixa mb-1.5">{semExemplo(r.texto)}</p>)}
       </Secao>
@@ -393,10 +475,18 @@ function Caderno({ texto, salvo, mudar }: ReturnType<typeof useCaderno>) {
   );
 }
 
-function Menu({ v, fechar }: { v: VisaoCelular; fechar: () => void }) {
+function Menu({ v, fazer, ocupado, fechar }: PropsTela & { fechar: () => void }) {
+  const { fase } = v.partida;
+  const podePausar = v.eu.situacao === "ativa" && v.relogio.pausa !== "guardada" && !v.votacaoPausa && !["entrada", "encerrada", "abandonada"].includes(fase);
   return (
     <Folha titulo={`Sala ${v.partida.codigo}`} fechar={fechar}>
       <CodigoVolta v={v} />
+      {podePausar && (
+        <div className="faixa mt-3">
+          <p className="mb-2 text-[16px] text-sub">Precisam parar? O caso fica guardado e vocês continuam outro dia. Vale quando a maioria aceitar.</p>
+          <button className="bt w-full" disabled={ocupado} onClick={async () => (await fazer("pausa:votar", { para: "pausar", quero: true })).ok && fechar()}>Pedir para pausar</button>
+        </div>
+      )}
       <h3 className="d mt-3 mb-2 text-[24px]">Detetives</h3>
       <Detetives v={v} />
       <p className="mt-3 text-[16px] text-sub">Tela apagando? Aumente o tempo de bloqueio nos ajustes do celular. O volume pode ficar no zero.</p>
@@ -405,7 +495,8 @@ function Menu({ v, fechar }: { v: VisaoCelular; fechar: () => void }) {
 }
 
 /** Sem pontos nem ranking: a contagem espera as regras novas. */
-function Fim({ v }: { v: VisaoCelular }) {
+function Fim(props: PropsTela) {
+  const { v } = props;
   const r = v.revelacao;
   if (!r) return <div className="rolo"><p className="faixa">Olhe para a TV.</p></div>;
   const itens = [["Quem", v.caso.suspeitos, "suspeito"], ["Com o quê", v.caso.armas, "arma"], ["Onde", v.caso.locais, "local"]] as const;
@@ -426,6 +517,7 @@ function Fim({ v }: { v: VisaoCelular }) {
           </div>
         );
       })}
+      {v.relogio.semLimite && v.partida.fase === "revelacao" && <Pronto {...props} fala="Já vi, pode encerrar" />}
     </div>
   );
 }
