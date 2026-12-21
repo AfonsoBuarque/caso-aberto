@@ -1,6 +1,24 @@
+# Dependências e arquivos gerados
 node_modules/
 dist/
-.wrangler/
-.dev.vars
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+playwright-report/
+test-results/
+
+# Configuração local e segredos (o exemplo vai para o Git)
 .env*
+!.env.exemplo
+.dev.vars
+
+# Dados do Postgres, backups e endereço do QR gerado na hora
+.pgdata/
+pgdata/
+backups/
+runtime/
+
+# Restos de ferramentas antigas e do macOS
+.wrangler/
 .DS_Store
