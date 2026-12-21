@@ -18,7 +18,8 @@ if (process.argv[2] === "antes") {
   const b = await cel[1]!.fazer("mural:prender", { item: "E03" });
   await cel[2]!.fazer("mural:ligar", { cartaoA: a.cartaoId, cartaoB: b.cartaoId, etiqueta: "mesmo_lugar" });
   await cel[0]!.fazer("anotacoes:salvar", { texto: "olhar a planta" });
-  for (const c of cel.slice(0, 3)) await c.fazer("pausa:votar", { para: "pausar" });
+  // Guardar vale com metade dos presentes: 2 de 4.
+  for (const c of cel.slice(0, 2)) await c.fazer("pausa:votar", { para: "pausar" });
   await tv.ate((v) => v.relogio.pausa === "guardada" && v.mural.ligacoes.length === 1, "o caso guardado");
   await writeFile(arquivo, JSON.stringify({
     codigo, mural: tv.v.mural, restanteMs: tv.v.relogio.restanteMs, tokenDaAna: cel[0]!.token,

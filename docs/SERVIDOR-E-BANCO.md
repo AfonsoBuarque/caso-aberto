@@ -63,8 +63,11 @@ Regras de código para isso (para a etapa 2):
 | caso_id | text | ex.: `caso-01` |
 | caso_versao | text | hash dos arquivos do caso; se mudar com a partida aberta, ela não é remontada sem aviso |
 | regras_versao | text | `v1` ou `v2` |
-| fase | enum | `entrada`, `abertura`, `rodada_1`, `rodada_2`, `rodada_3`, `acusacao`, `revelacao`, `encerrada`, `abandonada` |
-| pausa | enum | `nao`, `votada`, `tv_caiu`, `tecnica` (servidor reiniciou ou a máquina dormiu) |
+| fase | text | `entrada`, `abertura`, `rodada`, `acusacao`, `revelacao`, `encerrada` (`abandonada` existe no tipo, mas nada vira abandonada sozinho) |
+| rodada | integer, pode ser nulo | número do capítulo na fase `rodada`; nulo nas outras. A quantidade e o nome de cada capítulo vêm do caso |
+| caso_dados | jsonb | cópia de caso.json e distribuicao.json (sem a solução) de quando a partida começou: o caso salvo continua igual mesmo que os arquivos mudem |
+| apagada_em | timestamptz, pode ser nulo | na lixeira desde quando; some de vez 7 dias depois |
+| pausa | enum | `nao`, `guardada` (o grupo votou guardar o caso), `tv_caiu`, `tecnica` (servidor reiniciou ou a máquina dormiu) |
 | seq | integer | número da última jogada; sobe 1 a cada jogada |
 | anfitriao_id | uuid → detetive | quem toca em "Começar"; passa para a mesa seguinte se sair |
 | celular_dica_em, celular_aberto_em | timestamptz | senha do celular da vítima |
@@ -72,7 +75,7 @@ Regras de código para isso (para a etapa 2):
 | ultimo_pulso_em | timestamptz | o servidor grava a cada 5 s com a partida rodando; usado para saber quanto tempo ficou fora |
 | criada_em, iniciada_em, encerrada_em | timestamptz | |
 
-Índices: único em `codigo` **só entre partidas abertas** (índice parcial `where fase not in ('encerrada','abandonada')`), para o código poder voltar a ser usado depois.
+Índices: único em `codigo` **só entre partidas abertas** (índice parcial `where fase not in ('encerrada','abandonada') and apagada_em is null`), para o código poder voltar a ser usado depois.
 
 **`detetive`** (a mesa)
 
@@ -133,10 +136,10 @@ Regras de código para isso (para a etapa 2):
 |---|---|---|
 | id | uuid, chave | |
 | partida_id | uuid → partida | |
-| tipo | enum | `falta_1_min`, `lembrete_2_min` (v2), `senha_dica`, `senha_abre`, `vez_pergunta`, `sem_sinal`, `votacao`, `mostrar_tv`, `minuto_garantido`, `sala_vazia`, `apagar_apelidos` |
+| tipo | enum | `falta_1_min`, `lembrete_2_min` (v2), `senha_dica`, `senha_abre`, `vez_pergunta`, `sem_sinal`, `votacao`, `mostrar_tv`, `minuto_garantido`, `apagar_apelidos` |
 | alvo_id | text, pode ser nulo | mesa, votação ou pedido a que se refere |
 | vence_em | timestamptz | |
-| pausavel | boolean | `sala_vazia` e `apagar_apelidos` não param com pausa |
+| pausavel | boolean | `apagar_apelidos` não para com pausa |
 | restante_ms_na_pausa | integer | |
 | resolvido_em | timestamptz | |
 
@@ -310,6 +313,11 @@ Colunas: `detetive_id` (chave), `partida_id`, `pts_suspeito`, `pts_arma`, `pts_l
 | Evento | Dados | Nota |
 |---|---|---|
 | `tv:criar_partida` | caso, versão das regras | resposta traz código da sala, endereço do QR e token da TV |
+| `partidas:listar` | | "Continuar um caso": `{ partidas, lixeira }` (ver seção 3, "Salvar e continuar outro dia") |
+| `tv:continuar` | partidaId | abre a partida salva nesta TV; a TV de antes deixa de valer |
+| `tv:codigo_volta` | mesa | mostra o código de volta de uma cadeira sem sinal, para quem perdeu o próprio |
+| `partida:apagar` | partidaId, código da sala | manda para a lixeira; recusa se o código não confere ou se a partida está aberta em uma TV |
+| `partida:restaurar` | partidaId | tira da lixeira; resposta `{ codigo }` |
 | `tv:som_ligado` | | botão "Ligar o som" |
 | `tv:audio_terminou` | pergunta ou narração | libera a próxima pergunta; se não chegar, o servidor usa a duração do áudio no caso |
 | `mural:posicoes` | lista de cartões com x, y | só a TV manda; gravado no máximo 1 vez por segundo; não conta como jogada |
@@ -376,7 +384,7 @@ flowchart TD
 1. **Volta sozinho:** todos os serviços com `restart: unless-stopped`, e o Kiri configurado para abrir no login. Se a máquina reiniciar, o jogo volta sem ninguém digitar nada.
 2. **Remontagem:** o servidor lê `partida`, `detetive`, `aparelho`, `rodada`, `prazo`, `evidencia_entregue`, mural, perguntas, pedidos, votações, transferências e acusações das partidas abertas. Isso é o estado completo; não precisa refazer o histórico.
 3. **Relógio:** o servidor grava `ultimo_pulso_em` a cada 5 s. Ao subir, se a partida estava correndo, ele entra em **pausa técnica** com `restante = termina_em - ultimo_pulso_em`. O tempo em que o servidor ficou fora não é descontado da rodada (perda máxima: 5 s). Quando a TV reconecta, `termina_em = agora + restante` e o jogo segue. Isso combina com a regra "se a TV cair, o relógio para".
-4. **Prazos:** os pausáveis andam junto com o relógio. Os que não param (`sala_vazia`, `apagar_apelidos`) disparam na hora se venceram enquanto estava desligado.
+4. **Prazos:** os pausáveis andam junto com o relógio. Os que não param (`apagar_apelidos`) disparam na hora se venceram enquanto estava desligado.
 5. **Sem sinal:** todas as mesas começam "sem sinal" com `sem_sinal_desde = agora`, então a contagem de 2 minutos recomeça e ninguém é transferido por causa do reinício.
 6. **Máquina que dormiu:** se o servidor perceber um salto maior que 10 s entre dois pulsos (tampa fechada, repouso), trata como reinício: pausa técnica e o mesmo cálculo.
 
@@ -400,11 +408,23 @@ O "código para voltar à cadeira" tem duas formas:
 
 🔒 Na rede de casa, quem vê o código de volta de outro pode assumir aquela mesa. É aceitável agora; para fora de casa, o código precisa de um segundo fator (confirmação de outro detetive ou da TV).
 
+### Salvar e continuar outro dia (decisão do Afonso, 21/12/2026)
+
+O tempo não é limite: o grupo pode guardar o caso, desligar tudo e continuar outro dia.
+
+1. **Nada é apagado sozinho.** Partida pausada, guardada ou com a sala vazia, por 30 minutos ou 30 dias, continua no banco com os apelidos. Não existe mais prazo de sala vazia nem partida "abandonada". Ela só sai quando alguém, numa TV, pede `partida:apagar` e confirma com o código da sala; aí vai para a lixeira (abaixo).
+2. **Guardar:** o voto de pausa do grupo (metade dos presentes) deixa a partida com `pausa = guardada`. Continuar pede mais da metade.
+3. **"Continuar um caso" na TV:** `partidas:listar` devolve as partidas não encerradas em que alguém já entrou, da mais recente para a mais antiga. Cada uma traz `id`, `codigo`, `titulo` do caso, `exemplo`, `detetives` (mesa, apelido, iniciais, avatar), `ultimaEm` (última jogada de uma pessoa; quedas, reinícios e o relógio não contam), `criadaEm`, `onde` (`fase`, `rodada`, `totalRodadas`, `tituloRodada`), `emUso` (já tem TV ligada) e `impedimento` (texto quando os arquivos do caso não abrem; a partida continua salva). Tipos em `compartilhado/src/visoes.ts` (`PartidaSalva`, `PartidaNaLixeira`). A tela é do Link.
+4. **Outra TV, outro IP:** `tv:continuar` abre a partida em qualquer TV. O QR mostra o endereço de agora.
+5. **Volta à cadeira:** pelo mesmo celular (token), ou em qualquer celular com o código de volta de 6 letras, mesmo com outro IP. Quem perdeu o código pede na TV: `tv:codigo_volta` mostra o da cadeira sem sinal (nunca o de uma cadeira com sinal).
+6. **Caso que mudou no disco:** a partida segue com a cópia `caso_dados` de quando começou.
+7. **Duração de cada fase** vem do caso (`duracoes` em caso.json) e aceita `"sem_limite"`: a fase só passa quando todos os presentes tocam em "Pronto". Pela proposta v3, só a acusação tem relógio.
+
 ### Apagar os apelidos
 
-O plano diz que o apelido é apagado depois da partida. Proposta: 1 hora depois de `encerrada_em` (dá para recarregar a tela final), um prazo `apagar_apelidos` troca o apelido por "Detetive N", apaga anotações, tokens e códigos de volta. Partida abandonada (ninguém conectado por 30 min) é apagada inteira. Backups antigos também têm apelidos: guardar só os 10 últimos.
+Os apelidos só somem quando o caso é **encerrado** ou **apagado**: 1 hora depois de `encerrada_em` (dá para recarregar a tela final), a faxina troca o apelido por "Detetive N" e apaga anotações, tokens e códigos de volta. Partida aberta nunca perde apelidos, por mais tempo que fique parada. Backups antigos também têm apelidos: guardar só os 10 últimos.
 
-**Lixeira (feito):** `partida:apagar` não apaga mais de vez: marca `apagada_em`, a partida some de "Continuar um caso" e dos aparelhos e aparece em `lixeira[]` na resposta de `partidas:listar` (`apagadaEm`, `someEm`). `partida:restaurar { partidaId }` devolve a partida para a lista (resposta `{ codigo }`; o código muda só se outra sala aberta já usa o antigo). Depois de 7 dias a faxina tira do banco, ao subir o servidor e a cada minuto.
+**Lixeira:** `partida:apagar` não apaga mais de vez: marca `apagada_em`, a partida some de "Continuar um caso" e dos aparelhos e aparece em `lixeira[]` na resposta de `partidas:listar` (`apagadaEm`, `someEm`). `partida:restaurar { partidaId }` devolve a partida para a lista (resposta `{ codigo }`; o código muda só se outra sala aberta já usa o antigo). Depois de 7 dias a faxina tira do banco, com tudo o que é dela, ao subir o servidor e a cada minuto.
 
 ---
 
