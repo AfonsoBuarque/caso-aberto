@@ -12,6 +12,7 @@ import { andarFila, proximaFalaEm } from "./delegado.ts";
 import { carregar, emAndamento, rodadaAtual, todosDecidiram, type Estado } from "./estado.ts";
 import { avancarSeTodosDecidiram } from "./acoes.ts";
 import { avancarFase, guardar, pausar, retomar } from "./fases.ts";
+import { semVotantes } from "./destaque.ts";
 import { montarRevelacao } from "./revelacao.ts";
 import { lembrandoAte, passarVez, resolver, vezEmperrada } from "./visita.ts";
 import { iniciaisPorDetetive } from "./visao.ts";
@@ -439,8 +440,17 @@ export class Motor {
       });
       return;
     }
-    if (r && r.duracaoMs === null && todosDecidiram(s.e, agora)) {
-      // Fase sem limite: o último que travava ficou sem sinal.
+    if (r?.fase === "destaque" && semVotantes(s.e, agora)) {
+      // Abriu com quem acabara de sair ainda contando como presente; vencida a espera, sobraram menos de 3.
+      await this.jogar(s, { tipo: "relogio:sem_votantes" }, async (ctx) => {
+        if (rodadaAtual(ctx.e)?.id === r.id && ctx.e.partida.pausa === "nao" && semVotantes(ctx.e, ctx.agora.getTime()))
+          await avancarFase(ctx, "sem_votantes", this.cfg.casosDir);
+      });
+      return;
+    }
+    if (r && (r.duracaoMs === null || r.fase === "destaque") && partida.pausa === "nao" && todosDecidiram(s.e, agora)) {
+      // Fase sem limite: o último que travava ficou sem sinal. No destaque, também depois que o relógio
+      // de 90 s ligou: o último voto pode ter chegado com a partida parada.
       await this.jogar(s, { tipo: "relogio:todos_prontos", dados: { fase: r.fase } }, async (ctx) => {
         if (rodadaAtual(ctx.e)?.id === r.id && ctx.e.partida.pausa === "nao") await avancarSeTodosDecidiram(ctx, this.cfg.casosDir);
       });

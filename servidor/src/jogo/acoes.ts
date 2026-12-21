@@ -9,6 +9,7 @@ import { ErroJogo, quem, quemAtivo, recarregar, type Ctx } from "./contexto.ts";
 import { comentarPista } from "./delegado.ts";
 import { anfitriaoId, ativos, presentes, rodadaAtual, rodadasLiberadas, todosDecidiram, votosNecessarios } from "./estado.ts";
 import { avancarFase, guardar, retomar } from "./fases.ts";
+import { proximaOrdem } from "./promocao.ts";
 import { versoesDe, visitaTerminada } from "./visita.ts";
 
 // ---------- Entrada ----------
@@ -90,7 +91,7 @@ export async function marcarPronto(ctx: Ctx, detetiveId: string, casosDir: strin
   const d = quemAtivo(ctx, detetiveId);
   const r = rodadaAtual(ctx.e);
   // Sem limite de tempo, a abertura e a revelação também acabam com o "Pronto".
-  const vale = !!r && (r.fase === "rodada" || (r.duracaoMs === null && r.fase !== "acusacao"));
+  const vale = !!r && (r.fase === "rodada" || (r.duracaoMs === null && r.fase !== "acusacao" && r.fase !== "destaque"));
   if (!vale) throw new ErroJogo("fase_errada");
   if (!visitaTerminada(ctx)) throw new ErroJogo("visita_aberta");
   await ctx.tx
@@ -121,7 +122,8 @@ export async function votarPausa(ctx: Ctx, detetiveId: string, para: "pausar" | 
 
 export async function avancarSeTodosDecidiram(ctx: Ctx, casosDir: string) {
   if (!todosDecidiram(ctx.e, ctx.agora.getTime())) return;
-  await avancarFase(ctx, ctx.e.partida.fase === "acusacao" ? "todos_acusaram" : "todos_prontos", casosDir);
+  const f = ctx.e.partida.fase;
+  await avancarFase(ctx, f === "acusacao" ? "todos_acusaram" : f === "destaque" ? "todos_votaram" : "todos_prontos", casosDir);
 }
 
 export async function compartilhar(ctx: Ctx, detetiveId: string, evidenciaId: string, via: "botao" | "mural" | "visita") {
@@ -158,17 +160,24 @@ function noMural(ctx: Ctx, detetiveId: string) {
   return d;
 }
 
+/** O detetive pode ver este item: comum já liberada, pessoal dele, compartilhada, ou lembrança que já voltou. */
+function disponivel(ctx: Ctx, d: Detetive, item: string): boolean {
+  const { e } = ctx;
+  const ev = Object.hasOwn(ctx.c.caso.evidencias, item) ? ctx.c.caso.evidencias[item] : undefined;
+  const entregue = e.entregues.find((x) => x.evidenciaId === item);
+  return (
+    versoesDe(ctx.c, e, item).length > 0 ||
+    (ev?.tipo === "comum"
+      ? ev.rodada <= rodadasLiberadas(e.partida, ctx.c.caso.rodadas.length)
+      : !!entregue && (!!entregue.compartilhadaEm || (entregue.detentorId === d.id && !!entregue.liberadaEm)))
+  );
+}
+
 export async function prender(ctx: Ctx, detetiveId: string, item: string) {
   const { e, tx } = ctx;
   const d = noMural(ctx, detetiveId);
-  const ev = Object.hasOwn(ctx.c.caso.evidencias, item) ? ctx.c.caso.evidencias[item] : undefined;
   const entregue = e.entregues.find((x) => x.evidenciaId === item);
-  const disponivel =
-    versoesDe(ctx.c, e, item).length > 0 || // lembrança que já voltou
-    (ev?.tipo === "comum"
-      ? ev.rodada <= rodadasLiberadas(e.partida, ctx.c.caso.rodadas.length)
-      : !!entregue && (!!entregue.compartilhadaEm || (entregue.detentorId === d.id && !!entregue.liberadaEm)));
-  if (!disponivel) throw new ErroJogo("item_indisponivel");
+  if (!disponivel(ctx, d, item)) throw new ErroJogo("item_indisponivel");
   if (e.cartoes.some((k) => k.item === item)) throw new ErroJogo("ja_no_mural");
   if (e.cartoes.length >= MURAL.maxCartoes) throw new ErroJogo("mural_cheio");
   if (e.partida.regras === "v2" && e.cartoes.filter((k) => k.autorId === d.id).length >= MURAL.v2PorDetetive.cartoes) {
@@ -288,6 +297,8 @@ export interface Marcacao {
   suspeito?: string | null;
   arma?: string | null;
   local?: string | null;
+  /** Evidências anexadas (promoção: sem nenhuma, a acusação conta para a maioria mas não concorre). */
+  provas?: string[];
 }
 
 function naAcusacao(ctx: Ctx, detetiveId: string) {
@@ -308,6 +319,11 @@ export async function marcar(ctx: Ctx, detetiveId: string, m: Marcacao) {
     if (v !== null && !lista.some((o) => o.id === v)) throw new ErroJogo("opcao_desconhecida");
     muda[campo] = v;
   }
+  if (m.provas !== undefined) {
+    const provas = [...new Set(m.provas)];
+    if (provas.some((p) => !disponivel(ctx, d, p))) throw new ErroJogo("item_indisponivel");
+    muda.provas = provas;
+  }
   await ctx.tx
     .insert(t.acusacao)
     .values({ detetiveId: d.id, partidaId: ctx.e.partida.id, ...muda, atualizadaEm: ctx.agora })
@@ -317,8 +333,12 @@ export async function marcar(ctx: Ctx, detetiveId: string, m: Marcacao) {
 export async function lacrar(ctx: Ctx, detetiveId: string, casosDir: string) {
   const { d, a } = naAcusacao(ctx, detetiveId);
   if (!a?.suspeito || !a.arma || !a.local) throw new ErroJogo("acusacao_incompleta");
-  await ctx.tx.update(t.acusacao).set({ confirmadaEm: ctx.agora }).where(eq(t.acusacao.detetiveId, d.id));
-  ctx.avisos.push({ tipo: "acusacao_confirmada", mesa: d.mesa });
+  // Registro de promoção (regras v3, seção 4): número de ordem e hora do servidor, e quantas pistas
+  // pessoais ainda estavam guardadas neste momento. Decidem a promoção na revelação; não vão às telas antes.
+  const ordem = await proximaOrdem(ctx);
+  const pistasGuardadas = ctx.e.entregues.filter((x) => x.detentorId === d.id && x.liberadaEm && !x.compartilhadaEm).length;
+  await ctx.tx.update(t.acusacao).set({ confirmadaEm: ctx.agora, ordem, pistasGuardadas }).where(eq(t.acusacao.detetiveId, d.id));
+  // Sem aviso: ele contaria a todos quem lacrou e quando (a janela de 12 s da promoção).
   await recarregar(ctx);
   await avancarSeTodosDecidiram(ctx, casosDir);
 }

@@ -17,6 +17,7 @@ import { esquema as t } from "./db/index.ts";
 import type { Aparelho, Detetive } from "./db/esquema.ts";
 import { enderecoDaSala } from "./endereco.ts";
 import * as acoes from "./jogo/acoes.ts";
+import * as destaque from "./jogo/destaque.ts";
 import * as visita from "./jogo/visita.ts";
 import { ErroJogo, recarregar, type Ctx } from "./jogo/contexto.ts";
 import type { Motor, Saida, Sala } from "./jogo/motor.ts";
@@ -351,9 +352,10 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
       "visita:votar_contestacao": (c) => visita.votarContestacao(c, eu, (dados as Dados<"visita:votar_contestacao">).quero),
       "acusacao:marcar": (c) => acoes.marcar(c, eu, dados as Dados<"acusacao:marcar">),
       "acusacao:confirmar": (c) => acoes.lacrar(c, eu, cfg.casosDir),
+      "destaque:votar": (c) => destaque.votar(c, eu, (dados as Dados<"destaque:votar">).mesa, (x) => acoes.avancarSeTodosDecidiram(x, cfg.casosDir)),
     };
     const { seq, resultado } = await motor.jogar(s, { tipo: nome, autorId: eu, aparelhoId, idCliente, dados }, (c) => {
-      if (c.e.partida.pausa === "guardada" && nome !== "pausa:votar") throw new ErroJogo("pausada");
+      if (c.e.partida.pausa === "guardada" && nome !== "pausa:votar" && nome !== "destaque:votar") throw new ErroJogo("pausada");
       return fazer[nome]!(c);
     });
     return { ok: true, seq, ...((resultado as object | null | undefined) ?? {}) };

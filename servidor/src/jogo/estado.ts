@@ -19,6 +19,7 @@ export interface Estado {
   falas: E.DelegadoFala[];
   visitaAcoes: E.VisitaAcao[];
   visitaVotos: E.VisitaVoto[];
+  destaqueVotos: E.DestaqueVoto[];
 }
 
 export async function carregar(db: Exec, partidaId: string, travar = false): Promise<Estado | null> {
@@ -60,17 +61,18 @@ export async function carregar(db: Exec, partidaId: string, travar = false): Pro
     .orderBy(asc(t.delegadoFala.enfileiradaEm), asc(t.delegadoFala.id));
   const visitaAcoes = await db.select().from(t.visitaAcao).where(eq(t.visitaAcao.partidaId, id)).orderBy(asc(t.visitaAcao.mostradaEm));
   const visitaVotos = await db.select().from(t.visitaVoto).where(eq(t.visitaVoto.partidaId, id));
-  return { partida, detetives, rodadas, prontos, votosPausa, entregues, cartoes, ligacoes, pedidos, acusacoes, pontuacoes, falas, visitaAcoes, visitaVotos };
+  const destaqueVotos = await db.select().from(t.destaqueVoto).where(eq(t.destaqueVoto.partidaId, id));
+  return { partida, detetives, rodadas, prontos, votosPausa, entregues, cartoes, ligacoes, pedidos, acusacoes, pontuacoes, falas, visitaAcoes, visitaVotos, destaqueVotos };
 }
 
 // ---------- Ajudantes de leitura ----------
 
-export const emAndamento = (f: Fase) => f === "abertura" || f === "rodada" || f === "acusacao" || f === "revelacao";
+export const emAndamento = (f: Fase) => f === "abertura" || f === "rodada" || f === "acusacao" || f === "revelacao" || f === "destaque";
 
 /** Até que capítulo as pistas já saíram. */
 export function rodadasLiberadas(p: E.Partida, total: number): number {
   if (p.rodada) return p.rodada;
-  return p.fase === "acusacao" || p.fase === "revelacao" || p.fase === "encerrada" ? total : 0;
+  return p.fase === "acusacao" || p.fase === "revelacao" || p.fase === "destaque" || p.fase === "encerrada" ? total : 0;
 }
 
 export function rodadaAtual(e: Estado): E.Rodada | undefined {
@@ -82,7 +84,9 @@ export function proximaFase(p: Pick<E.Partida, "fase" | "rodada">, totalRodadas:
   if (p.fase === "entrada") return sem("abertura");
   if (p.fase === "abertura") return { fase: "rodada", rodada: 1 };
   if (p.fase === "rodada") return p.rodada! < totalRodadas ? { fase: "rodada", rodada: p.rodada! + 1 } : sem("acusacao");
-  return sem(p.fase === "acusacao" ? "revelacao" : "encerrada");
+  if (p.fase === "acusacao") return sem("revelacao");
+  // Depois da revelação vem o destaque; avancarFase pula para "encerrada" quando ele não abre.
+  return sem(p.fase === "revelacao" ? "destaque" : "encerrada");
 }
 
 /** O bloco da visita, quando o capítulo de agora é uma. */
@@ -90,6 +94,7 @@ export const visitaAtual = (caso: Caso, e: Estado): Visita | undefined => (e.par
 
 /** null = sem limite. */
 export function duracaoMs(caso: Caso, f: Fase, rodada: number | null, escala: number): number | null {
+  if (f === "destaque") return null; // fecha pelos votos; o relógio de DESTAQUE.fechaS liga quando a maioria vota
   if (rodada && caso.rodadas[rodada - 1]?.visita) return null;
   const d = caso.duracoes_s ?? { ...DURACOES_PADRAO_S, rodadas: [...DURACOES_PADRAO_S.rodadas] };
   const s = rodada ? (d.rodadas[rodada - 1] ?? d.rodadas.at(-1)!) : f === "abertura" ? d.abertura : f === "acusacao" ? d.acusacao : d.revelacao;
@@ -116,6 +121,11 @@ export function todosDecidiram(e: Estado, agora: number): boolean {
   const r = rodadaAtual(e);
   if (!r) return false;
   if (e.visitaAcoes.some((a) => a.mostradaEm && !a.resolvidaEm)) return false; // a visita espera a resposta
+  if (r.fase === "destaque") {
+    const votaram = new Set(e.destaqueVotos.map((v) => v.eleitorId));
+    const contam = presentes(e, agora);
+    return contam.length > 0 && contam.every((d) => votaram.has(d.id));
+  }
   const semLimite = r.duracaoMs === null;
   const acusacao = r.fase === "acusacao";
   const rodada = r.fase === "rodada";

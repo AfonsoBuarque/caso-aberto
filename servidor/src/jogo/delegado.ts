@@ -70,7 +70,7 @@ export async function aoMudarDeFase(ctx: Ctx) {
     const naTela = falaNaTela(ctx.e, ctx.agora.getTime());
     if (naTela) await gravar(ctx, naTela, { terminaEm: ctx.agora });
   }
-  if (fase === "acusacao" || fase === "revelacao" || fase === "encerrada") {
+  if (fase === "acusacao" || fase === "revelacao" || fase === "destaque" || fase === "encerrada") {
     // Ele não comenta pistas daqui em diante: o que esperava vai para o Arquivo e o que está na tela sai.
     await arquivar(ctx, falasNaFila(ctx.e).filter((f) => fase !== "acusacao" || f.motivo === "pista"));
     const naTela = falaNaTela(ctx.e, ctx.agora.getTime());

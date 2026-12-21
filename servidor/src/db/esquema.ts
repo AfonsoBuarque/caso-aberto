@@ -53,6 +53,9 @@ export const partida = pgTable(
     vezMesa: smallint("vez_mesa"),
     pausa: pausaEnum("pausa").notNull().default("nao"),
     seq: integer("seq").notNull().default(0),
+    // Último número de ordem dado a um registro que vale promoção (acusação lacrada, pasta de revisão).
+    // Sobe de 1 em 1 dentro da transação da jogada: dois registros juntos nunca têm o mesmo número.
+    ordemRegistros: integer("ordem_registros").notNull().default(0),
     // Multiplica todos os tempos (1 = normal). Só para testes.
     escalaTempo: real("escala_tempo").notNull().default(1),
     casoResolvido: boolean("caso_resolvido"),
@@ -254,15 +257,26 @@ export const muralPedido = pgTable(
   ],
 );
 
-export const acusacao = pgTable("acusacao", {
-  detetiveId: uuid("detetive_id").primaryKey().references(() => detetive.id, { onDelete: "cascade" }),
-  partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
-  suspeito: text("suspeito"),
-  arma: text("arma"),
-  local: text("local"),
-  atualizadaEm: agora("atualizada_em"),
-  confirmadaEm: quando("confirmada_em"),
-});
+export const acusacao = pgTable(
+  "acusacao",
+  {
+    detetiveId: uuid("detetive_id").primaryKey().references(() => detetive.id, { onDelete: "cascade" }),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    suspeito: text("suspeito"),
+    arma: text("arma"),
+    local: text("local"),
+    atualizadaEm: agora("atualizada_em"),
+    // Hora do servidor em que foi lacrada.
+    confirmadaEm: quando("confirmada_em"),
+    // Evidências anexadas pelo detetive. Sem nenhuma, conta para a maioria mas não concorre à promoção.
+    provas: text("provas").array().notNull().default(sql`'{}'::text[]`),
+    // Registro de promoção, gravado no lacre (regras v3, seção 4): número de ordem na partida
+    // (partida.ordem_registros) e quantas pistas pessoais ainda estavam guardadas. Lidos só na revelação.
+    ordem: integer("ordem"),
+    pistasGuardadas: smallint("pistas_guardadas"),
+  },
+  (t) => [uniqueIndex("acusacao_ordem").on(t.partidaId, t.ordem)],
+);
 
 // Criada só no início da revelação.
 export const pontuacao = pgTable("pontuacao", {
@@ -340,6 +354,15 @@ export const visitaVoto = pgTable(
   (t) => [primaryKey({ columns: [t.partidaId, t.detetiveId, t.assunto] })],
 );
 
+// Destaque da equipe: um voto por detetive, definitivo. alvo nulo = absteve. Nunca vai às telas;
+// só o resultado (quem chegou ao topo com DESTAQUE.minVotos), sem contagem.
+export const destaqueVoto = pgTable("destaque_voto", {
+  eleitorId: uuid("eleitor_id").primaryKey().references(() => detetive.id, { onDelete: "cascade" }),
+  partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+  alvoId: uuid("alvo_id").references(() => detetive.id, { onDelete: "cascade" }),
+  votadoEm: agora("votado_em"),
+});
+
 export type Partida = typeof partida.$inferSelect;
 export type Detetive = typeof detetive.$inferSelect;
 export type Aparelho = typeof aparelho.$inferSelect;
@@ -355,3 +378,4 @@ export type Pontuacao = typeof pontuacao.$inferSelect;
 export type DelegadoFala = typeof delegadoFala.$inferSelect;
 export type VisitaAcao = typeof visitaAcao.$inferSelect;
 export type VisitaVoto = typeof visitaVoto.$inferSelect;
+export type DestaqueVoto = typeof destaqueVoto.$inferSelect;

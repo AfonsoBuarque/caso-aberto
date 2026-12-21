@@ -61,8 +61,31 @@ export const AVISO_FINAL_S = 60;
 /** Partida apagada fica na lixeira, restaurável, e some de vez depois disto. */
 export const LIXEIRA = { dias: 7 } as const;
 
+/**
+ * Promoção (regras v3, seção 4; provisória: opção B e 6 travas, aprovadas pelo Afonso em 21/12/2026).
+ * Vale o número de ordem que o servidor dá a cada registro individual, nunca o relógio do celular.
+ * - janelaS: o primeiro registro certo que concorre abre esta janela (hora do servidor); quem também
+ *   registrar certo e concorrer dentro dela é promovido junto.
+ * - minProvasAcusacao: evidências anexadas para a acusação concorrer.
+ * - semPistaGuardada: quem lacra com pista pessoal guardada não concorre.
+ * - soComCasoResolvido: num final parcial ninguém é promovido; a TV só diz quem acertou.
+ */
+export const PROMOCAO = { janelaS: 12, minProvasAcusacao: 1, semPistaGuardada: true, soComCasoResolvido: true } as const;
+export const OBJETIVOS = ["revisao", "acusacao"] as const;
+export type Objetivo = (typeof OBJETIVOS)[number];
+
+/**
+ * Destaque da equipe (regras v3, fim da seção 4; aprovado pelo Afonso em 21/12/2026). Voto secreto no celular,
+ * só com o caso resolvido, depois da revelação e antes dos créditos.
+ * - minVotantes: presentes no fim para a votação abrir.
+ * - minVotos: votos para valer o destaque (empate no topo com isso ou mais divide; abaixo, "ninguém disparou").
+ * - fechaS: depois de a maioria votar, a votação fecha neste tempo, mesmo sem todos.
+ */
+export const DESTAQUE = { minVotantes: 3, minVotos: 2, fechaS: 90 } as const;
+
 // Todo capítulo é a mesma fase, "rodada"; o número vem à parte (partida.rodada), sem limite de quantidade.
-export const FASES = ["entrada", "abertura", "rodada", "acusacao", "revelacao", "encerrada", "abandonada"] as const;
+// "destaque": votação do destaque da equipe, entre a revelação e os créditos (encerrada); só com caso resolvido.
+export const FASES = ["entrada", "abertura", "rodada", "acusacao", "revelacao", "destaque", "encerrada", "abandonada"] as const;
 export type Fase = (typeof FASES)[number];
 
 export const VERSOES_REGRAS = ["v1", "v2"] as const;

@@ -19,6 +19,7 @@ import type { CasoCarregado } from "../caso/carregar.ts";
 import type { DelegadoFala, Detetive } from "../db/esquema.ts";
 import type { EnderecoQr } from "../endereco.ts";
 import { anfitriaoId, dossies, falaNaTela, rodadaAtual, rodadasLiberadas, votosNecessarios, type Estado } from "./estado.ts";
+import { meuDestaque, visaoDestaque } from "./destaque.ts";
 import { lembrancaDoCaso, lembrancasNoArquivo, visaoVisita } from "./visita.ts";
 
 export function relogio(e: Estado, agora: number): Relogio {
@@ -127,7 +128,9 @@ function comum(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao 
     anfitriao: d.id === anfitriao,
     pronto: !!rodada && e.prontos.some((x) => x.rodadaId === rodada.id && x.detetiveId === d.id),
     dossies: dossies(e, d.id),
-    acusou: e.acusacoes.some((a) => a.detetiveId === d.id && a.confirmadaEm),
+    // Durante a acusação ninguém sabe quem já lacrou (nem a TV): a ordem dos lacres decide a promoção
+    // e só a revelação conta. Cada celular vê o próprio lacre em eu.acusacao.confirmada.
+    acusou: p.fase !== "acusacao" && e.acusacoes.some((a) => a.detetiveId === d.id && a.confirmadaEm),
   }));
 
   const comuns = Object.entries(caso.evidencias)
@@ -201,7 +204,8 @@ function comum(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao 
     },
     visita: visaoVisita(c, e, agora, (rel) => midia(c, rel)),
     delegado: delegadoNaTela(c, e, agora),
-    revelacao: p.fase === "revelacao" || p.fase === "encerrada" ? revelacao : null,
+    revelacao: p.fase === "revelacao" || p.fase === "destaque" || p.fase === "encerrada" ? revelacao : null,
+    destaque: visaoDestaque(e, agora),
   };
 }
 
@@ -235,7 +239,8 @@ export function visaoCelular(c: CasoCarregado, e: Estado, agora: number, revelac
         .filter((x) => x.detentorId === d.id && x.liberadaEm)
         .map((x) => ({ ...pista(c, x.evidenciaId), compartilhada: !!x.compartilhadaEm })),
       pronto: !!rodada && e.prontos.some((x) => x.rodadaId === rodada.id && x.detetiveId === d.id),
-      acusacao: { suspeito: a?.suspeito ?? null, arma: a?.arma ?? null, local: a?.local ?? null, confirmada: !!a?.confirmadaEm },
+      acusacao: { suspeito: a?.suspeito ?? null, arma: a?.arma ?? null, local: a?.local ?? null, provas: a?.provas ?? [], confirmada: !!a?.confirmadaEm },
+      destaque: meuDestaque(e, d.id, c.caso.rodadas.length),
     },
   };
 }

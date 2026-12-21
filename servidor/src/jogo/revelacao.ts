@@ -1,11 +1,12 @@
 // O único módulo que usa src/segredo/. Roda só na passagem da acusação para a revelação e depois dela.
 import { eq } from "drizzle-orm";
-import type { Revelacao } from "@caso-aberto/compartilhado";
+import { PROMOCAO, type FinalCaso, type Revelacao } from "@caso-aberto/compartilhado";
 import { esquema as t } from "../db/index.ts";
 import { lerSegredo } from "../segredo/index.ts";
 import type { Ctx } from "./contexto.ts";
 import { dossies, type Estado } from "./estado.ts";
 import { pontuar } from "./pontos.ts";
+import { promovidos, type Registro } from "./promocao.ts";
 
 /** Calcula e grava os pontos. Antes disso, a tabela pontuacao não tem nada desta partida. */
 export async function gravarPontos(ctx: Ctx, casosDir: string) {
@@ -31,15 +32,57 @@ export async function gravarPontos(ctx: Ctx, casosDir: string) {
   await ctx.tx.update(t.partida).set({ casoResolvido }).where(eq(t.partida.id, partidaId));
 }
 
+/** Seção 4 das regras v3. `revisaoAceita` null: o caso tem um objetivo só, e resolver é achar o culpado. */
+export function finalDoCaso(achado: boolean, revisaoAceita: boolean | null): FinalCaso {
+  if (revisaoAceita === null) return achado ? "resolvido" : "nenhum";
+  if (achado && revisaoAceita) return "resolvido";
+  return revisaoAceita ? "so_inocentado" : achado ? "so_culpado" : "nenhum";
+}
+
 export async function montarRevelacao(e: Estado, casosDir: string): Promise<Revelacao | null> {
-  if (e.partida.fase !== "revelacao" && e.partida.fase !== "encerrada") return null;
+  if (e.partida.fase !== "revelacao" && e.partida.fase !== "destaque" && e.partida.fase !== "encerrada") return null;
   const s = await lerSegredo(casosDir, e.partida.casoId);
+  const certa = (a: { suspeito: string | null; arma: string | null; local: string | null }) =>
+    a.suspeito === s.solucao.suspeito && a.arma === s.solucao.arma && a.local === s.solucao.local;
+  // Culpado achado: a regra da maioria, já gravada na passagem para a revelação.
+  const achado = !!e.partida.casoResolvido;
+  // A pasta de revisão ainda não existe no servidor: por enquanto todo caso tem um objetivo só.
+  const revisao = null as Revelacao["revisao"];
+  const final = finalDoCaso(achado, revisao ? revisao.aceita : null);
+  // Trava 4: só conta prova que sustenta a acusação, isto é, que o segredo do caso lista em revelacao.provas.
+  const sustentam = new Set(s.revelacao.provas.flatMap((p) => p.pistas));
+  // Acusação lacrada = registro individual do objetivo "acusacao". Quando a pasta existir, os registros dela entram aqui.
+  const registros: Registro[] = e.acusacoes.flatMap((a) =>
+    a.ordem != null && a.confirmadaEm
+      ? [
+          {
+            objetivo: "acusacao" as const,
+            detetiveId: a.detetiveId,
+            ordem: a.ordem,
+            em: a.confirmadaEm,
+            certo: certa(a),
+            concorre:
+              a.provas.filter((p) => sustentam.has(p)).length >= PROMOCAO.minProvasAcusacao &&
+              (!PROMOCAO.semPistaGuardada || (a.pistasGuardadas ?? 0) === 0),
+          },
+        ]
+      : [],
+  );
+  const mesaDe = (id: string) => e.detetives.find((x) => x.id === id);
   return {
+    final,
+    acusacao: { achado, quem: s.solucao.suspeito, arma: s.solucao.arma, local: s.solucao.local },
+    revisao,
+    acertaram: e.acusacoes.filter(certa).flatMap((a) => mesaDe(a.detetiveId)?.mesa ?? []).sort((a, b) => a - b),
+    promovidos: promovidos(registros, final === "resolvido").flatMap((r) => {
+      const d = mesaDe(r.detetiveId);
+      return d ? [{ objetivo: r.objetivo, mesa: d.mesa, apelido: d.apelido, ordem: r.ordem, em: r.em.getTime() }] : [];
+    }),
     solucao: s.solucao,
     texto: s.revelacao.texto,
     provas: s.revelacao.provas,
     pistasFalsas: s.revelacao.pistas_falsas,
-    casoResolvido: !!e.partida.casoResolvido,
+    casoResolvido: final === "resolvido",
     pontuacao: e.detetives.flatMap((d) => {
       const p = e.pontuacoes.find((x) => x.detetiveId === d.id);
       if (!p) return [];

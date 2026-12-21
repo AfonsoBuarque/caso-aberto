@@ -5,10 +5,11 @@ import type { Ctx } from "./contexto.ts";
 import { aoMudarDeFase, aoRetomar } from "./delegado.ts";
 import { duracaoMs, emAndamento, proximaFase, rodadaAtual } from "./estado.ts";
 import { recarregar } from "./contexto.ts";
+import { abreDestaque } from "./destaque.ts";
 import { gravarPontos } from "./revelacao.ts";
 import { aoEntrarNaVisita, limparVisita } from "./visita.ts";
 
-export type MotivoFim = "tempo" | "todos_prontos" | "todos_acusaram" | "comecou";
+export type MotivoFim = "tempo" | "todos_prontos" | "todos_acusaram" | "todos_votaram" | "sem_votantes" | "comecou";
 
 export async function avancarFase(ctx: Ctx, motivo: MotivoFim, casosDir: string) {
   const { tx, agora } = ctx;
@@ -17,7 +18,9 @@ export async function avancarFase(ctx: Ctx, motivo: MotivoFim, casosDir: string)
   if (atual) await tx.update(t.rodada).set({ terminouEm: agora, motivoFim: motivo }).where(eq(t.rodada.id, atual.id));
   await recarregar(ctx); // os dossiês da rodada que acabou já contam nos pontos
 
-  const { fase, rodada: n } = proximaFase(ctx.e.partida, ctx.c.caso.rodadas.length);
+  const proxima = proximaFase(ctx.e.partida, ctx.c.caso.rodadas.length);
+  const { rodada: n } = proxima;
+  const fase = proxima.fase === "destaque" && !abreDestaque(ctx.e, agora.getTime()) ? "encerrada" : proxima.fase;
   if (fase === "acusacao") {
     // O mural trava: pedidos de desfazer em aberto caem.
     await tx

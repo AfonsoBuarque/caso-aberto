@@ -63,8 +63,16 @@ export const pedidos = {
     suspeito: z.string().nullable().optional(),
     arma: z.string().nullable().optional(),
     local: z.string().nullable().optional(),
+    // Evidências anexadas (ids do Arquivo ou pistas próprias). Manda a lista inteira; sem o campo, fica como estava.
+    // Promoção: sem nenhuma, a acusação conta para a maioria mas não concorre.
+    provas: z.array(id).max(24).optional(),
   }),
+  // Lacra: é definitivo. Antes, se `eu.pistas` tem alguma com compartilhada false, o celular pergunta
+  // "Você tem pistas guardadas. Compartilhar todas agora?": quem lacra com pista guardada não concorre à promoção.
   "acusacao:confirmar": z.object(base),
+  // Destaque da equipe (fase "destaque"). `mesa` de quem recebe o voto; null = abster. Definitivo:
+  // votar de novo dá "voto_registrado". O celular mostra "Voto registrado" igual nos dois casos.
+  "destaque:votar": z.object({ ...base, mesa: z.number().int().min(1).nullable() }),
   "anotacoes:salvar": z.object({ texto: z.string().max(5000) }),
   "estado:pedir": z.object({}).optional(),
 } as const;
@@ -115,6 +123,7 @@ export interface EventosDoCliente {
   "visita:votar_contestacao": (d: Pedido<"visita:votar_contestacao">, ack: Ack) => void;
   "acusacao:marcar": (d: Pedido<"acusacao:marcar">, ack: Ack) => void;
   "acusacao:confirmar": (d: Pedido<"acusacao:confirmar">, ack: Ack) => void;
+  "destaque:votar": (d: Pedido<"destaque:votar">, ack: Ack) => void;
   "anotacoes:salvar": (d: Pedido<"anotacoes:salvar">, ack: Ack) => void;
   "estado:pedir": (d: Pedido<"estado:pedir">, ack: Ack) => void;
 }
@@ -129,6 +138,8 @@ export type TipoAviso =
   | "mural_desfez"
   | "mural_pedido"
   | "acusacao_confirmada"
+  /** Destaque: esta mesa votou ou se absteve (não diz em quem). */
+  | "destaque_votou"
   | "falta_1_min"
   | "pausa_votou"
   | "pausa_mudou"
@@ -217,6 +228,9 @@ export const ERROS = {
   visita_aberta: "Ainda há lembranças para abrir.",
   acusacao_incompleta: "Marque suspeito, arma e local antes de confirmar.",
   acusacao_lacrada: "Sua acusação já está lacrada.",
+  voto_registrado: "Voto registrado.",
+  voto_em_si: "Não dá para votar em você mesmo.",
+  nao_pode_receber: "Esta pessoa não pode receber voto.",
   interno: "Erro no servidor. Tente de novo.",
 } as const;
 export type CodigoErro = keyof typeof ERROS;

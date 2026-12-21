@@ -1,6 +1,6 @@
 // O que cada tela recebe. O servidor monta uma visão por aparelho: a TV vê o que é público,
 // cada celular vê o público mais o que é só dele. A solução só aparece em `revelacao`.
-import type { Etiqueta, ExpressaoDelegado, Fase, MotivoVisita, VersaoRegras } from "./regras.ts";
+import type { Etiqueta, ExpressaoDelegado, Fase, MotivoVisita, Objetivo, VersaoRegras } from "./regras.ts";
 
 export interface Relogio {
   fase: Fase;
@@ -164,6 +164,39 @@ export interface Revelacao {
     total: number;
     vencedor: boolean;
   }>;
+  // ---- Regras v3 (seção 4; provisório). Só existem aqui, na revelação. ----
+  /** Com um objetivo só (revisao null): "resolvido" ou "nenhum". */
+  final: FinalCaso;
+  /** Culpado achado pela maioria, e a solução (ids, os mesmos de `solucao`). */
+  acusacao: { achado: boolean; quem: string; arma: string; local: string };
+  /** Pedido de revisão. null quando o caso tem um objetivo só (hoje sempre: a pasta ainda não existe no servidor). */
+  revisao: { aceita: boolean; perguntas: Array<{ pergunta: string; certa: boolean }> } | null;
+  /** Mesas que acertaram os três itens, em ordem. */
+  acertaram: number[];
+  /**
+   * Promovidos, por objetivo: o primeiro registro certo que cumpria as travas, pela ordem do servidor, e
+   * quem também acertou na janela de PROMOCAO.janelaS. Pode haver mais de um por objetivo. Vazio fora de "resolvido".
+   * Antes da revelação, nenhuma tela vê ordem, hora de registro nem promovido.
+   * `ordem`: número do registro na partida (1, 2, 3…). `em`: hora do servidor (ms desde 1970).
+   */
+  promovidos: Array<{ objetivo: Objetivo; mesa: number; apelido: string; ordem: number; em: number }>;
+}
+
+export type FinalCaso = "resolvido" | "so_inocentado" | "so_culpado" | "nenhum";
+
+/**
+ * Destaque da equipe. null quando a votação não abriu (final parcial ou menos de DESTAQUE.minVotantes presentes).
+ * Nunca leva em quem cada um votou nem quantos votos alguém teve.
+ */
+export interface VisaoDestaque {
+  /** "votando": fase "destaque". "fechado": já fechou (fase "encerrada"). */
+  estado: "votando" | "fechado";
+  /** Quem vota: os presentes (e quem já votou). `registrado` é igual para voto e abstenção. */
+  votantes: Array<{ mesa: number; registrado: boolean }>;
+  /** Hora do servidor em que fecha (DESTAQUE.fechaS depois de a maioria votar); null antes disso ou com a partida parada. */
+  fechaEm: number | null;
+  /** Só em "fechado": as mesas do destaque (empate divide). Vazio = "ninguém disparou". */
+  mesas: number[];
 }
 
 /** `prova` é o id do item que trouxe aquela versão; null quando a lembrança abriu com a última dica. */
@@ -258,6 +291,7 @@ export interface VisaoComum {
   visita: VisaoVisita | null;
   delegado: DelegadoNaTela | null;
   revelacao: Revelacao | null;
+  destaque: VisaoDestaque | null;
 }
 
 export interface VisaoTv extends VisaoComum {
@@ -281,7 +315,9 @@ export interface VisaoCelular extends VisaoComum {
     /** Pistas pessoais desta mesa já liberadas, compartilhadas ou não. */
     pistas: Array<PistaPublica & { compartilhada: boolean }>;
     pronto: boolean;
-    acusacao: { suspeito: string | null; arma: string | null; local: string | null; confirmada: boolean };
+    acusacao: { suspeito: string | null; arma: string | null; local: string | null; provas: string[]; confirmada: boolean };
+    /** Só com a votação do destaque aberta ou fechada; null fora dela. */
+    destaque: { candidatos: number[]; registrado: boolean } | null;
   };
 }
 

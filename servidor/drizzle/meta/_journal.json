@@ -29,6 +29,13 @@
       "when": 1797885716414,
       "tag": "0003_lixeira",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797890401035,
+      "tag": "0004_promocao_e_destaque",
+      "breakpoints": true
     }
   ]
 }

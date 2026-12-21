@@ -1,6 +1,7 @@
 // A meta da etapa 2: 1 TV e 4 celulares, da entrada à revelação.
 import { readFile } from "node:fs/promises";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import type { VisaoCelular } from "@caso-aberto/compartilhado";
 import { abrirSala, ateRodada1, bancoDeTeste, espera, subir, type Servidor } from "./ajuda.ts";
 
 let banco: Awaited<ReturnType<typeof bancoDeTeste>>;
@@ -63,8 +64,11 @@ test("1 TV e 4 celulares jogam até a revelação", async () => {
   await duda.fazer("acusacao:marcar", { arma: "A1", local: "L2" });
   await ana.fazer("acusacao:confirmar");
   expect((await ana.pedir("acusacao:marcar", { suspeito: "S3" })).erro).toBe("acusacao_lacrada");
-  await tv.ate((v) => v.mesas[0]!.acusou, "a acusação da Ana");
-  expect(JSON.stringify(tv.v)).not.toContain('"acusacao":{'); // a TV só sabe que acusou
+  await ana.ate((v: VisaoCelular) => v.eu.acusacao.confirmada, "o lacre da Ana no celular dela");
+  await tv.ate((v) => v.seq >= ana.v.seq, "a TV no mesmo ponto");
+  expect(tv.v.mesas.some((m) => m.acusou)).toBe(false); // ninguém sabe quem lacrou antes da revelação
+  expect(bia.v.mesas.some((m: any) => m.acusou)).toBe(false);
+  expect(JSON.stringify(tv.v)).not.toContain('"acusacao":{');
   for (const c of [bia, caio, duda]) await c.fazer("acusacao:confirmar");
 
   // Revelação
@@ -73,7 +77,22 @@ test("1 TV e 4 celulares jogam até a revelação", async () => {
   expect(r.solucao).toEqual(certa);
   expect(r.casoResolvido).toBe(true);
   expect(r.pontuacao.map((p) => p.total)).toEqual([11, 11, 11, 3]);
+
+  // Destaque da equipe: voto secreto, sem votar em si, final ao confirmar
+  await tv.ate((v) => v.partida.fase === "destaque", "o destaque");
+  expect(tv.v.destaque).toMatchObject({ estado: "votando", votantes: [1, 2, 3, 4].map((mesa) => ({ mesa, registrado: false })), mesas: [] });
+  expect(ana.v.eu.destaque).toEqual({ candidatos: [2, 3, 4], registrado: false });
+  expect((await ana.pedir("destaque:votar", { mesa: 1 })).erro).toBe("voto_em_si");
+  await ana.fazer("destaque:votar", { mesa: 2 });
+  expect((await ana.pedir("destaque:votar", { mesa: 3 })).erro).toBe("voto_registrado");
+  await bia.fazer("destaque:votar", { mesa: 3 });
+  await caio.fazer("destaque:votar", { mesa: 2 });
+  await duda.fazer("destaque:votar", { mesa: null }); // abster
   await tv.ate((v) => v.partida.fase === "encerrada", "o fim");
+  expect(tv.v.destaque).toMatchObject({ estado: "fechado", mesas: [2] });
+  expect(tv.v.destaque!.votantes.every((x) => x.registrado)).toBe(true);
+  expect(duda.v.eu.destaque.registrado).toBe(true);
+  expect(JSON.stringify(tv.v.destaque)).not.toContain("votos");
 
   // Nada da solução saiu antes da hora, para ninguém
   const segredo = JSON.parse(await readFile(new URL("../../casos/teste-00/jogo/segredo.json", import.meta.url), "utf8"));
