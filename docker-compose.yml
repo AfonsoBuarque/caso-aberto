@@ -1,0 +1,69 @@
+# O jogo inteiro em 3 contêineres: telas (nginx), servidor (Node) e postgres.
+# Suba com ./jogo.sh iniciar: ele descobre o IP desta máquina para o QR code.
+name: caso-aberto
+
+services:
+  postgres:
+    # Versão maior presa: trocar de 17 para outra só com backup e restauração.
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PG_USUARIO:-caso}
+      POSTGRES_PASSWORD: ${PG_SENHA:-caso}
+      POSTGRES_DB: ${PG_BANCO:-caso_aberto}
+    volumes:
+      - caso-aberto-pg:/var/lib/postgresql/data
+    ports:
+      # Só nesta máquina, para testes e Drizzle Studio. Nunca na rede de casa.
+      - "127.0.0.1:${PG_PORTA:-5433}:5432"
+    healthcheck:
+      # -h 127.0.0.1: na primeira subida o Postgres liga antes só pelo socket, para se preparar.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  servidor:
+    build:
+      context: .
+      dockerfile: servidor/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${PG_USUARIO:-caso}:${PG_SENHA:-caso}@postgres:5432/${PG_BANCO:-caso_aberto}
+      PORTA: "3000"
+      PORTA_PUBLICA: ${PORTA_JOGO:-8080}
+      CASO_PADRAO: ${CASO_PADRAO:-teste-00}
+      ESCALA_TEMPO: ${ESCALA_TEMPO:-1}
+      CASOS_DIR: /app/casos
+      ENDERECO_ARQUIVO: /app/runtime/endereco.txt
+    volumes:
+      - ./casos:/app/casos:ro
+      - ./runtime:/app/runtime:ro
+    ports:
+      - "127.0.0.1:${SERVIDOR_PORTA:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/saude').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+  telas:
+    # Do Link: páginas /tv/ e /m/, e repassa /socket.io, /api, /midia e /saude ao servidor.
+    build:
+      context: .
+      dockerfile: apps/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      servidor:
+        condition: service_healthy
+    ports:
+      # A única porta aberta para os celulares.
+      - "${PORTA_JOGO:-8080}:80"
+
+volumes:
+  caso-aberto-pg:
+    name: caso-aberto-pg

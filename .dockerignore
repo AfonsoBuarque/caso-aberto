@@ -1,0 +1,12 @@
+# Nada daqui entra nas imagens. casos/ em especial: a solução nunca vai para o contêiner das telas.
+.git
+**/node_modules
+**/dist
+**/.env*
+casos
+arte
+audio
+docs
+runtime
+backups
+**/.DS_Store

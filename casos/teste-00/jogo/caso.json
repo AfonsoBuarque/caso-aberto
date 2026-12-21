@@ -1,0 +1,54 @@
+{
+  "id": "teste-00",
+  "titulo": "EXEMPLO · A noite na estufa",
+  "exemplo": true,
+  "abertura": {
+    "texto": "EXEMPLO. Caso inventado só para testar o protótipo. Otávio Lima, cuidador de uma estufa de orquídeas, foi encontrado sem vida numa noite de quinta. Três pessoas estiveram na casa naquela semana."
+  },
+  "vitima": {
+    "nome": "Otávio Lima (exemplo)",
+    "texto": "EXEMPLO. 61 anos, cuidava sozinho da estufa e da biblioteca da casa."
+  },
+  "suspeitos": [
+    { "id": "S1", "nome": "Marta Rocha (exemplo)", "descricao": "Assistente da estufa. Saía às 20h." },
+    { "id": "S2", "nome": "Caio Nunes (exemplo)", "descricao": "Vizinho. Reclamava da cerca entre os terrenos." },
+    { "id": "S3", "nome": "Lia Prado (exemplo)", "descricao": "Sobrinha. Visitava a casa aos domingos." }
+  ],
+  "armas": [
+    { "id": "A1", "nome": "Regador de ferro (exemplo)" },
+    { "id": "A2", "nome": "Pá de jardim (exemplo)" },
+    { "id": "A3", "nome": "Vaso de cerâmica (exemplo)" }
+  ],
+  "locais": [
+    { "id": "L1", "nome": "Estufa (exemplo)" },
+    { "id": "L2", "nome": "Galpão de ferramentas (exemplo)" },
+    { "id": "L3", "nome": "Biblioteca (exemplo)" }
+  ],
+  "rodadas": [
+    { "numero": 1, "titulo": "A cena", "texto": "EXEMPLO. Fotos, laudo e o que cada detetive trouxe." }
+  ],
+  "duracoes_s": { "abertura": 30, "rodadas": [300], "acusacao": 120, "revelacao": 60 },
+  "evidencias": {
+    "E01": { "tipo": "comum", "rodada": 1, "titulo": "Laudo inicial (exemplo)", "texto": "EXEMPLO. Pancada na cabeça entre 21h e 22h. No ferimento, fragmentos de cerâmica vermelha." },
+    "E02": { "tipo": "comum", "rodada": 1, "titulo": "Planta da casa (exemplo)", "texto": "EXEMPLO. A estufa fica nos fundos; o galpão, ao lado do portão; a biblioteca, no térreo." },
+    "E03": { "tipo": "comum", "rodada": 1, "titulo": "Chão da estufa (exemplo)", "texto": "EXEMPLO. Cacos de cerâmica e terra revirada entre as bancadas da estufa. O sapato da vítima tem a mesma terra." },
+    "P01": { "tipo": "pessoal", "rodada": 1, "titulo": "Bilhete de ônibus (exemplo)", "texto": "EXEMPLO. Bilhete no nome de Marta: ônibus das 20h50, chegada ao centro às 22h05." },
+    "P02": { "tipo": "pessoal", "rodada": 1, "titulo": "Câmera do mercado (exemplo)", "texto": "EXEMPLO. Marta aparece no caixa de um mercado do centro às 21h35." },
+    "P03": { "tipo": "pessoal", "rodada": 1, "titulo": "Chamada de vídeo (exemplo)", "texto": "EXEMPLO. Lia ficou numa chamada de vídeo do trabalho das 20h50 às 22h10, de casa, em outra cidade." },
+    "P04": { "tipo": "pessoal", "rodada": 1, "titulo": "Recado da vizinha de Lia (exemplo)", "texto": "EXEMPLO. A vizinha de Lia a viu regando plantas na varanda às 21h30." },
+    "P05": { "tipo": "pessoal", "rodada": 1, "titulo": "Recibo do conserto (exemplo)", "texto": "EXEMPLO. O regador de ferro está numa oficina desde segunda, para solda." },
+    "P06": { "tipo": "pessoal", "rodada": 1, "titulo": "Pá lacrada (exemplo)", "texto": "EXEMPLO. A perícia lacrou a pá de jardim: limpa, sem marcas, ainda com a etiqueta da loja." },
+    "P07": { "tipo": "pessoal", "rodada": 1, "titulo": "Chave do galpão (exemplo)", "texto": "EXEMPLO. O galpão estava trancado. A única chave viajou com o jardineiro na terça." },
+    "P08": { "tipo": "pessoal", "rodada": 1, "titulo": "Alarme da biblioteca (exemplo)", "texto": "EXEMPLO. O alarme da biblioteca ficou ligado a noite toda, sem nenhum disparo." }
+  },
+  "delegado": {
+    "nome": "Delegado Chefe (exemplo)",
+    "falas": [
+      { "id": "D01", "momento": "abertura", "texto": "EXEMPLO. Detetives, a estufa está isolada e o relógio está correndo. Quero suspeito, arma e local até o fim do turno.", "duracao_s": 12 },
+      { "id": "D02", "momento": "acusacao", "texto": "EXEMPLO. Hora de decidir. Cada um na sua mesa.", "duracao_s": 6 },
+      { "id": "D03", "momento": "pista", "pista": "E02", "texto": "EXEMPLO. Essa planta veio da prefeitura. A casa é antiga; nem todo cômodo tem janela para o jardim.", "duracao_s": 10 },
+      { "id": "D04", "momento": "pista", "pista": "P05", "texto": "EXEMPLO. Oficina de solda na rua de baixo. O dono confirma o recibo, mas quem levou o regador até lá?", "duracao_s": 10 },
+      { "id": "D05", "momento": "pista", "pista": "P08", "texto": "EXEMPLO. Esse alarme é de uma empresa pequena. Já vi alarme bom e alarme ruim; vale para qualquer casa.", "duracao_s": 10 }
+    ]
+  }
+}

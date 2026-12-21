@@ -1,0 +1,13 @@
+{
+  "caso": "teste-00",
+  "solucao": { "suspeito": "S2", "arma": "A3", "local": "L1" },
+  "revelacao": {
+    "texto": "EXEMPLO. Caio Nunes foi até a estufa discutir a cerca. A discussão piorou e ele usou um vaso de cerâmica.",
+    "provas": [
+      { "item": "suspeito", "pistas": ["P01", "P02", "P03", "P04"], "explicacao": "EXEMPLO. Marta e Lia estavam longe na hora; sobra Caio." },
+      { "item": "arma", "pistas": ["E01", "P05", "P06"], "explicacao": "EXEMPLO. Cerâmica no ferimento; o regador estava no conserto e a pá estava lacrada." },
+      { "item": "local", "pistas": ["E03", "P07", "P08"], "explicacao": "EXEMPLO. Cacos e terra na estufa; galpão trancado e biblioteca sem disparo do alarme." }
+    ],
+    "pistas_falsas": []
+  }
+}

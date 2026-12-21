@@ -1,0 +1,292 @@
+// Tabelas do Postgres (docs/SERVIDOR-E-BANCO.md, seção 1). Etapa 2: só o que a meta usa,
+// mais a fila do Delegado Chefe. Votação, transferência, perguntas, pedidos de TV e prazos genéricos
+// entram nas próximas etapas.
+// A solução NUNCA entra aqui: fica em casos/<caso>/jogo/segredo.json, lido só por src/segredo/.
+import { sql } from "drizzle-orm";
+import {
+  bigint,
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  real,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  check,
+} from "drizzle-orm/pg-core";
+import { ETIQUETAS, FASES, VERSOES_REGRAS } from "@caso-aberto/compartilhado";
+
+const quando = (nome: string) => timestamp(nome, { withTimezone: true, mode: "date" });
+const agora = (nome: string) => quando(nome).notNull().defaultNow();
+const chave = () => uuid("id").primaryKey().defaultRandom();
+
+export const faseEnum = pgEnum("fase", FASES);
+export const pausaEnum = pgEnum("pausa", ["nao", "tv_caiu", "tecnica"]);
+export const regrasEnum = pgEnum("regras_versao", VERSOES_REGRAS);
+export const situacaoEnum = pgEnum("situacao_mesa", ["ativa", "saiu", "assistindo"]);
+export const papelEnum = pgEnum("papel_aparelho", ["tv", "celular"]);
+export const etiquetaEnum = pgEnum("etiqueta", ETIQUETAS);
+export const viaEnum = pgEnum("via_compartilhamento", ["botao", "mural"]);
+export const alvoEnum = pgEnum("alvo_mural", ["cartao", "ligacao"]);
+export const motivoDelegadoEnum = pgEnum("motivo_delegado", ["abertura", "rodada", "acusacao", "pista"]);
+
+export const partida = pgTable(
+  "partida",
+  {
+    id: chave(),
+    codigo: text("codigo").notNull(),
+    casoId: text("caso_id").notNull(),
+    casoVersao: text("caso_versao").notNull(),
+    regras: regrasEnum("regras_versao").notNull().default("v1"),
+    fase: faseEnum("fase").notNull().default("entrada"),
+    pausa: pausaEnum("pausa").notNull().default("nao"),
+    seq: integer("seq").notNull().default(0),
+    // Multiplica todos os tempos (1 = normal). Só para testes.
+    escalaTempo: real("escala_tempo").notNull().default(1),
+    casoResolvido: boolean("caso_resolvido"),
+    ultimoPulsoEm: quando("ultimo_pulso_em"),
+    criadaEm: agora("criada_em"),
+    iniciadaEm: quando("iniciada_em"),
+    encerradaEm: quando("encerrada_em"),
+  },
+  (t) => [
+    uniqueIndex("partida_codigo_aberta").on(t.codigo).where(sql`${t.fase} not in ('encerrada', 'abandonada')`),
+  ],
+);
+
+export const detetive = pgTable(
+  "detetive",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    mesa: smallint("mesa").notNull(),
+    apelido: text("apelido").notNull(),
+    avatar: text("avatar").notNull(),
+    situacao: situacaoEnum("situacao").notNull().default("ativa"),
+    comSinal: boolean("com_sinal").notNull().default(true),
+    semSinalDesde: quando("sem_sinal_desde"),
+    codigoVolta: text("codigo_volta").notNull(),
+    anotacoes: text("anotacoes").notNull().default(""),
+    entrouEm: agora("entrou_em"),
+  },
+  (t) => [
+    uniqueIndex("detetive_mesa").on(t.partidaId, t.mesa),
+    uniqueIndex("detetive_apelido").on(t.partidaId, sql`lower(${t.apelido})`),
+    uniqueIndex("detetive_codigo_volta").on(t.partidaId, t.codigoVolta),
+  ],
+);
+
+export const aparelho = pgTable(
+  "aparelho",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    papel: papelEnum("papel").notNull(),
+    detetiveId: uuid("detetive_id").references(() => detetive.id, { onDelete: "cascade" }),
+    // Gerado no servidor. Segurança fica para depois: antes de abrir para fora de casa, guardar só o hash.
+    token: text("token").notNull(),
+    criadoEm: agora("criado_em"),
+    substituidoEm: quando("substituido_em"),
+  },
+  (t) => [
+    uniqueIndex("aparelho_token").on(t.token),
+    uniqueIndex("aparelho_ativo_por_mesa").on(t.detetiveId).where(sql`${t.substituidoEm} is null`),
+    index("aparelho_partida").on(t.partidaId),
+  ],
+);
+
+// Toda fase com relógio: abertura, rodadas, acusação e revelação.
+export const rodada = pgTable(
+  "rodada",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    fase: faseEnum("fase").notNull(),
+    duracaoMs: integer("duracao_ms").notNull(),
+    comecouEm: agora("comecou_em"),
+    terminaEm: quando("termina_em").notNull(),
+    restanteMsNaPausa: integer("restante_ms_na_pausa"),
+    terminouEm: quando("terminou_em"),
+    motivoFim: text("motivo_fim"),
+  },
+  (t) => [uniqueIndex("rodada_fase").on(t.partidaId, t.fase)],
+);
+
+export const pronto = pgTable(
+  "pronto",
+  {
+    rodadaId: uuid("rodada_id").notNull().references(() => rodada.id, { onDelete: "cascade" }),
+    detetiveId: uuid("detetive_id").notNull().references(() => detetive.id, { onDelete: "cascade" }),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    em: agora("em"),
+  },
+  (t) => [primaryKey({ columns: [t.rodadaId, t.detetiveId] }), index("pronto_partida").on(t.partidaId)],
+);
+
+// Só pistas pessoais. As comuns vêm do arquivo do caso e da fase.
+export const evidenciaEntregue = pgTable(
+  "evidencia_entregue",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    evidenciaId: text("evidencia_id").notNull(),
+    rodada: smallint("rodada").notNull(),
+    mesaOrigemId: uuid("mesa_origem_id").notNull().references(() => detetive.id, { onDelete: "cascade" }),
+    detentorId: uuid("detentor_id").notNull().references(() => detetive.id, { onDelete: "cascade" }),
+    liberadaEm: quando("liberada_em"),
+    compartilhadaEm: quando("compartilhada_em"),
+    compartilhadaPorId: uuid("compartilhada_por_id").references(() => detetive.id, { onDelete: "set null" }),
+    via: viaEnum("via"),
+    contaPonto: boolean("conta_ponto").notNull().default(false),
+  },
+  (t) => [
+    uniqueIndex("evidencia_por_partida").on(t.partidaId, t.evidenciaId),
+    index("evidencia_detentor").on(t.partidaId, t.detentorId),
+  ],
+);
+
+// Histórico: uma linha por jogada, gravada na mesma transação da mudança.
+export const jogada = pgTable(
+  "jogada",
+  {
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    tipo: text("tipo").notNull(),
+    autorId: uuid("autor_id"),
+    aparelhoId: uuid("aparelho_id"),
+    idCliente: bigint("id_cliente", { mode: "number" }),
+    dados: jsonb("dados"),
+    // Resposta dada ao aparelho; devolvida de novo se o mesmo pedido chegar outra vez.
+    resultado: jsonb("resultado"),
+    criadaEm: agora("criada_em"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.partidaId, t.seq] }),
+    uniqueIndex("jogada_idempotente").on(t.aparelhoId, t.idCliente),
+  ],
+);
+
+export const muralCartao = pgTable(
+  "mural_cartao",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    item: text("item").notNull(),
+    numero: smallint("numero").notNull(),
+    autorId: uuid("autor_id").notNull().references(() => detetive.id, { onDelete: "cascade" }),
+    x: real("x").notNull(),
+    y: real("y").notNull(),
+    presoEm: agora("preso_em"),
+    removidoEm: quando("removido_em"),
+    removidoPorId: uuid("removido_por_id").references(() => detetive.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    uniqueIndex("mural_item_preso").on(t.partidaId, t.item).where(sql`${t.removidoEm} is null`),
+    index("mural_cartao_partida").on(t.partidaId),
+  ],
+);
+
+export const muralLigacao = pgTable(
+  "mural_ligacao",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    // Sempre gravados em ordem (a < b).
+    cartaoAId: uuid("cartao_a_id").notNull().references(() => muralCartao.id, { onDelete: "cascade" }),
+    cartaoBId: uuid("cartao_b_id").notNull().references(() => muralCartao.id, { onDelete: "cascade" }),
+    etiqueta: etiquetaEnum("etiqueta").notNull(),
+    autorId: uuid("autor_id").notNull().references(() => detetive.id, { onDelete: "cascade" }),
+    criadaEm: agora("criada_em"),
+    removidaEm: quando("removida_em"),
+    removidaPorId: uuid("removida_por_id").references(() => detetive.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    uniqueIndex("mural_ligacao_unica").on(t.cartaoAId, t.cartaoBId, t.etiqueta).where(sql`${t.removidaEm} is null`),
+    index("mural_ligacao_partida").on(t.partidaId),
+    check("mural_ligacao_ordem", sql`${t.cartaoAId} < ${t.cartaoBId}`),
+  ],
+);
+
+export const muralPedido = pgTable(
+  "mural_pedido",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    alvo: alvoEnum("alvo").notNull(),
+    alvoId: uuid("alvo_id").notNull(),
+    pedidoPorId: uuid("pedido_por_id").notNull().references(() => detetive.id, { onDelete: "cascade" }),
+    pedidoEm: agora("pedido_em"),
+    confirmadoPorId: uuid("confirmado_por_id").references(() => detetive.id, { onDelete: "set null" }),
+    confirmadoEm: quando("confirmado_em"),
+    canceladoEm: quando("cancelado_em"),
+  },
+  (t) => [
+    index("mural_pedido_partida").on(t.partidaId),
+    check("mural_pedido_dois_detetives", sql`${t.confirmadoPorId} is null or ${t.confirmadoPorId} <> ${t.pedidoPorId}`),
+  ],
+);
+
+export const acusacao = pgTable("acusacao", {
+  detetiveId: uuid("detetive_id").primaryKey().references(() => detetive.id, { onDelete: "cascade" }),
+  partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+  suspeito: text("suspeito"),
+  arma: text("arma"),
+  local: text("local"),
+  atualizadaEm: agora("atualizada_em"),
+  confirmadaEm: quando("confirmada_em"),
+});
+
+// Criada só no início da revelação.
+export const pontuacao = pgTable("pontuacao", {
+  detetiveId: uuid("detetive_id").primaryKey().references(() => detetive.id, { onDelete: "cascade" }),
+  partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+  ptsSuspeito: smallint("pts_suspeito").notNull(),
+  ptsArma: smallint("pts_arma").notNull(),
+  ptsLocal: smallint("pts_local").notNull(),
+  ptsDossie: smallint("pts_dossie").notNull(),
+  ptsCasoResolvido: smallint("pts_caso_resolvido").notNull(),
+  total: smallint("total").notNull(),
+  acertouTudo: boolean("acertou_tudo").notNull(),
+  contaNaMaioria: boolean("conta_na_maioria").notNull(),
+  vencedor: boolean("vencedor").notNull(),
+  calculadaEm: agora("calculada_em"),
+});
+
+// Fila do Delegado Chefe (docs/DELEGADO-CHEFE.md). Cada fala, no máximo uma vez por partida.
+export const delegadoFala = pgTable(
+  "delegado_fala",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    falaId: text("fala_id").notNull(),
+    // O único id que sai do servidor: sorteado, não diz qual fala nem qual pista.
+    idPublico: text("id_publico").notNull(),
+    motivo: motivoDelegadoEnum("motivo").notNull(),
+    pista: text("pista"),
+    enfileiradaEm: agora("enfileirada_em"),
+    comecouEm: quando("comecou_em"),
+    terminaEm: quando("termina_em"),
+    // Saiu da fila sem aparecer: vai só para o Arquivo como "Recado do delegado".
+    arquivadaEm: quando("arquivada_em"),
+  },
+  (t) => [uniqueIndex("delegado_fala_unica").on(t.partidaId, t.falaId)],
+);
+
+export type Partida = typeof partida.$inferSelect;
+export type Detetive = typeof detetive.$inferSelect;
+export type Aparelho = typeof aparelho.$inferSelect;
+export type Rodada = typeof rodada.$inferSelect;
+export type Pronto = typeof pronto.$inferSelect;
+export type EvidenciaEntregue = typeof evidenciaEntregue.$inferSelect;
+export type MuralCartao = typeof muralCartao.$inferSelect;
+export type MuralLigacao = typeof muralLigacao.$inferSelect;
+export type MuralPedido = typeof muralPedido.$inferSelect;
+export type Acusacao = typeof acusacao.$inferSelect;
+export type Pontuacao = typeof pontuacao.$inferSelect;
+export type DelegadoFala = typeof delegadoFala.$inferSelect;

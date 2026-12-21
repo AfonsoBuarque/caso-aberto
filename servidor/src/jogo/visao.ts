@@ -1,0 +1,212 @@
+// Monta o que cada aparelho recebe. A TV vê só o público; cada celular vê o público mais o que é dele.
+// A solução não passa por aqui antes da revelação: chega pronta em `revelacao`, montada pelo motor.
+import {
+  calcularIniciais,
+  DELEGADO,
+  type DelegadoNaTela,
+  type ExpressaoDelegado,
+  type MesaPublica,
+  type OpcaoPublica,
+  type PistaPublica,
+  type Relogio,
+  type Revelacao,
+  type VisaoCelular,
+  type VisaoComum,
+  type VisaoTv,
+} from "@caso-aberto/compartilhado";
+import type { CasoCarregado } from "../caso/carregar.ts";
+import type { DelegadoFala, Detetive } from "../db/esquema.ts";
+import type { EnderecoQr } from "../endereco.ts";
+import { anfitriaoId, dossies, falaNaTela, numeroDaRodada, rodadaAtual, rodadasLiberadas, type Estado } from "./estado.ts";
+
+export function relogio(e: Estado, agora: number): Relogio {
+  const r = rodadaAtual(e);
+  const pausado = e.partida.pausa !== "nao";
+  return {
+    fase: e.partida.fase,
+    terminaEm: r && !pausado ? r.terminaEm.getTime() : null,
+    agora,
+    restanteMs: r && pausado ? (r.restanteMsNaPausa ?? null) : null,
+    pausa: e.partida.pausa,
+  };
+}
+
+function expressao(e: Estado, f: DelegadoFala): ExpressaoDelegado {
+  if (f.motivo === "acusacao") return "apressada";
+  if (f.motivo === "rodada") {
+    const r = e.rodadas.find((x) => f.comecouEm && x.comecouEm <= f.comecouEm && (!x.terminouEm || x.terminouEm > f.comecouEm));
+    return r && (numeroDaRodada(r.fase) ?? 1) > 1 ? "desconfiada" : "neutra";
+  }
+  if (f.motivo === "pista" && f.comecouEm) {
+    const r = e.rodadas.find((x) => x.comecouEm <= f.comecouEm! && (!x.terminouEm || x.terminouEm > f.comecouEm!));
+    const finais = DELEGADO.minutosFinaisS * 1000 * e.partida.escalaTempo;
+    if (r && r.terminaEm.getTime() - f.comecouEm.getTime() <= finais) return "apressada";
+  }
+  return "neutra";
+}
+
+export function delegadoNaTela(c: CasoCarregado, e: Estado, agora: number): DelegadoNaTela | null {
+  const f = falaNaTela(e, agora);
+  if (!f) return null;
+  const fala = c.caso.delegado.falas.find((x) => x.id === f.falaId);
+  if (!fala) return null;
+  return {
+    id: f.idPublico,
+    texto: fala.texto,
+    expressao: expressao(e, f),
+    comecouEm: f.comecouEm!.getTime(),
+    terminaEm: f.terminaEm!.getTime(),
+    imagem: midia(c, c.caso.delegado.imagem),
+  };
+}
+
+const midia = (c: CasoCarregado, rel?: string) => {
+  const id = rel ? c.midiaPorCaminho.get(rel) : undefined;
+  return id ? `/midia/${id}` : undefined;
+};
+
+const opcao = (c: CasoCarregado, o: { id: string; nome: string; descricao?: string; imagem?: string }): OpcaoPublica => ({
+  id: o.id,
+  nome: o.nome,
+  ...(o.descricao ? { descricao: o.descricao } : {}),
+  ...(o.imagem ? { imagem: midia(c, o.imagem) } : {}),
+});
+
+function pista(c: CasoCarregado, id: string, extra: Partial<PistaPublica> = {}): PistaPublica {
+  const ev = c.caso.evidencias[id]!;
+  const imagem = midia(c, ev.imagem);
+  return { id, tipo: ev.tipo, rodada: ev.rodada, titulo: ev.titulo, texto: ev.texto, ...(imagem ? { imagem } : {}), ...extra };
+}
+
+export function iniciaisPorDetetive(detetives: Detetive[]) {
+  const ini = calcularIniciais(detetives.map((d) => d.apelido));
+  return new Map(detetives.map((d, i) => [d.id, ini[i]!]));
+}
+
+function comum(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao | null): VisaoComum {
+  const { caso } = c;
+  const p = e.partida;
+  const mesaDe = new Map(e.detetives.map((d) => [d.id, d.mesa]));
+  const iniciais = iniciaisPorDetetive(e.detetives);
+  const anfitriao = anfitriaoId(e);
+  const rodada = rodadaAtual(e);
+  const liberadas = rodadasLiberadas(p.fase, caso.rodadas.length);
+
+  const mesas: MesaPublica[] = e.detetives.map((d) => ({
+    id: d.id,
+    mesa: d.mesa,
+    apelido: d.apelido,
+    iniciais: iniciais.get(d.id)!,
+    avatar: d.avatar,
+    comSinal: d.comSinal,
+    situacao: d.situacao,
+    anfitriao: d.id === anfitriao,
+    pronto: !!rodada && e.prontos.some((x) => x.rodadaId === rodada.id && x.detetiveId === d.id),
+    dossies: dossies(e, d.id),
+    acusou: e.acusacoes.some((a) => a.detetiveId === d.id && a.confirmadaEm),
+  }));
+
+  const comuns = Object.entries(caso.evidencias)
+    .filter(([, ev]) => ev.tipo === "comum" && ev.rodada <= liberadas)
+    .map(([id]) => pista(c, id));
+
+  const arquivoPistas = e.entregues
+    .filter((x) => x.compartilhadaEm)
+    .sort((a, b) => a.compartilhadaEm!.getTime() - b.compartilhadaEm!.getTime())
+    .map((x) => pista(c, x.evidenciaId, { compartilhadaPorMesa: mesaDe.get(x.compartilhadaPorId ?? "") }));
+
+  const recados = e.falas
+    .filter((f) => (f.comecouEm && f.comecouEm.getTime() <= agora) || f.arquivadaEm)
+    .sort((a, b) => (a.comecouEm ?? a.arquivadaEm)!.getTime() - (b.comecouEm ?? b.arquivadaEm)!.getTime())
+    .map((f) => ({
+      id: f.idPublico,
+      texto: caso.delegado.falas.find((x) => x.id === f.falaId)?.texto ?? "",
+      como: f.comecouEm ? ("apareceu" as const) : ("arquivado" as const),
+    }));
+
+  const tituloDe = (item: string) => caso.evidencias[item]?.titulo ?? item;
+
+  return {
+    seq: p.seq,
+    partida: {
+      codigo: p.codigo,
+      fase: p.fase,
+      rodada: numeroDaRodada(p.fase),
+      totalRodadas: caso.rodadas.length,
+      regras: p.regras,
+      exemplo: caso.exemplo,
+    },
+    relogio: relogio(e, agora),
+    caso: {
+      titulo: caso.titulo,
+      abertura: { texto: caso.abertura.texto, ...(caso.abertura.imagem ? { imagem: midia(c, caso.abertura.imagem) } : {}) },
+      vitima: { nome: caso.vitima.nome, texto: caso.vitima.texto, ...(caso.vitima.imagem ? { imagem: midia(c, caso.vitima.imagem) } : {}) },
+      suspeitos: caso.suspeitos.map((o) => opcao(c, o)),
+      armas: caso.armas.map((o) => opcao(c, o)),
+      locais: caso.locais.map((o) => opcao(c, o)),
+      // Só as rodadas que já começaram: título e texto das próximas são surpresa.
+      rodadas: caso.rodadas.filter((r) => r.numero <= liberadas),
+      delegado: { nome: caso.delegado.nome, ...(caso.delegado.imagem ? { imagem: midia(c, caso.delegado.imagem) } : {}) },
+    },
+    mesas,
+    comuns,
+    arquivo: { pistas: arquivoPistas, recados },
+    mural: {
+      cartoes: e.cartoes.map((k) => ({
+        id: k.id,
+        numero: k.numero,
+        item: k.item,
+        titulo: tituloDe(k.item),
+        autorMesa: mesaDe.get(k.autorId) ?? 0,
+        x: k.x,
+        y: k.y,
+      })),
+      ligacoes: e.ligacoes.map((l) => ({
+        id: l.id,
+        cartaoA: l.cartaoAId,
+        cartaoB: l.cartaoBId,
+        etiqueta: l.etiqueta,
+        autorMesa: mesaDe.get(l.autorId) ?? 0,
+      })),
+      pedidos: e.pedidos.map((x) => ({ id: x.id, alvo: x.alvo, alvoId: x.alvoId, pedidoPorMesa: mesaDe.get(x.pedidoPorId) ?? 0 })),
+      travado: !numeroDaRodada(p.fase),
+    },
+    delegado: delegadoNaTela(c, e, agora),
+    revelacao: p.fase === "revelacao" || p.fase === "encerrada" ? revelacao : null,
+  };
+}
+
+export function visaoTv(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao | null, entrada: EnderecoQr | null): VisaoTv {
+  return { ...comum(c, e, agora, revelacao), papel: "tv", entrada: e.partida.fase === "entrada" ? entrada : null };
+}
+
+export function visaoCelular(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao | null, detetiveId: string): VisaoCelular | null {
+  const d = e.detetives.find((x) => x.id === detetiveId);
+  if (!d) return null;
+  const base = comum(c, e, agora, revelacao);
+  const rodada = rodadaAtual(e);
+  const a = e.acusacoes.find((x) => x.detetiveId === d.id);
+  return {
+    ...base,
+    papel: "celular",
+    eu: {
+      detetiveId: d.id,
+      mesa: d.mesa,
+      apelido: d.apelido,
+      iniciais: base.mesas.find((m) => m.id === d.id)!.iniciais,
+      avatar: d.avatar,
+      codigoVolta: formatarCodigoVolta(d.codigoVolta),
+      anfitriao: d.id === anfitriaoId(e),
+      situacao: d.situacao,
+      anotacoes: d.anotacoes,
+      pistas: e.entregues
+        .filter((x) => x.detentorId === d.id && x.liberadaEm)
+        .map((x) => ({ ...pista(c, x.evidenciaId), compartilhada: !!x.compartilhadaEm })),
+      pronto: !!rodada && e.prontos.some((x) => x.rodadaId === rodada.id && x.detetiveId === d.id),
+      acusacao: { suspeito: a?.suspeito ?? null, arma: a?.arma ?? null, local: a?.local ?? null, confirmada: !!a?.confirmadaEm },
+    },
+  };
+}
+
+/** KPM72Q → KPM-72Q, para ler e ditar. */
+export const formatarCodigoVolta = (c: string) => `${c.slice(0, 3)}-${c.slice(3)}`;
