@@ -51,3 +51,10 @@ Photorealistic full-body character reference photo of one invented ordinary Braz
 ```text
 Photorealistic full-body character reference photo of the same man as the reference image, 28 years younger, at 33 years old. Keep exactly the same bone structure and identity: light olive skin; wide oval face with a cleft chin; dark-brown heavy-lidded eyes; thick bushy eyebrows that almost meet; strong prominent nose with a high bridge; full lower lip; clean-shaven; about 1.78 m tall, big heavy build, expansive confident stance. Change only what age changes: thick black hair slicked back with gel, firm but already heavy build, smooth skin. Plain white long-sleeved shirt with sleeves rolled to the forearm, plain beige pleated trousers, plain brown belt and plain brown shoes, in an ordinary late-1990s cut. Standing and facing the camera squarely, arms relaxed at his sides, empty hands, calm neutral expression, mouth closed, eyes looking into the camera. Same plain seamless pure white studio background and soft even cool light, full figure visible from head to shoes with margin around. Subtle film grain, natural skin texture, no 3D-render look. Invented person, not resembling any real person. No watch, ring, necklace, tattoos, hat, badge, name tag, lanyard, keys, tools, cables, microphone, headphones, phone, papers, bag, cigarette, text, letters, numbers, logos or brand marks. Empty hands. No other people.
 ```
+
+
+## Notas da Sherlock para as fotos de prova (21/12)
+
+- Em qualquer imagem da noite de 14/08/2026 depois das 22h, Raul aparece com um **curativo na mão direita**.
+- Nenhum suspeito usa óculos (óculos são objeto de pista da vítima).
+- Em 2026 ninguém parece frágil: sem bengala.

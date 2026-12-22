@@ -91,3 +91,12 @@ Fichas novas (sem custo): `arte/personagens/{breno-salgueiro,caio-fontoura,ivone
 Cobrado no bloco (a): **648** = 182 imagens (7 × 10 + 7 × 16) + 420 checagens (14 × 30) + 46 refazer Breno 1998 (16 + 30). Saldo: 3.518 → **2.870**. Restam **629** do teto de 1.277 para os blocos (b) e (c) (previstos ~530 + folga). Piso de 2.241 respeitado.
 
 Observações para a aprovação: Lívia (26) e Breno (34) em 1998 parecem um pouco mais velhos; a cicatriz de Josué na sobrancelha quase não aparece. A checagem relata semelhanças; não é liberação jurídica.
+
+### Bloco (a), ajuste da Sherlock (21/12): Breno sem óculos nas duas idades
+
+| Arquivo | Como | Créditos | Checagem de IP (30) |
+|---|---|---|---|
+| `arte/personagens/breno-salgueiro/breno-2026-base.png` (v3) | imagem para imagem da anterior, só tirando os óculos | 16 | undetected |
+| `arte/personagens/breno-salgueiro/breno-1998-base.png` (v3) | a partir da nova de hoje, sem óculos e com cara de 34 anos | 16 | undetected |
+
+Cobrado: **92** (32 imagens + 60 checagens). Saldo: 2.870 → **2.778**. Gasto na leva até agora: **740** de 1.277; restam **537**. Lívia e Josué de 1998 continuam como estão até o Afonso decidir (custaria 46 cada, 92 os dois, com checagem). As versões com óculos foram substituídas.
