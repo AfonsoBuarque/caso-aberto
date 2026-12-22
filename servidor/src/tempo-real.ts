@@ -52,6 +52,14 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
     pingTimeout: 10_000,
   });
 
+  // Guarda as conexões abertas para fechar na hora ao desligar. Sem isso o io.close() espera
+  // cada websocket terminar o fechamento educado e cada conexão keep-alive cair sozinha (~70 s).
+  const conexoes = new Set<import("node:net").Socket>();
+  http.on("connection", (c) => {
+    conexoes.add(c);
+    c.once("close", () => conexoes.delete(c));
+  });
+
   const daSala = (salaId: string) => [...io.sockets.sockets.values()].filter((s) => s.data.sessao?.salaId === salaId);
 
   // ---------- Do servidor para os aparelhos ----------
@@ -433,7 +441,10 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
       clearInterval(conferirQr);
       // Desliga sem gravar "sem sinal" de todo mundo: quem sobe depois já faz isso.
       for (const soq of io.sockets.sockets.values()) soq.data.sessao = undefined;
-      await io.close();
+      io.disconnectSockets(true);
+      const fechou = io.close();
+      for (const c of conexoes) c.destroy();
+      await fechou;
     },
   };
 }
