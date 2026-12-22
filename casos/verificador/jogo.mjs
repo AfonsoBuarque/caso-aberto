@@ -102,7 +102,7 @@ export function montarJogo(caso, pasta) {
     const foto = cfg.fotos[id];
     evidencias[id] = {
       tipo: e.tipo, rodada: L.capituloDe(e), titulo: b.cab.replace(/^[A-Z]\d+ · /, ""), texto: textoSimples(resto.join("\n")),
-      ...(foto ? { imagem: cfg.foto_caminho.replace("{id}", foto.toLowerCase()) } : {}),
+      ...(foto ? { imagem: cfg.foto_arquivos?.[foto] ?? cfg.foto_caminho.replace("{id}", foto.toLowerCase()) } : {}),
       formato: semAcento(m[2].trim().toLowerCase()).replace(/[^a-z0-9]+/g, "-"), epoca: m[1],
     };
   }

@@ -26,6 +26,7 @@
     "P12": "FT07", "P09": "FT08", "P47": "FT09", "E30": "FT10", "P48": "FT11"
   },
   "foto_caminho": "imagens/{id}.jpg",
+  "foto_arquivos": { "FT06": "imagens/ft06.png" },
   "explicacoes": {
     "suspeito": "Téo morreu entre 22h28 e 22h31. Nessa hora, Caio estava no ar, ao vivo, no estúdio fechado. Ivone, Lívia, Norma e Raul estavam no centro, a 20 minutos da rádio. Breno disse que às 22h20 já estava na repetidora, mas o painel só registra a porta aberta às 22h57.",
     "arma": "A marca é lisa e abaulada, sem tinta e sem pó de pedra. A chave de grifo e o troféu têm quinas e estavam no centro. O extintor estava na recarga. O pedestal solta tinta. O peso de porta solta pó e ficou trancado na copa. Sobra o sino.",
