@@ -63,9 +63,16 @@ export function ajustar(texto: string, maxs: [number, number], pxs: number[]) {
   const px = pxs.at(-1)!;
   const { linhas, resto } = montar(px);
   const l1 = linhas[1] ?? "";
-  let l2 = l1.endsWith("-") ? l1.slice(0, -1) + resto : `${l1} ${resto}`.trim();
-  while (l2.length > 1 && largura(l2 + "…", px, FONTE_MAO, 400) > maxs[1]) l2 = l2.slice(0, -1);
-  return { linhas: [linhas[0]!, l2.trimEnd() + "…"], px };
+  const l2 = l1.endsWith("-") ? l1.slice(0, -1) + resto : `${l1} ${resto}`.trim();
+  const cabe = (t: string) => largura(t + "…", px, FONTE_MAO, 400) <= maxs[1];
+  // Corta em palavra inteira ("Agenda com uma página…", não "página arra…") e não termina em "com", "de", "a"...
+  const ps = l2.split(" ");
+  while (ps.length > 1 && !cabe(ps.join(" "))) ps.pop();
+  while (ps.length > 1 && /^[a-zà-ú]{1,3}$/.test(ps.at(-1)!)) ps.pop();
+  let fim = ps.join(" ");
+  // Uma palavra só, comprida demais: aí não tem jeito, corta a palavra.
+  while (fim.length > 1 && !cabe(fim)) fim = fim.slice(0, -1);
+  return { linhas: [linhas[0]!, fim.trimEnd() + "…"], px };
 }
 
 function hash(s: string) {
@@ -210,7 +217,7 @@ export function Mural({ cartoes, ligacoes, apelidos, letras, epocas, capacidade 
     const arestas = ligValidas.map((l) => [indice.get(l.cartaoA)!, indice.get(l.cartaoB)!] as [number, number]);
     if (!arestas.length) return [];
     // As pontas saem da caixa reta; depois giram junto com o post-it, para o pino ficar na borda dele.
-    return rotas(pos, arestas, { M: MURAL, card: m.card, folga: m.folga, rot: [m.anel * 2 + (m === MOLDE_24 ? 2 : 8), m.anel * 2 + (m === MOLDE_24 ? 2 : 8)], ...(m === MOLDE_24 ? { keep: 70, starts: 12 } : {}) }).map((r, i) => {
+    return rotas(pos, arestas, { M: MURAL, card: m.card, folga: m.folga, rot: [m.anel * 2 + (m === MOLDE_24 ? 2 : 8), m.anel * 2 + (m === MOLDE_24 ? 2 : 8)], anel: m.anel, ...(m === MOLDE_24 ? { keep: 70, starts: 12 } : {}) }).map((r, i) => {
       const [a, b] = arestas[i]!;
       const ponta = (p: Ponto, k: number) => {
         const c = cartoes[k]!;

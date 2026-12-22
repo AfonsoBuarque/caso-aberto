@@ -64,11 +64,12 @@ interface Candidato extends Rota {
 }
 
 const NS = 25;
-const TS = [6, 8, 10, 12, 14, 16, 18];
+// Pontos da curva onde o anel pode ficar (de 25): quase todos, para achar um lugar limpo entre os post-its.
+const TS = Array.from({ length: 19 }, (_, i) => i + 3);
 const BENDS = [0, 0.07, -0.07, 0.14, -0.14, 0.21, -0.21, 0.28, -0.28, 0.35, -0.35, 0.42, -0.42];
 
 /** pos: canto de cada cartão (por índice); arestas: pares de índices. */
-export function rotas(pos: Ponto[], arestas: Array<[number, number]>, { M = MURAL, card = CARTAO, rot = ROTULO, keep = 40, starts = 6, folga = 0 } = {}): Rota[] {
+export function rotas(pos: Ponto[], arestas: Array<[number, number]>, { M = MURAL, card = CARTAO, rot = ROTULO, keep = 60, starts = 6, folga = 0, anel = NaN } = {}): Rota[] {
   const [w, h] = card;
   const R: Caixa[] = pos.map(([x, y]) => [x, y, x + w, y + h]);
   // Os outros post-its, com a folga do giro: a linha e o anel desviam do canto que sai da caixa reta.
@@ -81,6 +82,9 @@ export function rotas(pos: Ponto[], arestas: Array<[number, number]>, { M = MURA
   ];
   const X0 = M[0] + 8, X1 = M[0] + M[2] - 8, Y0 = M[1] + 8, Y1 = M[1] + M[3] - 8;
   const [lw, lh] = rot;
+  // Distância mínima do centro do anel à caixa do post-it (já com a folga do giro): raio, contorno e 4 px de ar.
+  const raio = Number.isNaN(anel) ? (lw - 8) / 2 : anel;
+  const precisa = raio * 1.09 + 4;
   let nid = 0;
   const todos: Candidato[][] = arestas.map(([a, b]) => {
     const A = portas(pos[a]!), B = portas(pos[b]!), c: Candidato[] = [];
@@ -106,22 +110,34 @@ export function rotas(pos: Ponto[], arestas: Array<[number, number]>, { M = MURA
             }
           }
           cost += ln * 0.5 + hard * 4000;
+          // O anel pode ficar em vários pontos da curva; guarda só os 3 melhores desta curva.
+          const lugares: Array<[number, number, number]> = [];
+          const encurta = Math.max(0, (lw * Math.abs(dx)) / (ln + 1) + (lh * Math.abs(dy)) / (ln + 1) + 36 - ln) * 12;
           for (const t of TS) {
             const [mx, my] = pts[t]!;
-            const b4: Caixa = [mx - lw / 2, my - lh / 2, mx + lw / 2, my + lh / 2];
-            let lc = cost + Math.abs(t - 12) * 3, lh2 = hard;
-            for (const r of RX)
-              if (b4[0] < r[2] + 4 && b4[2] > r[0] - 4 && b4[1] < r[3] + 4 && b4[3] > r[1] - 4) {
-                // Anel em cima de post-it esconde texto: pior que dois anéis encostados.
-                lc += 6000;
-                lh2++;
-              }
-            if (b4[0] < X0 || b4[2] > X1 || b4[1] < Y0 || b4[3] > Y1) {
+            let lc = cost + encurta + Math.abs(t - 12) * 3, lh2 = hard;
+            // Anel em cima de post-it esconde texto: pior que dois anéis encostados, e pior quanto mais fundo entra.
+            for (const r of RX) {
+              const ex = r[0] - mx > 0 ? r[0] - mx : mx - r[2] > 0 ? mx - r[2] : 0;
+              if (ex >= precisa) continue;
+              const ey = r[1] - my > 0 ? r[1] - my : my - r[3] > 0 ? my - r[3] : 0;
+              if (ey >= precisa || ex * ex + ey * ey >= precisa * precisa) continue;
+              lc += 6000 + (precisa - Math.sqrt(ex * ex + ey * ey)) * 120;
+              lh2++;
+            }
+            if (mx - lw / 2 < X0 || mx + lw / 2 > X1 || my - lh / 2 < Y0 || my + lh / 2 > Y1) {
               lc += 3000;
               lh2++;
             }
-            lc += Math.max(0, (lw * Math.abs(dx)) / (ln + 1) + (lh * Math.abs(dy)) / (ln + 1) + 36 - ln) * 12;
-            c.push({ c: lc, hard: lh2, pts, rotulo: b4, pa: a * 10 + i, pb: b * 10 + j, p, q, ctl: [cx, cy], id: 0 });
+            if (lugares.length < 3 || lc < lugares[2]![0]) {
+              lugares.push([lc, lh2, t]);
+              lugares.sort((u, v) => u[0] - v[0]);
+              if (lugares.length > 3) lugares.pop();
+            }
+          }
+          for (const [lc, lh2, t] of lugares) {
+            const [mx, my] = pts[t]!;
+            c.push({ c: lc, hard: lh2, pts, rotulo: [mx - lw / 2, my - lh / 2, mx + lw / 2, my + lh / 2], pa: a * 10 + i, pb: b * 10 + j, p, q, ctl: [cx, cy], id: 0 });
           }
         }
     c.sort((u, v) => u.c - v.c);

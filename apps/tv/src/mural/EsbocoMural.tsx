@@ -1,6 +1,7 @@
 // Prévia do mural de post-its, com dados INVENTADOS (nada do caso real). Abra /tv/?esboco=mural&n=24.
 // n = quantas evidências (1 a 24; o servidor hoje para em 12), anima = prende uma por vez para ver a animação,
-// delegado=neutra|desconfiada|apressada mostra o quadro do Delegado com uma fala inventada.
+// delegado=neutra|desconfiada|apressada mostra o quadro do Delegado com uma fala inventada,
+// linhas = quantas linhas (até 16, o limite do jogo), sorteio=<número> liga pares ao acaso (pior caso, como no teste da GLaDOS).
 import { useEffect, useMemo, useState } from "react";
 import { EXPRESSOES_DELEGADO, type CartaoMural, type Etiqueta, type ExpressaoDelegado, type LigacaoMural } from "@caso-aberto/compartilhado";
 import { usePalco } from "../App";
@@ -39,12 +40,30 @@ const PARES: Array<[number, number]> = [
   [1, 2], [1, 6], [3, 7], [2, 5], [4, 8], [6, 10], [9, 10], [11, 12], [5, 9], [3, 4],
   [13, 14], [15, 20], [17, 18], [19, 24], [21, 16], [22, 23],
 ];
+// Mais pares entre os 12 primeiros, para a prévia de 12 chegar às 16 linhas do jogo.
+const EXTRAS_12: Array<[number, number]> = [[1, 7], [2, 8], [4, 11], [6, 12], [3, 10], [7, 11], [8, 12], [2, 9]];
+
+/** Pares ao acaso (sempre os mesmos para a mesma semente). */
+function sortear(n: number, quantas: number, semente: number): Array<[number, number]> {
+  let s = semente >>> 0 || 1;
+  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const vistos = new Set<string>(), pares: Array<[number, number]> = [];
+  for (let tentativas = 0; pares.length < Math.min(quantas, (n * (n - 1)) / 2) && tentativas < 5000; tentativas++) {
+    const a = 1 + Math.floor(rnd() * n), b = 1 + Math.floor(rnd() * n), k = a < b ? `${a}-${b}` : `${b}-${a}`;
+    if (a === b || vistos.has(k)) continue;
+    vistos.add(k);
+    pares.push([a, b]);
+  }
+  return pares;
+}
 
 export function EsbocoMural() {
   const k = usePalco();
   const q = new URLSearchParams(location.search);
   const n = Math.max(1, Math.min(24, Number(q.get("n")) || 12));
   const anima = q.has("anima");
+  const maxLinhas = Math.max(0, Math.min(16, q.has("linhas") ? Number(q.get("linhas")) || 0 : 16));
+  const sorteio = q.get("sorteio");
   const expr = q.get("delegado") as ExpressaoDelegado | null;
   const fala = expr && EXPRESSOES_DELEGADO.includes(expr)
     ? { id: "f1", texto: "Detetives, olhem de novo o recibo da farmácia. Alguém aqui está com pressa demais para fechar este caso.", expressao: expr, comecouEm: 0, terminaEm: 1 }
@@ -80,7 +99,11 @@ export function EsbocoMural() {
 
   const cartoes = todos.slice(0, quantos);
   const ligacoes: LigacaoMural[] = comLinhas
-    ? PARES.filter(([a, b]) => a <= quantos && b <= quantos).map(([a, b], i) => ({
+    ? (sorteio !== null
+        ? sortear(quantos, maxLinhas, Number(sorteio) || 1)
+        : q.has("linhas")
+          ? [...PARES, ...EXTRAS_12].filter(([a, b]) => a <= quantos && b <= quantos).slice(0, maxLinhas)
+          : PARES.filter(([a, b]) => a <= quantos && b <= quantos)).map(([a, b], i) => ({
         id: `l${i + 1}`,
         cartaoA: `c${a}`,
         cartaoB: `c${b}`,
