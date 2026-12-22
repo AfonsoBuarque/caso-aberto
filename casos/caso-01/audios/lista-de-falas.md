@@ -8,6 +8,8 @@ Montada pelo Sonic em 21/12/2026 a partir do roteiro fechado (`roteiro/material-
 - Duração no ritmo do verificador, 14 caracteres por segundo, arredondada para cima.
 - Caio, Raul e Lívia falam também em áudios do celular e da rádio: usam **a mesma voz** do interrogatório, senão o grupo estranha.
 
+**Atualizado em 21/12/2026:** o jogo (`jogo/caso.json`) usa 23 falas do Delegado. A D03, passagem para o capítulo 3 (a visita), ficou de fora e não será gravada. O roteiro ainda tem as 24.
+
 ## Resumo por voz
 
 | Grupo | Falas | Caracteres | Créditos a 0,4 | Créditos a 1 |
@@ -16,8 +18,8 @@ Montada pelo Sonic em 21/12/2026 a partir do roteiro fechado (`roteiro/material-
 | Áudios de época e do celular | 12 | 1.683 | 674 | 1.683 |
 | Josué | 37 | 4.187 | 1.675 | 4.187 |
 | Suspeitos (interrogatório) | 18 | 3.378 | 1.352 | 3.378 |
-| Delegado Chefe | 24 | 3.598 | 1.440 | 3.598 |
-| **Total** | **99** | **14.599** | **5.840** | **14.599** |
+| Delegado Chefe | 23 | 3.426 | 1.371 | 3.426 |
+| **Total** | **98** | **14.427** | **5.771** | **14.427** |
 
 Os caracteres somam as falas de cada grupo juntas por um espaço, o mesmo critério do Sherlock. Por grupo, o total bate com a conta dele (14.601), com 2 caracteres de diferença porque ele juntou narrador e áudios de época num grupo só.
 
@@ -110,7 +112,6 @@ Conta lida em 21/12/2026: 5 de 10 vagas usadas.
 | `c01-cap7.mp3` | Narrador | Design de Voz | Capítulo 7 | 103 | 8 s |
 | `c01-D01.mp3` | Delegado Chefe | Voz C (já salva) | Abertura | 185 | 14 s |
 | `c01-D02.mp3` | Delegado Chefe | Voz C (já salva) | Passagem para o capítulo 2 | 168 | 12 s |
-| `c01-D03.mp3` | Delegado Chefe | Voz C (já salva) | Passagem para o capítulo 3 | 171 | 13 s |
 | `c01-D04.mp3` | Delegado Chefe | Voz C (já salva) | Passagem para o capítulo 4 | 176 | 13 s |
 | `c01-D05.mp3` | Delegado Chefe | Voz C (já salva) | Passagem para o capítulo 5 | 174 | 13 s |
 | `c01-D06.mp3` | Delegado Chefe | Voz C (já salva) | Passagem para o capítulo 6 | 188 | 14 s |

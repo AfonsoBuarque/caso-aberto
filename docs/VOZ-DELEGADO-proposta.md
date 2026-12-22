@@ -92,16 +92,15 @@ Atualizado em 21/12/2026 com a conta fechada do Sherlock. A última correção, 
 
 ### Custo final (21/12/2026, roteiro fechado)
 
-Lista final: **99 falas**, 24 delas do Delegado (não 22: são 7 fixas e 17 comentários). Verificador OK. Saldo lido na API, só consulta: **28.056**. Nada foi gravado.
+Lista final: **98 falas**, 23 delas do Delegado. O jogo (`casos/caso-01/jogo/caso.json`) tirou a D03, passagem para o capítulo da visita, e o roteiro ainda tem 24. Sem a D03 saem 172 caracteres: o texto fica com **14.429**. O plano agora é o Creator, com 149.056 créditos, e a taxa medida nele continuou em cerca de 0,44.
 
-| | Taxa medida (0,4) | Taxa cheia (1) |
+| | Taxa medida (0,44) | Taxa cheia (1), a pedida pelo Afonso |
 |---|---|---|
-| Só a voz (14.601 caracteres) | 5.841 | 14.601 |
-| Voz + trilha e efeitos (13.500) | 19.341 | 28.101 |
-| Voz + trilha + escolha das vozes novas (500 a 1.600) | 19.841 a 20.941 | 28.601 a 29.701 |
-| Contra o saldo de 28.056 | Sobram 7.115 a 8.215 | **Faltam 545 a 1.645** |
+| Só a voz (14.429 caracteres) | cerca de 6.350 | 14.429 |
+| Voz + trilha e efeitos (13.500) | cerca de 19.850 | 27.929 |
+| Contra o saldo de 147.938 | Cabe | Cabe, com 120 mil de sobra |
 
-Sem regravação. Na taxa cheia, a voz sozinha cabe; voz com trilha passa do saldo em 45 créditos antes mesmo da escolha das vozes.
+Sem regravação. Nada do caso foi gravado.
 
 ### A taxa por caractere
 

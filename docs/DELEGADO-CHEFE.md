@@ -34,13 +34,14 @@ Para isso:
 
 A regra vale para casos em capítulos (regras v3): uma fala fixa na abertura, uma em cada passagem de capítulo e uma na acusação. Comentários: 3 em cada capítulo que tem pista, escolhidos pelo roteirista. O capítulo da visita e o da decisão só têm a passagem, sem comentário. A acusação pode passar de 8 segundos, porque toda fala tem pelo menos 20 palavras.
 
-**No caso 1 (7 capítulos, roteiro fechado em 21/12/2026), são 24 falas, todas na voz C:**
+**No caso 1 (7 capítulos, roteiro fechado em 21/12/2026), o roteiro tem 24 falas e o jogo usa 23, todas na voz C.** A D03, passagem para o capítulo da visita, ficou fora do jogo.
 
 | Tipo | Quantidade | Observação |
 |---|---|---|
 | Abertura, passagens dos capítulos 2 a 6 e acusação | 7 | Fixas |
 | Comentários de pista | 17 | 3 nos capítulos 1, 2, 4 e 5, e 5 no capítulo 6, para a mistura não ficar só em pistas que ajudam |
-| **Total** | **24** | 3.598 caracteres, cerca de 4 minutos e meio de voz |
+| **Total no roteiro** | **24** | 3.598 caracteres |
+| **No jogo, sem a D03** | **23** | 3.426 caracteres, cerca de 4 minutos de voz |
 
 O verificador confere a quantidade em `casos/<caso>/roteiro/delegado.md`. A versão antiga desta regra, de três rodadas, tinha 16 falas (4 fixas e 12 comentários) e não vale mais.
 
@@ -80,5 +81,5 @@ Imagem e texto provisórios, sem voz. O servidor manda o evento "delegado aparec
 ## 7. Para testar com gente
 
 1. O grupo tenta adivinhar a importância da pista pela aparição do delegado?
-2. 24 falas são poucas ou demais para o caso inteiro?
+2. 23 falas são poucas ou demais para o caso inteiro?
 3. O quadro no canto atrapalha a leitura do mural?
