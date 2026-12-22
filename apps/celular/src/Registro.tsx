@@ -47,6 +47,7 @@ export function ConfirmarRegistro({ titulo, guardadas, compartilharTodas, confir
 export function EscolherProvas({ titulo, provas, anexadas, mudar, fechar }: { titulo: string; provas: Prova[]; anexadas: string[]; mudar: (ids: string[]) => void; fechar: () => void }) {
   return (
     <Folha titulo={titulo} fechar={fechar}>
+      {provas.length === 0 && <p className="mb-3 text-[18px]">Ainda não há provas para anexar. As pistas novas entram aqui depois que todos lerem.</p>}
       {provas.map((p) => {
         const on = anexadas.includes(p.id);
         return (
