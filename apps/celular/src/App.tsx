@@ -10,6 +10,7 @@ import { Entrada } from "./Entrada";
 import { Mural } from "./Mural";
 import { Visita } from "./Visita";
 import { CartaoDepoimento, Interrogatorio } from "./Interrogatorio";
+import { Aparelho } from "./Aparelho";
 import { Folha, Imagem, LinhaPista, Secao, comEnsaio, comoPista, conexao, gravarSessao, guardadasTodas, lerSessao, pistasVisiveis, usarToken, type Fazer, type PropsTela, type Sessao } from "./pecas";
 
 const salaDaUrl = new URLSearchParams(location.search).get("sala")?.toUpperCase();
@@ -91,8 +92,8 @@ function Recado({ titulo, texto, botao, acao }: { titulo: string; texto: string;
   );
 }
 
-type Aba = "visita" | "perguntas" | "acusar" | "pasta" | "pistas" | "mural" | "arquivo" | "caderno";
-const NOME_ABA: Record<Aba, string> = { visita: "Visita", perguntas: "Perguntas", acusar: "Acusar", pasta: "Pasta", pistas: "Pistas", mural: "Mural", arquivo: "Arquivo", caderno: "Caderno" };
+type Aba = "visita" | "perguntas" | "aparelho" | "acusar" | "pasta" | "pistas" | "mural" | "arquivo" | "caderno";
+const NOME_ABA: Record<Aba, string> = { visita: "Visita", perguntas: "Perguntas", aparelho: "Aparelho", acusar: "Acusar", pasta: "Pasta", pistas: "Pistas", mural: "Mural", arquivo: "Arquivo", caderno: "Caderno" };
 
 function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) {
   const { fase } = v.partida;
@@ -105,6 +106,7 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
   const caderno = useCaderno(v);
   const emVisita = v.visita !== null;
   const emInterrogatorio = !!v.interrogatorio;
+  const emAparelho = !!v.aparelho;
 
   useEffect(() => {
     if (!toast) return;
@@ -113,8 +115,9 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
   }, [toast]);
   useEffect(() => {
     setSel([]);
-    setAba(fase === "acusacao" ? "acusar" : emVisita ? "visita" : emInterrogatorio ? "perguntas" : "pistas");
-  }, [fase, v.partida.rodada, emVisita, emInterrogatorio]);
+    setAba(fase === "acusacao" ? "acusar" : emVisita ? "visita" : emInterrogatorio ? "perguntas" : emAparelho && !v.aparelho?.aberto ? "aparelho" : "pistas");
+    // Abrir o aparelho não troca a aba de quem está lendo (aberto fica fora das dependências).
+  }, [fase, v.partida.rodada, emVisita, emInterrogatorio, emAparelho]);
 
   const avisar = useCallback((t: string, ruim = false) => setToast((x) => ({ t, ruim, n: (x?.n ?? 0) + 1 })), []);
   const fazer: Fazer = useCallback(async (nome, dados) => {
@@ -130,7 +133,7 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
   const parado = v.relogio.pausa === "guardada";
   const jogando = !parado && (v.partida.rodada !== null || fase === "acusacao");
   const pasta = v.eu.revisao ? (["pasta"] as const) : [];
-  const abas: Aba[] = fase === "acusacao" ? ["acusar", ...pasta, "pistas", "mural", "arquivo", "caderno"] : [...(emVisita ? (["visita"] as const) : []), ...(emInterrogatorio ? (["perguntas"] as const) : []), ...pasta, "pistas", "mural", "arquivo", "caderno"];
+  const abas: Aba[] = fase === "acusacao" ? ["acusar", ...pasta, "pistas", "mural", "arquivo", "caderno"] : [...(emVisita ? (["visita"] as const) : []), ...(emInterrogatorio ? (["perguntas"] as const) : []), ...(emAparelho ? (["aparelho"] as const) : []), ...pasta, "pistas", "mural", "arquivo", "caderno"];
   const pedidosDeOutros = v.mural.pedidos.filter((p) => p.pedidoPorMesa !== v.eu.mesa).length;
   const ligando = aba === "mural" && sel.filter((id) => v.mural.cartoes.some((c) => c.id === id)).length === 2;
 
@@ -167,6 +170,17 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
           jogo={v.eu.situacao === "ativa"}
           desvio={e.desvio}
           pedir={(nome, dados) => void fazer(nome, dados)}
+          pronto={<Pronto {...props} guardadas={guardadasTodas(v).length} fala="Pronto, por mim pode seguir" />}
+        />
+      )}
+      {jogando && aba === "aparelho" && v.aparelho && (
+        <Aparelho
+          aparelho={v.aparelho}
+          mesas={v.mesas}
+          minhaMesa={v.eu.mesa}
+          jogo={v.eu.situacao === "ativa"}
+          semLimite={v.relogio.semLimite}
+          pedir={(nome, dados) => fazer(nome, dados)}
           pronto={<Pronto {...props} guardadas={guardadasTodas(v).length} fala="Pronto, por mim pode seguir" />}
         />
       )}
@@ -344,6 +358,9 @@ function Pronto({ v, fazer, ocupado, fala, guardadas = 0 }: PropsTela & { fala: 
   const esperando = v.mesas.filter((m) => m.situacao === "ativa" && m.comSinal && !m.pronto);
   const capitulo = v.partida.rodada !== null;
   if (v.eu.situacao !== "ativa") return null;
+  // Capítulo do aparelho: o servidor recusa o "Pronto" (aparelho_fechado) até ele abrir; explica antes de tocar.
+  if (capitulo && v.aparelho && !v.aparelho.aberto)
+    return <p className="faixa mt-4 border-2 border-sub text-[16px]"><b>Pronto só depois de abrir o aparelho.</b> {v.relogio.semLimite ? "Este capítulo não tem relógio: ele" : "O capítulo"} acaba quando a senha certa abrir {semExemplo(v.aparelho.nome)} ou quando o grupo pedir todas as dicas{v.relogio.semLimite ? "" : ", ou no fim do tempo"}. Tentem na aba Aparelho.</p>;
   if (v.eu.pronto) return <p className="faixa mt-4 border-2 border-acento"><b>Você está pronto.</b> {esperando.length ? `Falta: ${esperando.map((m) => m.apelido).join(", ")}.` : ""}</p>;
   const enviar = async () => (await fazer("rodada:pronto", {})).ok && setConfirmar(false);
   return (

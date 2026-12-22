@@ -9,6 +9,7 @@ import { Anel, Mural } from "./mural/Mural";
 import { Delegado } from "./Delegado";
 import { Visita } from "./Visita";
 import { Interrogatorio } from "./Interrogatorio";
+import { PainelAparelho } from "./Aparelho";
 import { TelaRevelacaoV3 } from "./Revelacao";
 import { useCaber } from "./caber";
 
@@ -545,6 +546,7 @@ function Sala({ v, restante, letras, apelidos, avisos }: { v: VisaoTv; restante:
             </motion.p>
           ))}
         </AnimatePresence>
+        {v.aparelho && !acusacao && <PainelAparelho a={v.aparelho} apelidos={apelidos} semLimite={v.relogio.semLimite} />}
       </div>
       <Plaquinhas v={v} letras={letras} />
     </>
