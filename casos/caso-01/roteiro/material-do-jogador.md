@@ -103,7 +103,7 @@ Térreo. Guarda os equipamentos que põem a rádio no ar. Piso de borracha.
 
 ### Evidências comuns
 
-### E02 · Portaria: registro e depoimento
+### E02 · Portaria e depoimento
 *2026 · registro*
 
 Portão da frente, sexta-feira, 14 de agosto:
@@ -131,7 +131,7 @@ Depoimento de Adauto, porteiro:
 - Roupa, cabelo e sapatos completamente secos, sem nenhuma marca de água.
 - Objetos com a vítima: celular bloqueado, pulseira de atividade no pulso esquerdo e óculos no bolso do casaco.
 
-### E05 · Registro da programação de sexta
+### E05 · Programação de sexta
 *2026 · registro*
 
 - **21h00:** Caio Fontoura começa o programa da noite, no estúdio principal.
@@ -203,7 +203,7 @@ Um crachá da rádio, com a presilha quebrada, no chão do saguão, a dois metro
 
 Entregue na portaria na sexta, às 15h. Encomendada por telefone, de um ramal da rádio, e paga em dinheiro. A floricultura não anotou o nome. Na faixa: "Anselmo, vinte e oito anos. Me perdoe."
 
-### P26 · Livro de ocorrências da portaria
+### P26 · Ocorrências da portaria
 *2026 · registro*
 
 Quarta-feira, 12 de agosto, 16h20: "O senhor Raul Pimenta veio com um advogado procurar o jornalista. Falou alto no saguão. Disse que o podcast ia custar caro. Foi embora em cinco minutos."
@@ -288,7 +288,7 @@ Gazeta da Serra, sexta-feira, 14 de agosto de 1998, página 8.
 
 Estação de Alto da Neblina. Passagem dos trens, de segunda a sexta: 6h15, 12h40, 17h30 e 20h10. O das 20h10 é o último do dia. À noite não passa trem de carga.
 
-### E23 · Escala de tarefas da portaria
+### E23 · Escala da portaria
 *1998 · documento*
 
 Agosto de 1998. Assinada pela diretoria.
@@ -377,7 +377,7 @@ Plantão de 14 de agosto de 1998, conseguido por Téo. "22h12: liga o senhor Jos
 
 Junho de 2026. "Moço, ouvi o seu primeiro episódio no rádio da biblioteca. O senhor disse o meu nome sem dizer assassino. Fazia tempo. Pode vir. Só não me peça para apontar ninguém."
 
-### P39 · Bilhete preso a um depoimento
+### P39 · Bilhete no depoimento
 *1998 · bilhete*
 
 Letra do delegado da época, preso ao depoimento da zeladora: "Casada. Fala isso para proteger o porteiro. Ele mesmo desmente. Não usar."
@@ -675,7 +675,7 @@ Na mesma noite, às 21h31, ela mandou uma mensagem pelo Papo e apagou em seguida
 - Sábado, 15/08, 8h00: café com a Lívia.
 - Segunda, 17/08, 10h00: ouvir o outro lado. Depois, Justiça.
 
-### E14 · Transcrição do último episódio
+### E14 · Texto do último episódio
 *2026 · transcrição*
 
 Episódio transmitido das 23h00 às 23h50.
@@ -798,7 +798,7 @@ Linha do estúdio principal, sexta-feira: três chamadas seguidas, das 22h10 às
 
 Rodoviária, no centro, sexta-feira. Norma fica sentada no banco da plataforma 2 das 22h11 às 22h55, sem sair do quadro. Às 22h55, a viagem é cancelada por queda de barreira na estrada para a capital. Ela sai a pé.
 
-### P46 · Câmera do corredor, arquivo inteiro
+### P46 · Câmera do corredor, inteira
 *2026 · vídeo*
 
 Cópia completa da câmera do corredor de cima, sexta-feira. Caio entra às 20h58. Entre 20h58 e 23h01, a porta do estúdio não se abriu, e não há outra passagem. Às 23h01 ele sai.
@@ -826,7 +826,7 @@ Nas fotos do ferimento, a marca é lisa e curva. O pedestal tem base chata e bor
 
 Um rolo da perícia de 1998 estava lacrado no fundo da caixa, com a etiqueta "sobra". Foi revelado agora, pela primeira vez. Nenhuma foto do processo mostra o balcão do saguão. Esta mostra: um vaso, o livro de visitas e um rádio de madeira, com a luz do painel acesa e o ponteiro encostado no fim da faixa. Ali não há estação nenhuma, só chiado.
 
-### E31 · Cassete de uma ouvinte, restaurado
+### E31 · Cassete de uma ouvinte
 *1998 · áudio*
 
 Uma ouvinte gravou em casa o Última Frequência de 14 de agosto de 1998, transmitido das 23h00 às 23h50. O laboratório limpou o som. Antes da abertura, bem baixo, dá para ouvir o apito de um trem e a voz de Anselmo, longe do microfone:

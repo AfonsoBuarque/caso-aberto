@@ -396,6 +396,21 @@ export function testeIds({ dados, material }) {
   return true;
 }
 
+// Mural da TV: o título de pista e de lembrança cabe inteiro até 28 caracteres,
+// e a época que vira cor no post-it é só "1998" ou "2026" (pedido do Link).
+export const TITULO_MAX = 28;
+export function testeMural({ material }) {
+  const linhas = material.split("\n");
+  for (let i = 0; i < linhas.length; i++) {
+    const t = linhas[i].match(/^### ([EPM]\d+) · (.+)$/);
+    if (!t) continue;
+    if ([...t[2].trim()].length > TITULO_MAX) return false;
+    const epoca = linhas[i + 1]?.match(/^\*([^ *]+) · /)?.[1];
+    if (epoca !== "1998" && epoca !== "2026") return false;
+  }
+  return true;
+}
+
 // A senha escrita para o sistema tem que ser a que as pistas mostram.
 export function testeSenha({ dados, material }) {
   try {
