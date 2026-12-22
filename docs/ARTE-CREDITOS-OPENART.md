@@ -1,0 +1,75 @@
+# Arte: créditos gastos na OpenArt
+
+Feito por Pixel em 21/12/2026. Fonte: saldo da conta lido no MCP da OpenArt antes e depois de cada rodada, e a pasta "Caso Aberto" (Personal Project). Plano Starter, 4.000 créditos no início.
+
+**Geração parada** a pedido da Zelda até o Salomão liberar (nenhuma imagem nem checagem de IP).
+
+## O que foi gerado e cobrado
+
+A OpenArt mostra o saldo, não o preço de cada imagem. Por isso, o valor por imagem dentro de uma rodada é estimado pela cotação; o total de cada rodada é exato (diferença de saldo).
+
+| Rodada | Arquivo | Créditos | Refeita? | Situação |
+|---|---|---|---|---|
+| 1 | `arte/personagens/delegado-chefe/delegado-base.png` | ~10 (cotado) | não | aprovada pelo Afonso |
+| 1 | `arte/concept-delegacia/a-tv-noir.png` | ~18 | não | reprovada (trocar por quadro branco) |
+| 1 | checagem de IP de `a-tv-noir.png` | 30 | não | `undetected` |
+| 1 | checagem de IP de `delegado-base.png` | 30 | 1 tentativa falhou (erro 400) e foi reembolsada | `undetected` |
+| **1 total exato** | | **88** (4.000 → 3.912) | | |
+| 2 | `arte/concept-delegacia/a-tv-quadro-rodinhas.png` | ~13 a 16 | não | substituída pela v2 |
+| 2 | `arte/concept-delegacia/a-tv-quadro-parede.png` (+ recorte local, sem custo) | ~13 a 16 | não | descartada (Afonso preferiu rodinhas) |
+| 2 | `arte/personagens/delegado-chefe/delegado-retrato-tv.png` | ~13 a 16 | não | aprovada pelo Afonso (21/12) |
+| 2 | `arte/personagens/delegado-chefe/delegado-verde-neutra.png` | ~13 a 16 | não | aprovada pelo Afonso (21/12) |
+| **2a total exato** | | **58** (3.912 → 3.854) | | |
+| 2 | `arte/personagens/delegado-chefe/delegado-verde-desconfiada.png` | 16 | não | aprovada pelo Afonso (21/12), fundo transparente |
+| 2 | `arte/personagens/delegado-chefe/delegado-verde-apressada.png` | 16 | não | aprovada pelo Afonso (21/12), fundo transparente |
+| **2b total exato** | | **32** (3.854 → 3.822) | | |
+| 3 | `arte/concept-delegacia/a-tv-quadro-rodinhas-v2.png` (+ `-recorte.png` local, sem custo) | 16 | sim, refaz a rodinhas v1 | escolhida pelo Afonso |
+| **3 total exato** | | **16** (3.822 → 3.806) | | |
+
+**Total desde o início: 194 créditos** (4.000 → 3.806). Saldo atual: **3.806** (conferido no MCP, igual ao do Salomão).
+
+Imagens cobradas: 9 (8 diferentes + 1 refeita). Checagens de IP cobradas: 2. Recortes feitos no computador: sem custo.
+
+## O que ainda falta e custo estimado
+
+| Item | Quantidade | Estimativa |
+|---|---|---|
+| Checagem de IP da sala escolhida (`a-tv-quadro-rodinhas-v2-recorte.png`) | 1 | 30 |
+| Checagem de IP das 4 imagens do delegado (aprovadas; escopo ainda não definido; recomendação: só o retrato) | 1 a 4 | 30 a 120 |
+| Sala noir do celular (9:16), com quadro branco igual ao da TV | 1 | ~16 |
+| Josué Damasceno (ficha em `arte/personagens/josue-damasceno/FICHA.md`) | 6 | 68 cotados antes; ~96 pelo preço real com referência (16 cada) |
+| Refazer, se alguma sair fora da medida (folga) | ~2 a 3 | ~32 a 48 |
+
+Sem checagens: ~112 a 160. Com a checagem recomendada (sala + retrato, 60): ~172 a 220. Com a sala e as 4 do delegado (150): ~262 a 310. Escopo da checagem: o Afonso escolheu sala + as 4 do delegado (feito, ver abaixo). Checagem de Josué (6 × 30 = 180) só se a Zelda pedir.
+
+Fora desta leva, ainda sem ficha: os 6 suspeitos em duas idades, ~132 cotados antes (~192 pelo preço real), sem tentativas refeitas.
+
+## Checagem de IP aprovada pelo Afonso (21/12): sala + 4 do delegado
+
+Cobrado: **150 créditos** (3.806 → 3.656). Total desde o início: **344**. Saldo: **3.656**. A checagem relata semelhanças; não é liberação jurídica.
+
+| Arquivo | Resultado | Semelhança apontada |
+|---|---|---|
+| `a-tv-quadro-rodinhas-v2.png` (sala escolhida) | **detected** | castelo de um filme famoso (dono: grande estúdio), 0,95, nas torres da janela |
+| `delegado-retrato-tv.png` | **warning** | Palácio de Westminster (UK Parliament), 0,85, nos prédios do fundo |
+| `delegado-verde-neutra.png` | undetected | nenhuma |
+| `delegado-verde-desconfiada.png` | **detected** | rosto parecido com um ator real, 0,95 |
+| `delegado-verde-apressada.png` | undetected | nenhuma |
+
+Proposta (sem gerar até liberar): na sala e no retrato, trocar a cidade das janelas por prédios genéricos sem torres de castelo (~16 cada, ou editar só as janelas). Na desconfiada, refazer o rosto a partir da base aprovada (~16) e checar de novo (30 cada).
+
+## Refazer das 3 reprovadas (aprovado pelo Afonso em 21/12, teto 140)
+
+| Arquivo novo | Créditos | Refeita? | Checagem de IP (30) |
+|---|---|---|---|
+| `arte/concept-delegacia/a-tv-quadro-rodinhas-v3.png` (+ `-v3-recorte.png` para a TV, 1920x1080, superfície x 321–1599, y 57–761) | 16 | sim, refaz a v2 (cidade comum nas janelas) | undetected |
+| `arte/personagens/delegado-chefe/delegado-retrato-tv-v2.png` | 16 | sim, refaz o retrato (cidade comum ao fundo) | undetected |
+| `arte/personagens/delegado-chefe/delegado-verde-desconfiada-v2.png` | 16 | sim, refeita a partir da neutra | undetected |
+
+O modelo desenhou um xadrez no fundo da desconfiada v2, em vez de transparência; removi o xadrez no computador (sem custo) e o arquivo final tem fundo transparente de verdade.
+
+Cobrado nesta leva: **138** (48 imagens + 90 checagens), teto 140. Total desde o início: **482**. Saldo: **3.518**.
+
+Substituídas (não usar): `a-tv-quadro-rodinhas-v2*.png`, `delegado-retrato-tv.png`, `delegado-verde-desconfiada.png`.
+
+**Aprovadas pelo Afonso (21/12):** as 3 refeitas acima.
