@@ -2,7 +2,7 @@
 
 > **PARE AQUI se você vai jogar.** A coluna "Pista em jogo" diz o que cada evidência resolve. O Afonso pode ler, porque ele é o testador.
 
-Lista final, fechada em 21/12/2026. São 11 fotos. Nenhuma imagem foi gerada até agora. As descrições para o Pixel, sem spoiler, estão em `docs/caso-01-fotos-pixel.md`. O Pixel usa só os IDs FT e não sabe qual evidência cada foto ilustra.
+Lista final, fechada em 21/12/2026. São 11 fotos. **Arte (21/12/2026):** FT01, FT02, FT03, FT04, FT05, FT07, FT08, FT10 e FT11 estão FINAIS, aprovadas pelo Afonso (`casos/caso-01/jogo/imagens/ftNN.jpg`). As imagens saíram sem texto, horas nem números, e o Link escreve esses dados por cima no jogo. FT06 e FT09 ficam com o Link, desenhadas em código. As descrições para o Pixel, sem spoiler, estão em `docs/caso-01-fotos-pixel.md`. O Pixel usa só os IDs FT e não sabe qual evidência cada foto ilustra.
 
 ## A lista
 

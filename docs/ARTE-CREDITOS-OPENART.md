@@ -170,3 +170,7 @@ Sem texto, horas, números ou carimbos nas imagens: as plaquinhas e cartões de 
 | FT11 estúdio, 1998 | texto para imagem; no computador: ponteiro do temporizador virado para as 11 (23h), etiqueta borrada da mesa apagada e recorte para tirar o tapete do canto | 10 | não (opção A) |
 
 Cobrado: **330** (150 imagens + 180 checagens). Saldo: 2.594 → **2.264** (conferido na OpenArt). Gasto na leva: **1.254** de 1.277; restam **23**. O saldo está 23 acima do piso de 2.241; parei aqui.
+
+### Bloco (c): FINAIS (aprovado pelo Afonso em 21/12)
+
+FT01, FT02, FT03, FT04, FT05, FT07, FT08, FT10 e FT11 estão finais. FT06 e FT09 ficam com o Link, desenhadas em código, sem créditos. A OpenArt está parada: restam 23 créditos e o saldo de 2.264 está no piso combinado. Só volto a gerar ou checar com um teto novo aprovado pelo Afonso.
