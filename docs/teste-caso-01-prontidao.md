@@ -59,6 +59,23 @@ Servidor do código atual na porta 3100, banco vazio próprio (`caso_aberto_glad
 | Aparelho do cap. 4 pelo protocolo (virtuais) | começa fechado; 3 palpites errados diferentes liberam a dica; 1 voto não abre, 2 votos dão a 1ª dica; mais 2 votos (2ª dica) abrem o aparelho; pistas de cada mesa de 6 para 8, comuns de 14 para 25 |
 | Aparelho do cap. 4 pela tela | **não dá para testar: a tela não existe (C12)** |
 
+## Rodada 3: tela do aparelho (commit 99bbe35 do Link), caso 1 no navegador
+Instância isolada nova (servidor do código atual na porta 3100, banco vazio próprio, TV e celular no Vite); banco real e servidor docker intocados. 1 celular de verdade + 3 virtuais, partida de 4 até o capítulo 5.
+
+| O que foi conferido | Resultado |
+|---|---|
+| Celular no cap. 4 | aba "Aparelho" abre sozinha, aviso "Aparelho trancado", campo de senha + Tentar, "faltam N" para a dica, caixa "Pronto só depois de abrir"; o botão Pronto some |
+| TV no cap. 4 | quadro "Celular de Téo trancado" com o que fazer e "Faltam 3"; depois as erradas riscadas, a dica e os votos |
+| Senha errada, repetida, vazia | errada entra em "Já tentaram" com quem tentou; repetida diz "Essa senha já foi tentada."; Tentar fica desligado com campo vazio |
+| 3 erradas diferentes | aparece "Pedir dica"; 1 voto = "1 de 2 pediram" e não abre; "Desistir" tira o voto; 2 votos mostram a dica 1 no celular e na TV |
+| Pronto com aparelho trancado | botão some no celular; pelo protocolo o servidor recusa os 3 virtuais (`aparelho_fechado`) |
+| Dica extra (2 votos) | aparelho abre ("Abriu com a última dica"); celular passa a mostrar "Pronto, por mim pode seguir"; pistas pessoais 6 para 8 e comuns 14 para 25; TV mostra "Aparelho aberto" grande e, depois de ~20 s, uma linha |
+| Pronto depois de abrir | avança para o cap. 5; sem aba "Aparelho" e sem quadro na TV |
+| Celular estreito (360 px), 6 abas | as 6 abas cabem sem rolar (8 a 352 px), nenhuma letra cortada, sem estouro lateral; ficam coladas ("Arquivo" e "Caderno" sem folga) e o apelido vira "GLa…" |
+| Senha certa pela tela | **não testei** (não leio a senha; protocolo e e2e cobrem). O Link testou "acertou" no navegador no caso de teste dele |
+
+Achados novos (baixa): (a) o campo aceita letras ("abc" conta como tentativa errada) apesar do texto "senha de quatro números"; (b) com a dica 1 na TV, o quadro cresce para cima e passa uns 26 px por cima do painel "Cor e letra do anel"; (c) abas coladas e apelido cortado a 360 px. **C12 corrigido (bloqueio resolvido).**
+
 ## Achados
 - **C1 (média): as 11 fotos não existem.** Todas as 11 imagens que o caso usa respondem 404 (`/midia/...`). Confirmado no celular: ícone de imagem quebrada nas provas e em "Fotos da cena". Pixel precisa entregar `ft01` a `ft11`.
 - **C2 (baixa): sem áudio.** `casos/caso-01/audios` está vazio; as 23 falas do Delegado só aparecem em texto.
@@ -71,12 +88,12 @@ Servidor do código atual na porta 3100, banco vazio próprio (`caso_aberto_glad
 - **C9 (CORRIGIDO e verificado, rodada 2): TV da visita, fala longa estoura a caixa de fala do personagem visitado.** As lembranças têm 238 a 302 caracteres (~3 linhas); a terceira linha passa por baixo das plaquinhas dos jogadores. As respostas curtas cabem. Sugestão (Link): fonte menor, caixa maior ou limite de linhas.
 - **C10 (CORRIGIDO e verificado, rodada 2): título de capítulo longo na TV.** Com 18 caracteres o título quebra em 2 linhas e invade o painel do Mural (até 16 cabe em 1 linha). O mais longo do caso 1 é "Os interrogatórios" (18).
 - **C11 (CORRIGIDO e verificado, rodada 2): TV da revelação corta o fim do texto.** O texto final da revelação (1030 caracteres) passa 57 px do fim da caixa (a caixa tem `overflow: hidden`; medi o parágrafo indo até y=1017 e a caixa até y=960, com a tela em 1005). As últimas 2 linhas, onde fica o fecho da história, ficam cortadas. É a tela mais importante do caso. Sugestão (Link): fonte menor/rolagem automática/dividir em dois quadros.
-- **C12 (média/alta, aberto, Link): a tela do aparelho (capítulo 4) não existe no celular nem na TV.** O servidor já manda `aparelho` e aceita `senha:tentar` e `senha:pedir_dica`, mas nenhum arquivo de `apps/tv`, `apps/celular` ou `apps/comum` fala em aparelho. No celular o capítulo 4 mostra só as pistas: sem campo de senha, sem botão de dica, sem aviso de "tela bloqueada" nem de "abriu". A TV mostra só o recado do Delegado e os contadores (pistas de todos 14 antes, 25 depois de abrir), sem aviso de abertura. Como "Pronto" é recusado com o aparelho fechado e a sala está sem relógio, **jogadores humanos não têm como abrir o aparelho e a partida fica presa no capítulo 4.** Preciso de: tela com tentativa de senha, lista de erradas, botão de dica e voto (`precisa`), aviso de "aparelho aberto" na TV, e o "Pronto" explicando por que está recusado.
+- **C12 (CORRIGIDO no commit 99bbe35 e verificado na rodada 3; texto original abaixo): a tela do aparelho (capítulo 4) não existe no celular nem na TV.** O servidor já manda `aparelho` e aceita `senha:tentar` e `senha:pedir_dica`, mas nenhum arquivo de `apps/tv`, `apps/celular` ou `apps/comum` fala em aparelho. No celular o capítulo 4 mostra só as pistas: sem campo de senha, sem botão de dica, sem aviso de "tela bloqueada" nem de "abriu". A TV mostra só o recado do Delegado e os contadores (pistas de todos 14 antes, 25 depois de abrir), sem aviso de abertura. Como "Pronto" é recusado com o aparelho fechado e a sala está sem relógio, **jogadores humanos não têm como abrir o aparelho e a partida fica presa no capítulo 4.** Preciso de: tela com tentativa de senha, lista de erradas, botão de dica e voto (`precisa`), aviso de "aparelho aberto" na TV, e o "Pronto" explicando por que está recusado.
 - **Outros:** o selo "imagem provisória" some quando há retrato (verificado). A TV da revelação e do destaque agora acompanha o celular (verificado, ver tabela da rodada 2).
 
 ## Ainda não testado
 - 189 textos e regras seguem sem leitura humana (aviso do verificador).
-- Tela do aparelho (cap. 4) no celular e na TV, e o caminho "3 senhas erradas, dica, 2ª dica abre" pela tela: bloqueado por C12. Só o servidor foi testado.
+- Aparelho: senha certa digitada pela tela do celular (só pelo protocolo e no teste do Link).
 - Visita: o texto de abertura do cap. 3 (D03 virou abertura, sem voz): visto no navegador, sem checagem de conteúdo aqui.
 - Fotos reais e áudio (C1, C2): o personagem visitado já tem retrato; falta conferir as 11 fotos de cena.
 - Servidor docker (porta 3000/8080) e `./jogo.sh iniciar`: reconstruir é com a Cortana; testar depois com ela.
