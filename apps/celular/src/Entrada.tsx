@@ -12,7 +12,9 @@ export function Entrada({ aviso, antiga, pronto, voltar }: { aviso: string | nul
   const [avatar, setAvatar] = useState(AVATARES[0]!);
   const [volta, setVolta] = useState("");
   const [voltando, setVoltando] = useState(false);
-  const [erro, setErro] = useState<string | null>(aviso);
+  // Caso na lixeira: o aviso fica junto do botão de voltar, não no lugar do erro.
+  const naLixeira = !!antiga?.naLixeiraDesde;
+  const [erro, setErro] = useState<string | null>(naLixeira ? null : aviso);
   const [indo, setIndo] = useState(false);
 
   const enviar = async (e: React.FormEvent) => {
@@ -39,8 +41,11 @@ export function Entrada({ aviso, antiga, pronto, voltar }: { aviso: string | nul
           <p className="text-sub">{voltando ? "Volte para a sua mesa com o código de volta." : "Escolha um apelido e entre na delegacia."}</p>
         </div>
         {antiga && (
-          <button type="button" className="bt mt-3 w-full bg-painel" onClick={voltar}>Voltar para a minha mesa na sala {antiga.codigo}</button>
+          <button type="button" className="bt mt-3 w-full bg-painel" onClick={voltar}>
+            {antiga.naLixeiraDesde ? "Voltar para a minha mesa (se o caso já voltou da lixeira)" : `Voltar para a minha mesa na sala ${antiga.codigo}`}
+          </button>
         )}
+        {naLixeira && aviso && <p role="status" className="faixa mt-1 border-2 border-aviso text-[18px]">{aviso}</p>}
         <div className="faixa mt-3 space-y-4">
           <label className="block">
             <span className="mb-1 block font-bold">Código da sala (está na TV)</span>

@@ -1,6 +1,7 @@
 // Peças pequenas usadas em várias telas do celular.
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion } from "motion/react";
+import { LIXEIRA } from "@caso-aberto/compartilhado";
 import type { LembrancaNoArquivo, NomePedido, Pedido, PistaPublica, Resposta, VisaoCelular } from "@caso-aberto/compartilhado";
 import { Conexao, guardado } from "../../comum/conexao";
 import { semExemplo } from "../../comum/visual";
@@ -9,10 +10,13 @@ const CHAVE = "caso-aberto:celular";
 export interface Sessao {
   token: string;
   codigo: string;
+  /** A TV mandou o caso para a lixeira: a sessão fica guardada pelo prazo da lixeira, para voltar se ele for restaurado. */
+  naLixeiraDesde?: number;
 }
 export function lerSessao(): Sessao | null {
   try {
-    return JSON.parse(guardado.ler(CHAVE) ?? "null") as Sessao | null;
+    const s = JSON.parse(guardado.ler(CHAVE) ?? "null") as Sessao | null;
+    return s?.naLixeiraDesde && Date.now() - s.naLixeiraDesde > LIXEIRA.dias * 24 * 60 * 60_000 ? null : s;
   } catch {
     return null;
   }

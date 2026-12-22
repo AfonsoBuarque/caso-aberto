@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { DETETIVES, MURAL, type Relogio, type VisaoCelular } from "@caso-aberto/compartilhado";
+import { DETETIVES, LIXEIRA, MURAL, type Relogio, type VisaoCelular } from "@caso-aberto/compartilhado";
 import { useConexao, type EstadoConexao } from "../../comum/conexao";
 import { AVISO_PAUSA, corMesa, mmss, nomeFase, semExemplo, textoSobre, useRestante } from "../../comum/visual";
 import { Acusar } from "./Acusar";
@@ -19,6 +19,8 @@ export function App() {
   const [guardada, setGuardada] = useState(lerSessao);
   const [sessao, setSessao] = useState<Sessao | null>(() => (guardada && (!salaDaUrl || salaDaUrl === guardada.codigo) ? guardada : null));
   const [aviso, setAviso] = useState<string | null>(null);
+  const atual = useRef(sessao);
+  atual.current = sessao;
 
   useEffect(() => {
     if (!sessao) return;
@@ -29,15 +31,32 @@ export function App() {
       parar();
       conexao.desconectar();
     };
-  }, [sessao]);
+    // Só troca de conexão quando troca o token (tirar a marca da lixeira não reconecta).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessao?.token]);
 
   useEffect(() => {
     if (e.fim !== "invalida") return;
-    gravarSessao(null);
-    setGuardada(null);
+    // Apagada pela TV (ou sumida depois disso): pode estar na lixeira e voltar. Guarda a sessão pelo prazo da lixeira.
+    const lixeira = /apagada|não está mais salva/i.test(e.motivoFim ?? "");
+    const s = atual.current;
+    const fica = lixeira && s ? { ...s, naLixeiraDesde: s.naLixeiraDesde ?? Date.now() } : null;
+    gravarSessao(fica);
+    setGuardada(fica);
     setSessao(null);
-    setAviso("A partida anterior não existe mais. Leia o QR da TV.");
-  }, [e.fim]);
+    setAviso(fica ? `Este caso foi para a lixeira da TV. Se alguém trouxer de volta em até ${LIXEIRA.dias} dias, toque em "Voltar para a minha mesa".` : "A partida anterior não existe mais. Leia o QR da TV.");
+  }, [e.fim, e.motivoFim]);
+
+  // Voltou a entrar: se estava na lixeira, foi restaurada.
+  useEffect(() => {
+    if (!e.visao || !sessao?.naLixeiraDesde) return;
+    // Ao restaurar, o código da sala pode mudar (se outra sala já usava o antigo).
+    const { naLixeiraDesde: _, ...resto } = sessao;
+    const s = { ...resto, codigo: e.visao.partida.codigo };
+    gravarSessao(s);
+    setGuardada(s);
+    setSessao(s);
+  }, [e.visao, sessao]);
 
   if (!sessao)
     return (
