@@ -11,19 +11,46 @@ export function useVoz(src: string | undefined, restanteMs: number) {
   const restante = useRef(restanteMs);
   restante.current = restanteMs;
   const baixando = useRef(false);
+  const localRef = useRef<string | null>(null);
+  localRef.current = local;
+  const srcRef = useRef(src);
+  srcRef.current = src;
+
+  const baixar = () => {
+    if (baixando.current || !srcRef.current) return;
+    baixando.current = true;
+    const de = srcRef.current;
+    fetch(de)
+      .then((r) => (r.ok ? r.blob() : Promise.reject()))
+      .then((b) => { if (srcRef.current === de) setLocal(URL.createObjectURL(b)); })
+      .catch(() => { baixando.current = false; });
+  };
+
+  /** Leva o áudio ao ponto da fala. Falso quando o navegador não consegue pular (sem Range): aí baixa
+   *  o arquivo inteiro, e ele toca do ponto certo quando chegar. Áudio parado esperando o clique tem seekable vazio. */
+  const alcancar = (el: HTMLAudioElement) => {
+    const ponto = el.duration - restante.current / 1000;
+    if (!Number.isFinite(ponto) || ponto <= el.currentTime + 1) return true;
+    const ate = el.seekable.length ? el.seekable.end(el.seekable.length - 1) : 0;
+    if (localRef.current || ate >= ponto) {
+      el.currentTime = Math.min(ponto, el.duration);
+      return true;
+    }
+    baixar();
+    return false;
+  };
 
   const tocar = () => {
     const el = ref.current;
     if (!el) return;
-    // Parado esperando o clique, o áudio ficou para trás: alcança a fala antes de tocar.
-    const ponto = el.duration - restante.current / 1000;
-    if (el.paused && Number.isFinite(ponto) && ponto > el.currentTime + 1) el.currentTime = Math.min(ponto, el.duration);
+    if (el.paused && !alcancar(el)) return;
     el.play().then(() => setMudo(false), () => setMudo(true));
   };
 
   useEffect(() => {
     setMudo(false);
     setLocal(null);
+    localRef.current = null;
     baixando.current = false;
     tocar();
   }, [src]);
@@ -39,19 +66,7 @@ export function useVoz(src: string | undefined, restanteMs: number) {
     return () => window.removeEventListener("pointerdown", tocar);
   }, [mudo]);
 
-  const onLoadedMetadata = (e: { currentTarget: HTMLAudioElement }) => {
-    const el = e.currentTarget;
-    const ponto = el.duration - restante.current / 1000;
-    if (!Number.isFinite(ponto) || ponto <= 1) return;
-    el.currentTime = Math.min(ponto, el.duration);
-    if (local || baixando.current || Math.abs(el.currentTime - ponto) < 0.5) return;
-    // O pulo não pegou: baixa inteiro e toca dali.
-    baixando.current = true;
-    fetch(src!)
-      .then((r) => (r.ok ? r.blob() : Promise.reject()))
-      .then((b) => setLocal(URL.createObjectURL(b)))
-      .catch(() => undefined);
-  };
+  const onLoadedMetadata = (e: { currentTarget: HTMLAudioElement }) => void alcancar(e.currentTarget);
 
   useEffect(() => {
     if (local) tocar();
