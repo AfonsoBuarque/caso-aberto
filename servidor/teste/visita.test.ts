@@ -115,6 +115,14 @@ test("visita do começo ao fim, com reinício no meio e sem vazar o gabarito", a
   for (const x of todos) await x.ligar(s.porta);
   await tv.ate((v) => v.relogio.pausa === "nao" && v.mesas.every((m) => m.comSinal), "a volta depois do reinício");
   expect(tv.v.visita).toMatchObject({ vezMesa: 3 });
+  // Celular da vez cai: a TV sabe desde quando e quando a vez passa sozinha (2 min; 12 s aqui).
+  expect(tv.v.visita!.vezSemSinal).toBeNull();
+  caio.desligar();
+  const caiu = await tv.ate((v) => !!v.visita!.vezSemSinal, "a vez sem sinal");
+  const { desde, passaEm } = caiu.visita!.vezSemSinal!;
+  expect(passaEm! - desde!).toBe(12_000);
+  await caio.ligar(s.porta);
+  await tv.ate((v) => v.visita!.vezSemSinal === null && v.visita!.vezMesa === 3, "a vez com sinal de novo");
   expect(lembranca(tv.v, "M01").estado).toBe("aberta");
   expect(lembranca(tv.v, "M01").versoes).toHaveLength(1);
 

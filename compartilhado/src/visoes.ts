@@ -238,6 +238,11 @@ export interface VisaoVisita {
   /** Fala de saída; só com todas as lembranças abertas (é quando o "Pronto" aparece). */
   despedida: string | null;
   vezMesa: number;
+  /**
+   * Celular da vez sem sinal: `desde` (hora do servidor, ms) e `passaEm`, quando a vez passa sozinha
+   * (null se a pessoa não apareceu desde o "Continuar"; a vez passa no próximo toque do relógio). null = com sinal.
+   */
+  vezSemSinal?: { desde: number | null; passaEm: number | null } | null;
   /** Votos dos outros para passar a vez de quem emperrou. */
   passar: Votos;
   /** A última prova na mesa. motivo null = contestação. */

@@ -4,7 +4,7 @@
 // Regra de ouro: nada que sai daqui diz se uma prova ajudou, qual serviria ou se há erro.
 // `abre`, `correcao` e `resultado` nunca vão para as telas; a diferença só aparece na fala.
 import { and, eq, isNull, like } from "drizzle-orm";
-import { VISITA, type Lembranca, type MotivoVisita, type VersaoLembranca, type Visita, type VisaoVisita, type LembrancaNoArquivo } from "@caso-aberto/compartilhado";
+import { PRESENCA, VISITA, type Lembranca, type MotivoVisita, type VersaoLembranca, type Visita, type VisaoVisita, type LembrancaNoArquivo } from "@caso-aberto/compartilhado";
 import type { CasoCarregado } from "../caso/carregar.ts";
 import { esquema as t } from "../db/index.ts";
 import type { Detetive, VisitaAcao } from "../db/esquema.ts";
@@ -93,8 +93,11 @@ export function visaoVisita(c: CasoCarregado, e: Estado, agora: number, midia: (
   const mostradas = daqui.filter((a) => a.mostradaEm && a.tipo !== "dica").sort((a, b) => b.mostradaEm!.getTime() - a.mostradaEm!.getTime());
   const ultima = mostradas[0];
   const vez = vezDe(e);
-  const vezId = e.detetives.find((d) => d.mesa === vez)?.id;
+  const daVez = e.detetives.find((d) => d.mesa === vez);
+  const vezId = daVez?.id;
   const passar = votos(e, "passar", agora, vezId);
+  const espera = PRESENCA.esperaSemSinalS * 1000 * e.partida.escalaTempo;
+  const desde = daVez?.semSinalDesde?.getTime() ?? null;
   const prop = proposta(e);
   const propVotos = votos(e, "contestar", agora);
   const imgPessoa = midia(v.pessoa.imagem);
@@ -129,6 +132,7 @@ export function visaoVisita(c: CasoCarregado, e: Estado, agora: number, midia: (
     }),
     despedida: todasAbertas && !lembrando ? (v.despedida ?? null) : null,
     vezMesa: vez,
+    vezSemSinal: daVez && !daVez.comSinal ? { desde, passaEm: desde === null ? null : desde + espera } : null,
     passar: { mesas: passar.mesas, precisa: maisDaMetade(passar.contam) },
     mostrada: ultima
       ? {

@@ -324,6 +324,8 @@ Regras em `docs/REGRAS-v3-proposta.md`, seção 4. Constantes em `compartilhado/
 
 **Cuidador** (`servidor/src/jogo/cuidador.ts`): mesa ativa sem sinal há mais de `PRESENCA.esperaSemSinalS` é ausente. Na rodada e na acusação, `cuidador:propor { ausente, cuidador }` e `cuidador:votar { ausente, quero }`; mais da metade dos presentes decide. Quem cuida vê as pistas do ausente em `eu.cuido [{ mesa, pistas }]` e pode compartilhá-las; elas contam como guardadas dele (trava 3). Quem volta retoma tudo, o cuidado some e `eu.pistas[].compartilhadaPor` mostra a mesa de quem compartilhou. Tabela `cuidado` (PK `partida_id, ausente_id`). Visão igual para todos: `cuidados [{ ausente, cuidador, proposta { cuidador, mesas, precisa } }]`; aviso `cuidado_mudou`.
 
+**Visita, vez sem sinal:** `visita.vezSemSinal { desde, passaEm }` quando o celular da vez está sem sinal (null com sinal). `passaEm` é quando a vez passa sozinha (`PRESENCA.esperaSemSinalS`); null se a pessoa não apareceu desde o "Continuar". A TV mostra "sem sinal" com a contagem.
+
 **Relógio e presença:** quando vence a espera de "sem sinal" de alguém, o relógio do servidor manda a visão de novo (votantes do destaque, contas de voto e cuidados mudam sem ninguém tocar em nada).
 
 **Lixeira:** apagar manda `sessao:invalida` com o texto `ERROS.partida_na_lixeira`; celular que volta com token de partida na lixeira recebe o mesmo texto. Depois de `partida:restaurar` o mesmo token volta a valer na hora.
