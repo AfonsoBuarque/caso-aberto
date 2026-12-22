@@ -1,10 +1,11 @@
 // Capítulo da visita na TV. Medidas da ficha do Pixel (arte/personagens/josue-damasceno/FICHA.md):
 // pessoa à esquerda, provas e lembranças à direita, legenda sobre a mesa, mesas dos detetives embaixo.
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { PistaPublica, VisaoVisita } from "@caso-aberto/compartilhado";
 import { usePalco } from "./App";
 import { useCaber } from "./caber";
-import { A, corMesa, textoSobre } from "../../comum/visual";
+import { A, corMesa, mmss, textoSobre } from "../../comum/visual";
 import { CAPITULO, DETETIVES, PROVAS, useEsbocoVisita } from "../../comum/esboco-visita";
 import { DesenhoProva, NOME_FORMATO, NOME_MOTIVO, epocaDe, useExpressao, type Expressao, type Lembranca } from "../../comum/visita";
 
@@ -90,9 +91,22 @@ interface Props {
   exemplo: boolean;
   /** Votação de pausa, quando houver. */
   aviso?: string | null;
+  /** Relógio do servidor menos o da TV (ms), para a contagem do "sem sinal". */
+  desvio?: number;
 }
 
-export function Visita({ visita: q, capitulo, mesas, provas, exemplo, aviso }: Props) {
+/** Segundos até a vez passar sozinha; atualiza a cada segundo enquanto houver contagem. */
+function useFaltaS(passaEm: number | null | undefined, desvio: number) {
+  const [agora, setAgora] = useState(() => Date.now());
+  useEffect(() => {
+    if (!passaEm) return;
+    const t = setInterval(() => setAgora(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [passaEm]);
+  return passaEm ? Math.max(0, Math.ceil((passaEm - (agora + desvio)) / 1000)) : null;
+}
+
+export function Visita({ visita: q, capitulo, mesas, provas, exemplo, aviso, desvio = 0 }: Props) {
   const expressao = useExpressao(q);
   const vez = mesas.find((m) => m.mesa === q.vezMesa);
   const cor = corMesa(q.vezMesa);
@@ -103,14 +117,15 @@ export function Visita({ visita: q, capitulo, mesas, provas, exemplo, aviso }: P
   const m = q.mostrada, proposta = q.contestacao.proposta;
   const legenda = !m ? "" : m.motivo ? `${apelido(m.porMesa)} mostrou para a lembrança ${numero(m.lembrancaId)}. Motivo: ${NOME_MOTIVO[m.motivo].toLowerCase()}` : `O grupo contestou a lembrança ${numero(m.lembrancaId)}`;
   const pedindo = q.lembrancas.find((l) => l.dica.mesas.length > 0) ?? q.lembrancas.find((l) => l.dica.liberada);
-  // Quem está na vez caiu: a TV avisa e lembra a saída (os outros passam a vez pelo celular).
-  const vezSemSinal = vez?.comSinal === false && !lembrando && !q.despedida;
+  // Quem está na vez caiu: a TV avisa, conta até a vez passar sozinha e lembra a saída (passar pelo celular).
+  const vezSemSinal = (q.vezSemSinal ?? (vez?.comSinal === false ? { desde: null, passaEm: null } : null)) && !lembrando && !q.despedida;
+  const faltaS = useFaltaS(vezSemSinal ? q.vezSemSinal?.passaEm : null, desvio);
   const recado = aviso ?? (proposta
     ? `Contestar a lembrança ${numero(proposta.lembrancaId)} com “${provas.find((x) => x.id === proposta.item)?.titulo}”? ${proposta.mesas.length} de ${proposta.precisa} aceitaram`
     : q.passar.mesas.length
       ? `Passar a vez de ${vez?.apelido}? ${q.passar.mesas.length} de ${q.passar.precisa} aceitaram`
       : vezSemSinal
-        ? `${vez?.apelido} está sem sinal. Dá para passar a vez pelo celular.`
+        ? `${vez?.apelido} está sem sinal. ${faltaS === null ? "Dá para passar a vez pelo celular." : faltaS > 0 ? `A vez passa sozinha em ${mmss(faltaS * 1000)}, ou passem pelo celular.` : "A vez já vai passar."}`
       : pedindo
         ? pedindo.dica.mesas.length ? `Dica da lembrança ${pedindo.numero}? ${pedindo.dica.mesas.length} de ${pedindo.dica.precisa} aceitaram` : `Lembrança ${pedindo.numero}: dá para pedir dica no celular`
         : null);
@@ -166,7 +181,9 @@ export function EsbocoVisita() {
   const q = new URLSearchParams(location.search);
   const retrato = q.get("retrato");
   const semSinal = Number(q.get("semsinal")) || 0;
+  const [inicio] = useState(() => Date.now());
   let v = retrato ? { ...visita, pessoa: { ...visita.pessoa, imagem: retrato } } : visita;
+  if (semSinal && semSinal === v.vezMesa) v = { ...v, vezSemSinal: { desde: inicio - 18_000, passaEm: inicio + 102_000 } };
   if (q.get("fala") === "longa") v = { ...v, fala: { ...(v.fala ?? { id: "f-longa" }), id: "f-longa", texto: FALA_LONGA } as NonNullable<VisaoVisita["fala"]> };
   return (
     <div className="moldura">

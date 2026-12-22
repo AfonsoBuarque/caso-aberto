@@ -314,6 +314,7 @@ function Partida({ v, relogio, desvio, delegado, avisos, conectado, novaPartida 
           mesas={v.mesas}
           provas={[...v.comuns, ...v.arquivo.pistas]}
           exemplo={v.partida.exemplo}
+          desvio={desvio}
           aviso={v.votacaoPausa?.para === "pausar" ? `Pausar o caso? ${v.votacaoPausa.mesas.length} de ${v.votacaoPausa.precisa} aceitaram` : null}
         />
       )}
