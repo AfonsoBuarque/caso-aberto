@@ -22,8 +22,8 @@ export function CartaoDepoimento({ d, suspeito, quem, extra }: { d: Pick<Depoime
   return (
     <div className="mb-2 bg-papel p-3.5 text-tinta">
       <p className="text-[16px] font-bold">{suspeito}</p>
-      <p className="text-[16px] text-[#33475a]">{quem} perguntou: {d.pergunta}</p>
-      <p className="mt-1.5 text-[18px]">“{d.resposta}”</p>
+      <p className="text-[16px] text-[#33475a]">{quem} perguntou: {semExemplo(d.pergunta)}</p>
+      <p className="mt-1.5 text-[18px]">“{semExemplo(d.resposta)}”</p>
       {extra}
     </div>
   );
@@ -98,7 +98,7 @@ export function Interrogatorio({ interrogatorio: q, suspeitos, mesas, minhaMesa,
                 className={`mb-1.5 flex min-h-12 w-full items-start gap-2 rounded-lg border-2 px-3 py-2 text-left text-[16px] leading-snug ${p.feita ? "border-transparent bg-painel text-sub" : "border-sub"}`}
               >
                 <span aria-hidden="true" className={p.feita ? "text-acento" : "text-sub"}>{p.feita ? "✓" : "•"}</span>
-                <span className="min-w-0 flex-1">{p.pergunta}{p.feita && <b className="block text-[14px]">Já perguntaram</b>}</span>
+                <span className="min-w-0 flex-1">{semExemplo(p.pergunta)}{p.feita && <b className="block text-[14px]">Já perguntaram</b>}</span>
               </button>
             ))}
           </section>
@@ -109,7 +109,7 @@ export function Interrogatorio({ interrogatorio: q, suspeitos, mesas, minhaMesa,
       <AnimatePresence>
         {pergunta && (
           <Folha key="perguntar" titulo={`Perguntar a ${suspeito(pergunta.suspeito)}`} fechar={() => setEscolhida(null)}>
-            <p className="mb-3 bg-papel p-3 text-[18px] text-tinta">{pergunta.pergunta}</p>
+            <p className="mb-3 bg-papel p-3 text-[18px] text-tinta">{semExemplo(pergunta.pergunta)}</p>
             {naVez ? (
               <>
                 <p className="mb-3 text-[16px] text-sub">{restam === 1 ? "É a última pergunta do caso." : `Depois desta, restam ${restam - 1} no caso.`}</p>

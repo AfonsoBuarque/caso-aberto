@@ -42,10 +42,10 @@ function Resposta({ r, suspeito, quem, agora }: { r: NonNullable<VisaoInterrogat
       </div>
       <div className="caixa" style={{ left: 688, top: 96, width: 1184, height: 214, boxSizing: "border-box", padding: "22px 36px 0", overflow: "hidden" }}>
         <p style={{ fontSize: 30, margin: 0, color: A.sub }}>{quem} perguntou:</p>
-        <p className="din" style={{ fontSize: 50, lineHeight: 1.1, margin: "6px 0 0", color: A.acento }}>{r.pergunta}</p>
+        <p className="din" style={{ fontSize: 50, lineHeight: 1.1, margin: "6px 0 0", color: A.acento }}>{semExemplo(r.pergunta)}</p>
       </div>
       <div ref={caber.ref} className="caixa" aria-live="polite" style={{ left: 688, top: 330, width: 1184, height: 526, boxSizing: "border-box", padding: "28px 40px", overflow: "hidden", background: A.papel, borderColor: A.papel, color: A.tinta }}>
-        <p style={{ fontSize: caber.tam, lineHeight: 1.25, margin: 0 }}>“{r.resposta}”</p>
+        <p style={{ fontSize: caber.tam, lineHeight: 1.25, margin: 0 }}>“{semExemplo(r.resposta)}”</p>
       </div>
       <div className="caixa" style={{ left: 688, top: 876, width: 1184, height: 80, display: "flex", alignItems: "center", gap: 24, padding: "0 28px", boxSizing: "border-box" }}>
         <span className="din" style={{ fontSize: 34, whiteSpace: "nowrap" }}>{falta > 0 ? `Respondendo · ${mmss(falta)}` : "A vez já vai passar"}</span>
@@ -75,7 +75,7 @@ function Lista({ q, suspeitos }: { q: VisaoInterrogatorio; suspeitos: OpcaoPubli
             {perguntas.map((p) => (
               <li key={p.id} style={{ display: "flex", gap: 10, fontSize: caber.tam, lineHeight: 1.2, padding: "5px 0", color: p.feita ? A.sub : acabou ? A.sub : A.fg }}>
                 <span className="din" aria-hidden="true" style={{ flex: "none", width: "1.1em", color: p.feita ? A.acento : A.contorno }}>{p.feita ? "✓" : "•"}</span>
-                <span style={{ textDecoration: p.feita ? "line-through" : undefined, textDecorationColor: A.contorno }}>{p.pergunta}{p.feita ? " (feita)" : ""}</span>
+                <span style={{ textDecoration: p.feita ? "line-through" : undefined, textDecorationColor: A.contorno }}>{semExemplo(p.pergunta)}{p.feita ? " (feita)" : ""}</span>
               </li>
             ))}
           </ul>
