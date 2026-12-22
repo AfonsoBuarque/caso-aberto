@@ -110,10 +110,16 @@ export function montarJogo(caso, pasta) {
   // Delegado: o capítulo de visita não tem fala com voz (o servidor recusa). Ela vai como texto do capítulo, acima.
   const { linhas, textos } = L.lerDelegado(arquivos[L.DELEGADO]);
   const momento = (q) => q === "abertura" ? "abertura" : q === "acusação" ? "acusacao" : q === "pista" ? "pista" : `rodada_${q.match(/capítulo (\d+)/)[1]}`;
-  const falas = linhas.filter((l) => momento(l.quando) !== `rodada_${visitaCap}`).map((l) => ({
-    id: l.id, momento: momento(l.quando), ...(l.pista !== "fixa" ? { pista: l.pista } : {}),
-    texto: textos[l.id], duracao_s: Math.ceil(textos[l.id].length / CARACTERES_POR_SEGUNDO),
-  }));
+  // Voz gravada (jogo-config audio_delegado): duracao_s passa a ser o tempo real do mp3.
+  const ad = cfg.audio_delegado;
+  const falas = linhas.filter((l) => momento(l.quando) !== `rodada_${visitaCap}`).map((l) => {
+    const real = ad?.duracao_s?.[l.id];
+    return {
+      id: l.id, momento: momento(l.quando), ...(l.pista !== "fixa" ? { pista: l.pista } : {}),
+      texto: textos[l.id], duracao_s: real ?? Math.ceil(textos[l.id].length / CARACTERES_POR_SEGUNDO),
+      ...(real ? { audio: ad.caminho.replace("{id}", l.id.toLowerCase()) } : {}),
+    };
+  });
 
   // Perguntas dos interrogatórios (caso.ts: perguntaInterrogatorioSchema). Com áudio gravado,
   // duracao_s é o tempo real do mp3 (jogo-config audio_perguntas); sem áudio, sai do tamanho do texto.
@@ -232,9 +238,11 @@ export function testeJogo(caso, pasta) {
   // Retratos já entregues têm que estar na pasta. As fotos de prova ainda podem faltar.
   const cfg = JSON.parse(readFileSync(join(pasta, "roteiro", "jogo-config.json"), "utf8"));
   // Áudio das respostas: o arquivo existe e a duração cabe no limite de 25 s do interrogatório.
+  // Voz do delegado: o arquivo existe e cabe nos 30 s do schema.
   const audios = (gerado["caso.json"].perguntas ?? []).filter((q) => q.audio);
-  const retratos = [...Object.values(cfg.retratos ?? {}), cfg.visita?.imagem, ...audios.map((q) => q.audio)].filter(Boolean);
+  const vozes = gerado["caso.json"].delegado.falas.filter((f) => f.audio);
+  const retratos = [...Object.values(cfg.retratos ?? {}), cfg.visita?.imagem, ...[...audios, ...vozes].map((q) => q.audio)].filter(Boolean);
   return retratos.every((r) => existsSync(join(dir, r)))
-    && audios.every((q) => q.duracao_s <= 25)
+    && audios.every((q) => q.duracao_s <= 25) && vozes.every((f) => f.duracao_s <= 30)
     && ARQUIVOS.every((n) => existsSync(join(dir, n)) && readFileSync(join(dir, n), "utf8") === serializar(gerado[n]));
 }

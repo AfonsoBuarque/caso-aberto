@@ -992,156 +992,179 @@
     "id": "D01",
     "momento": "abertura",
     "texto": "A caixa chegou porque a mesma cena voltou. Josué está preso, Téo está morto, e a cidade quer as duas respostas. A pasta de revisão vem antes da acusação. Abram o que chegou e conversem.",
-    "duracao_s": 14
+    "duracao_s": 12,
+    "audio": "audios/delegado/d01.mp3"
    },
    {
     "id": "D02",
     "momento": "rodada_2",
     "texto": "O fórum guardou esta caixa por muitos anos. O que está aqui é de outra época, com a letra de gente que já saiu de cena. Abram com calma e comparem com a noite de agora.",
-    "duracao_s": 12
+    "duracao_s": 11,
+    "audio": "audios/delegado/d02.mp3"
    },
    {
     "id": "D04",
     "momento": "rodada_4",
     "texto": "A perícia mandou o aparelho com a tela bloqueada. A dica é do próprio dono. Quando abrirem, leiam sem pressa: tem mensagem apagada, foto e nota. O que importar, o grupo decide.",
-    "duracao_s": 13
+    "duracao_s": 12,
+    "audio": "audios/delegado/d04.mp3"
    },
    {
     "id": "D05",
     "momento": "rodada_5",
     "texto": "As câmeras da casa e da cidade mandaram estas imagens. A polícia separou os quadros e deixou o resto no Arquivo. Olhem a hora escrita em cada uma e vejam quem cruza com quem.",
-    "duracao_s": 13
+    "duracao_s": 11,
+    "audio": "audios/delegado/d05.mp3"
    },
    {
     "id": "D06",
     "momento": "rodada_6",
     "texto": "O laboratório e as cabines mandaram estes papéis, junto com o depoimento dos seis. Cada um fala de onde esteve. Comparem o que dizem com o que ficou registrado e fechem o que ainda oscila.",
-    "duracao_s": 14
+    "duracao_s": 12,
+    "audio": "audios/delegado/d06.mp3"
    },
    {
     "id": "D07",
     "momento": "acusacao",
     "texto": "Esta hora é a da decisão. Primeiro a pasta de Josué, com o que já está escolhido. Depois cada um marca três respostas.",
-    "duracao_s": 9
+    "duracao_s": 8,
+    "audio": "audios/delegado/d07.mp3"
    },
    {
     "id": "D08",
     "momento": "pista",
     "pista": "E04",
     "texto": "Este laudo veio da perícia, na mesma madrugada. O papel passou por duas mesas antes de chegar aqui. Breno ou Caio combinam com o que está escrito?",
-    "duracao_s": 11
+    "duracao_s": 10,
+    "audio": "audios/delegado/d08.mp3"
    },
    {
     "id": "D09",
     "momento": "pista",
     "pista": "P17",
     "texto": "Este exame veio do laboratório, grudado na roupa. A amostra ficou guardada sem ninguém pedir segunda leitura. Ivone ou Lívia explicam de onde isso saiu?",
-    "duracao_s": 11
+    "duracao_s": 10,
+    "audio": "audios/delegado/d09.mp3"
    },
    {
     "id": "D10",
     "momento": "pista",
     "pista": "P25",
     "texto": "Este recibo veio da floricultura, pago em dinheiro. A faixa foi escrita no balcão, sem nota de quem ditou. Norma ou Raul reconhecem o pedido?",
-    "duracao_s": 11
+    "duracao_s": 9,
+    "audio": "audios/delegado/d10.mp3"
    },
    {
     "id": "D11",
     "momento": "pista",
     "pista": "E22",
     "texto": "Esta tabela veio da estação, impressa naquele ano. O quadro da parede era igual ao do livro de ponto. Breno ou Ivone tomavam esse trem?",
-    "duracao_s": 10
+    "duracao_s": 9,
+    "audio": "audios/delegado/d11.mp3"
    },
    {
     "id": "D12",
     "momento": "pista",
     "pista": "P30",
     "texto": "Este relógio veio do pulso, com a etiqueta ainda presa. Alguém escreveu na etiqueta e guardou junto da caixa. Caio ou Lívia já viram esta etiqueta?",
-    "duracao_s": 11
+    "duracao_s": 10,
+    "audio": "audios/delegado/d12.mp3"
    },
    {
     "id": "D13",
     "momento": "pista",
     "pista": "P35",
     "texto": "Esta carta veio do fundo da caixa, sem envelope. A letra é firme e o papel amarelou nas bordas. Norma ou Raul viram esse aviso?",
-    "duracao_s": 10
+    "duracao_s": 9,
+    "audio": "audios/delegado/d13.mp3"
    },
    {
     "id": "D14",
     "momento": "pista",
     "pista": "E14",
     "texto": "Esta transcrição veio da emissora, do arquivo da noite. O texto foi copiado do áudio, palavra por palavra. Breno ou Norma pediram para ouvir de novo?",
-    "duracao_s": 11
+    "duracao_s": 10,
+    "audio": "audios/delegado/d14.mp3"
    },
    {
     "id": "D15",
     "momento": "pista",
     "pista": "E12",
     "texto": "Estas fotos vieram do aparelho, na ordem da galeria. O perito extraiu a cópia e não mexeu no resto. Caio ou Ivone reconhecem o lugar?",
-    "duracao_s": 10
+    "duracao_s": 9,
+    "audio": "audios/delegado/d15.mp3"
    },
    {
     "id": "D16",
     "momento": "pista",
     "pista": "E10",
     "texto": "Estas mensagens vieram do grupo da casa, no aplicativo. O nome do grupo é antigo e a lista mudou pouco. Lívia ou Raul ainda leem isso?",
-    "duracao_s": 10
+    "duracao_s": 9,
+    "audio": "audios/delegado/d16.mp3"
    },
    {
     "id": "D17",
     "momento": "pista",
     "pista": "P02",
     "texto": "Este registro veio da empresa que trocou as fechaduras. O sistema anota sozinho e a polícia pediu a cópia. Breno ou Lívia tinham a senha disso?",
-    "duracao_s": 11
+    "duracao_s": 9,
+    "audio": "audios/delegado/d17.mp3"
    },
    {
     "id": "D18",
     "momento": "pista",
     "pista": "P46",
     "texto": "Este vídeo veio da câmera do corredor, do arquivo da empresa. A polícia pediu a cópia e guardou o original. Ivone ou Norma passaram por ali?",
-    "duracao_s": 10
+    "duracao_s": 9,
+    "audio": "audios/delegado/d18.mp3"
    },
    {
     "id": "D19",
     "momento": "pista",
     "pista": "E26",
     "texto": "Esta planta veio da firma que instalou o sistema novo. Cada câmera tem número de série no canto da folha. Caio ou Raul guardaram a cópia?",
-    "duracao_s": 10
+    "duracao_s": 9,
+    "audio": "audios/delegado/d19.mp3"
    },
    {
     "id": "D20",
     "momento": "pista",
     "pista": "P05",
     "texto": "Este exame veio do laboratório, feito no cabelo e na pele. Procuraram material de várias origens e anotaram o que acharam. Breno ou Raul constam na ficha?",
-    "duracao_s": 11
+    "duracao_s": 10,
+    "audio": "audios/delegado/d20.mp3"
    },
    {
     "id": "D21",
     "momento": "pista",
     "pista": "P08",
     "texto": "Este registro veio do sensor, gravado na própria central. O aparelho foi testado de novo depois daquela noite fria. Caio ou Norma passaram pelo térreo?",
-    "duracao_s": 11
+    "duracao_s": 10,
+    "audio": "audios/delegado/d21.mp3"
    },
    {
     "id": "D22",
     "momento": "pista",
     "pista": "P19",
     "texto": "Este arquivo veio da pulseira, lido na perícia. A bateria estava inteira e o aparelho não saiu do pulso. Ivone ou Lívia andam com uma?",
-    "duracao_s": 10
+    "duracao_s": 9,
+    "audio": "audios/delegado/d22.mp3"
    },
    {
     "id": "D23",
     "momento": "pista",
     "pista": "P18",
     "texto": "Este papel veio de uma gaveta da rádio, sem data. A cópia ficou no processo e ninguém pediu a original. Lívia ou Norma viram este papel?",
-    "duracao_s": 10
+    "duracao_s": 9,
+    "audio": "audios/delegado/d23.mp3"
    },
    {
     "id": "D24",
     "momento": "pista",
     "pista": "E30",
     "texto": "Esta foto veio da caixa lacrada, revelada só agora. O laboratório não tinha cópia no processo antigo. Caio ou Raul conhecem este balcão?",
-    "duracao_s": 10
+    "duracao_s": 9,
+    "audio": "audios/delegado/d24.mp3"
    }
   ]
  },

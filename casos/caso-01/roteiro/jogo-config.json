@@ -27,6 +27,14 @@
   },
   "foto_caminho": "imagens/{id}.jpg",
   "foto_arquivos": { "FT06": "imagens/ft06.png" },
+  "audio_delegado": {
+    "_leia": "Copia de casos/caso-01/audios/c01-DNN.mp3. D03 não tem voz (texto do capítulo 3). duracao_s = tempo real do mp3, arredondado para cima (ffprobe).",
+    "caminho": "audios/delegado/{id}.mp3",
+    "duracao_s": {
+      "D01": 12, "D02": 11, "D04": 12, "D05": 11, "D06": 12, "D07": 8, "D08": 10, "D09": 10, "D10": 9, "D11": 9, "D12": 10, "D13": 9,
+      "D14": 10, "D15": 9, "D16": 9, "D17": 9, "D18": 9, "D19": 9, "D20": 10, "D21": 10, "D22": 9, "D23": 9, "D24": 9
+    }
+  },
   "audio_perguntas": {
     "_leia": "Copia de casos/caso-01/audios/c01-QNN.mp3. duracao_s = tempo real do mp3, arredondado para cima (ffprobe).",
     "caminho": "audios/perguntas/{id}.mp3",
