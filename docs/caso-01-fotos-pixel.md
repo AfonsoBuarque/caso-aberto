@@ -20,7 +20,7 @@ Este arquivo traz só o que cada foto mostra. Não gere nada antes de o Afonso a
 
 **FT01 · 2026 · foto de perícia digital, com flash.** Hall de entrada de um casarão antigo, à noite, depois da perícia. Aparecem o pé de uma escada de madeira, uma mesinha lateral virada no chão, uma vitrine de vidro vazia e um suporte de extintor vazio na parede. Quatro plaquinhas amarelas de perícia, iguais, numeradas de 1 a 4, ficam uma ao lado de cada item, nessa ordem. Não aparecem balcão, rádio nem carrinho.
 
-**FT02 · 2026 · close com flash.** Um crachá de funcionário caído num chão de taco, com a presilha quebrada. No crachá estão o logotipo inventado "Rádio Neblina" e o nome "Norma Lacerda", legível, sem foto de rosto. Ao lado, uma plaquinha amarela de perícia com o número "1".
+**FT02 · 2026 · close com flash.** Um crachá de funcionário caído num chão de taco, com a presilha quebrada. O crachá sai liso, sem logotipo nem nome escritos (versão final aprovada; o dono vem do texto da pista P23), sem foto de rosto. Ao lado, uma plaquinha amarela de perícia com o número "1".
 
 **FT03 · 1998 · preto e branco, foto de perícia antiga.** O mesmo tipo de hall de casarão: pé de escada de madeira e uma mesinha virada. Há cartões de perícia dos anos 90, brancos com número preto, iguais. Não aparecem balcão, pedestal nem pessoas.
 
@@ -36,10 +36,10 @@ Este arquivo traz só o que cada foto mostra. Não gere nada antes de o Afonso a
 
 **FT07 · 2026 · selfie de celular, à noite.** Norma, de 63 anos, de casaco, com uma mala de rodinhas, numa plataforma de rodoviária. Atrás dela, um painel eletrônico mostra "Rodoviária de Alto da Neblina" e "22:31". A rodoviária é genérica, sem empresa real.
 
-**FT08 · 2026 · foto de celular tirada por outra pessoa.** Lívia, de 54 anos, ajoelhada no banheiro alagado de um quarto de pousada simples, fecha o registro do cano com uma chave de grifo. No cabo da ferramenta está gravado "RÁDIO NEBLINA".
+**FT08 · 2026 · foto de celular tirada por outra pessoa.** Lívia, de 54 anos, ajoelhada no banheiro alagado de um quarto de pousada simples, fecha o registro do cano com uma chave de grifo. O cabo da ferramenta sai sem texto (versão final aprovada; a gravação "Rádio Neblina" vem do texto da pista P09).
 
 **FT09 · 2026 · câmera de rua, noite com chuva forte, cor apagada.** Portão de um casarão antigo no canto do quadro. Dez metros adiante, um carro comum parado, com o farol apagado e a chuva batendo. O carro não tem logotipo, e a placa fica ilegível. No canto, o carimbo "14/08/2026 23:04:00".
 
 **FT10 · 1998 · filme antigo revelado agora, com grão e cor desbotada.** Um balcão de madeira com um vaso, um livro de visitas aberto e um rádio antigo de madeira. A luz do painel do rádio está acesa, e o ponteiro está encostado no fim da faixa do dial. O rádio não tem marca real.
 
-**FT11 · 1998 · o mesmo filme, com o mesmo grão.** Estúdio de rádio de madrugada. Mesa de som, um gravador de rolo com a fita parada no fim, e um temporizador analógico ligado à mesa, com o ponteiro em 23h00. No temporizador há uma plaquinha escrita à mão: "Toca a fita sozinho, na hora marcada." Nenhum equipamento tem marca real.
+**FT11 · 1998 · o mesmo filme, com o mesmo grão.** Estúdio de rádio de madrugada. Mesa de som, um gravador de rolo com a fita parada no fim, e um temporizador analógico ligado à mesa, com o ponteiro em 23h00. A plaquinha escrita à mão do temporizador não aparece na imagem (versão final sem texto); a frase vem do texto da pista. Nenhum equipamento tem marca real.
