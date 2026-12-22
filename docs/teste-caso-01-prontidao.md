@@ -76,8 +76,18 @@ Instância isolada nova (servidor do código atual na porta 3100, banco vazio pr
 
 Achados novos (baixa): (a) o campo aceita letras ("abc" conta como tentativa errada) apesar do texto "senha de quatro números"; (b) com a dica 1 na TV, o quadro cresce para cima e passa uns 26 px por cima do painel "Cor e letra do anel"; (c) abas coladas e apelido cortado a 360 px. **C12 corrigido (bloqueio resolvido).**
 
+## Rodada 4: as 11 fotos (celular e mural), instância isolada
+Partida do caso 1 jogada até o capítulo 7 com 4 detetives (1 pelo navegador, 3 virtuais), banco e porta separados do jogo real.
+- **Carregam: 11 de 11, nenhum 404 nem imagem quebrada** (`naturalWidth` maior que zero em todas). Tamanhos: 8 horizontais 1280×720 (ft01–ft05, ft09–ft11), 2 verticais 853×1280 (ft07, ft08) e ft06 vertical 1080×1350 (desenhada em código, `.png`). ft09 desenhada em código também carrega (1280×720). Os 6 retratos de suspeitos (480×640) carregam.
+- **Cartões do Arquivo:** 11 de 11 com miniatura 66×66 dentro do cartão (440×82), título em 1 linha, nada cortado.
+- **Diálogo da pista:** a foto fica em 448×240 com `object-fit: contain` (vertical não distorce nem estoura); nenhum diálogo tem rolagem lateral; títulos em 1 linha; "Fechar" sempre visível.
+- **Mural do celular:** foto fixada vira miniatura 133×48 dentro do cartão, sem quebrar, sem rolagem lateral, 0 imagens quebradas na tela.
+- **Achado baixo (F1):** na pista com texto mais longo o diálogo rola por dentro (conteúdo 928 px para área de 800 px) e "Prender no mural" fica abaixo da dobra até rolar. Alcançável, só não aparece de primeira. Não é culpa da foto.
+- **Achado baixo (F2):** a foto vertical no diálogo mostra uma faixa estreita (448×240, `contain`); o detalhe das verticais (ft06, ft07, ft08) fica pequeno. Sugestão (Link): altura maior para fotos verticais.
+- Não verificado: ler o conteúdo desenhado de ft06 e ft09 (não abri as imagens); mural da TV com foto fixada.
+
 ## Achados
-- **C1 (média): as 11 fotos não existem.** Todas as 11 imagens que o caso usa respondem 404 (`/midia/...`). Confirmado no celular: ícone de imagem quebrada nas provas e em "Fotos da cena". Pixel precisa entregar `ft01` a `ft11`.
+- **C1 (CORRIGIDO e verificado na rodada 4): as 11 fotos.** Antes respondiam 404; agora as 11 existem e carregam (ver Rodada 4).
 - **C2 (baixa): sem áudio.** `casos/caso-01/audios` está vazio; as 23 falas do Delegado só aparecem em texto.
 - **C3 (aparelho e pasta: CORRIGIDO; interrogatório segue aberto):** o capítulo 4 agora tem aparelho trancado. Teste com 3, 6 e 8 detetives: começa fechado, "Pronto" é recusado (`aparelho_fechado`), senha errada diz não, repetida é recusada, dica cedo é recusada, a certa abre e libera as pistas do capítulo. Pasta com `registro_desde` 6 (Sherlock/Cortana). Ainda aberto: as 18 perguntas do interrogatório estão num campo que o servidor ignora (mecânica ainda não existe). Pelo navegador, ver C12 (a tela do aparelho não existe).
 - **C4: não é achado.** Visita abre sempre (3 provas erradas + 2 dicas abrem a versão curta): intenção confirmada pela Zelda.
@@ -95,6 +105,7 @@ Achados novos (baixa): (a) o campo aceita letras ("abc" conta como tentativa err
 - 189 textos e regras seguem sem leitura humana (aviso do verificador).
 - Aparelho: senha certa digitada pela tela do celular (só pelo protocolo e no teste do Link).
 - Visita: o texto de abertura do cap. 3 (D03 virou abertura, sem voz): visto no navegador, sem checagem de conteúdo aqui.
-- Fotos reais e áudio (C1, C2): o personagem visitado já tem retrato; falta conferir as 11 fotos de cena.
+- Áudio (C2): segue sem checagem aqui (o Sonic gravou 80 falas, não ouvidas por mim).
+- Fotos no mural da TV (quadro grande com foto fixada): só vi o mural do celular; a TV estava no capítulo 7 sem mural.
 - Servidor docker (porta 3000/8080) e `./jogo.sh iniciar`: reconstruir é com a Cortana; testar depois com ela.
 - Ferramenta: o daemon temporário de jogadores virtuais (`/tmp/glados-real`) não faz parte do repositório.
