@@ -91,7 +91,7 @@ function BlocoDestaque({ d, de, agora }: { d: Destaque; de: (m: number) => Detet
   );
 }
 
-export function TelaRevelacaoV3({ r, mesas, nome = (x) => x, exemplo, agora, rodape }: { r: RevelacaoV3; mesas: Detetive[]; nome?: (id: string) => string; exemplo?: boolean; agora: number; rodape?: ReactNode }) {
+export function TelaRevelacaoV3({ r, mesas, nome = (x) => x, retrato = () => undefined, exemplo, agora, rodape }: { r: RevelacaoV3; mesas: Detetive[]; nome?: (id: string) => string; retrato?: (id: string) => string | undefined; exemplo?: boolean; agora: number; rodape?: ReactNode }) {
   const t = TITULO[r.final];
   const de = (mesa: number): Detetive => mesas.find((m) => m.mesa === mesa) ?? { mesa, apelido: `Mesa ${mesa}`, iniciais: "?" };
   const certas = r.revisao?.perguntas.filter((p) => p.certa).length ?? 0;
@@ -109,9 +109,12 @@ export function TelaRevelacaoV3({ r, mesas, nome = (x) => x, exemplo, agora, rod
         </h2>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 20, margin: "0 0 12px" }}>
           {([["Quem", r.acusacao.quem], ["Com o quê", r.acusacao.arma], ["Onde", r.acusacao.local]] as const).map(([rot, n], i) => (
-            <motion.div key={rot} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 + i * 0.15 }} style={{ background: A.papel, color: A.tinta, padding: "12px 18px" }}>
-              <p style={{ fontSize: 24, margin: 0 }}>{rot}</p>
-              <p className="din" style={{ fontSize: 44, margin: 0 }}>{nome(n)}</p>
+            <motion.div key={rot} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 + i * 0.15 }} style={{ background: A.papel, color: A.tinta, padding: "12px 18px", display: "flex", gap: 14, alignItems: "center" }}>
+              {i === 0 && retrato(n) && <img src={retrato(n)} alt="" width={84} height={112} style={{ flex: "none", objectFit: "cover", objectPosition: "top", background: "#fff" }} />}
+              <div style={{ minWidth: 0 }}>
+                <p style={{ fontSize: 24, margin: 0 }}>{rot}</p>
+                <p className="din" style={{ fontSize: 44, margin: 0, lineHeight: 1.05 }}>{nome(n)}</p>
+              </div>
             </motion.div>
           ))}
         </div>
@@ -221,7 +224,7 @@ export function EsbocoRevelacao() {
     <div className="moldura">
       <div className="palco" style={{ transform: `translate(-50%,-50%) scale(${k})` }}>
         <img className="fundo" src={`${import.meta.env.BASE_URL}fundo-quadro-tv.webp`} alt="" />
-        <TelaRevelacaoV3 r={r} mesas={MESAS} exemplo agora={0} />
+        <TelaRevelacaoV3 r={r} mesas={MESAS} exemplo agora={0} retrato={() => q.get("retrato") ?? undefined} />
       </div>
     </div>
   );

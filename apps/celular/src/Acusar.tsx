@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnimatePresence } from "motion/react";
 import type { OpcaoPublica, VisaoCelular } from "@caso-aberto/compartilhado";
 import { semExemplo } from "../../comum/visual";
-import { Certo, compartilharTodas as compartilharTudo, guardadasTodas, pistasVisiveis, type Fazer, type PropsTela } from "./pecas";
+import { Certo, Imagem, compartilharTodas as compartilharTudo, guardadasTodas, pistasVisiveis, type Fazer, type PropsTela } from "./pecas";
 import { Anexadas, ConfirmarRegistro, EscolherProvas, type Prova } from "./Registro";
 
 const GRUPOS = [
@@ -72,6 +72,7 @@ export function Acusar({ v, fazer, ocupado }: PropsTela) {
             return (
               <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => marcar(g.k, o.id)} className={`mb-2 flex min-h-[56px] w-full items-center gap-3 px-3 py-1.5 text-left text-tinta ${on ? "bg-acento" : "bg-papel"}`}>
                 <span className={`grid size-7 shrink-0 place-items-center rounded-full border-2 border-tinta ${on ? "bg-tinta text-acento" : ""}`}>{on && <Certo className="size-5" />}</span>
+                {g.k === "suspeito" && o.imagem && <Imagem p={o} tamanho="h-16 w-12" retrato />}
                 <span className="d text-[24px]">{semExemplo(o.nome)}</span>
               </button>
             );

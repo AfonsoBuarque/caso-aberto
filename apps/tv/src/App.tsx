@@ -575,12 +575,14 @@ function Revelacao({ v, letras, agora, novaPartida }: { v: VisaoTv; letras: Map<
   if (!r) return <Recado titulo="Revelação" texto="Esperando o resultado…" />;
   const listas = [...v.caso.suspeitos, ...v.caso.armas, ...v.caso.locais];
   const nome = (id: string) => semExemplo(listas.find((o) => o.id === id)?.nome ?? id);
+  const retrato = (id: string) => v.caso.suspeitos.find((o) => o.id === id)?.imagem;
   const mesas = v.mesas.map((m) => ({ mesa: m.mesa, apelido: m.apelido, iniciais: letras.get(m.mesa) ?? m.apelido[0] ?? "?" }));
   return (
     <TelaRevelacaoV3
       r={{ ...r, texto: semExemplo(r.texto), destaque: v.destaque }}
       mesas={mesas}
       nome={nome}
+      retrato={retrato}
       exemplo={v.partida.exemplo}
       agora={agora}
       rodape={v.partida.fase === "encerrada" ? <button className="botao-tv menor" onClick={novaPartida}>Nova partida</button> : null}

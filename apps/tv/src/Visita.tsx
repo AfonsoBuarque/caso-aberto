@@ -7,8 +7,11 @@ import { A, corMesa, textoSobre } from "../../comum/visual";
 import { CAPITULO, DETETIVES, PROVAS, useEsbocoVisita } from "../../comum/esboco-visita";
 import { DesenhoProva, NOME_FORMATO, NOME_MOTIVO, epocaDe, useExpressao, type Expressao, type Lembranca } from "../../comum/visita";
 
-/** Sala e pessoa provisórias. Entre expressões só mudam olhos e boca, como nas fotos que virão. */
-function Sala({ expressao }: { expressao: Expressao }) {
+/**
+ * Sala e pessoa provisórias. Entre expressões só mudam olhos e boca, como nas fotos que virão.
+ * Com retrato no caso (pessoa.imagem), a pessoa desenhada sai e o retrato fica num quadro, até a sala de verdade chegar.
+ */
+function Sala({ expressao, comRetrato }: { expressao: Expressao; comRetrato: boolean }) {
   const olhar = expressao === "lembrando" ? 6 : 0;
   return (
     <svg viewBox="0 0 1920 1080" className="camada" aria-hidden="true">
@@ -18,6 +21,7 @@ function Sala({ expressao }: { expressao: Expressao }) {
         <rect x="56" y="112" width="170" height="130" fill="#b7c9d6" />
         <path d="M84 112v130M113 112v130M141 112v130M170 112v130M198 112v130" stroke="#1b2733" strokeWidth="6" />
       </g>
+      {!comRetrato && <g>
       <rect x="330" y="470" width="340" height="330" rx="18" fill="#161f29" />
       <path d="M196 812c0-190 70-262 210-286h188c140 24 210 96 210 286z" fill="#b4b7ba" />
       <path d="M440 440h120v84c0 40-120 40-120 0z" fill="#83593f" />
@@ -34,10 +38,13 @@ function Sala({ expressao }: { expressao: Expressao }) {
         <path d="M446 412c20-20 88-20 108 0z" fill="#d9d7d2" />
         {expressao === "falando" ? <ellipse cx="500" cy="430" rx="26" ry="10" fill="#3d1f18" /> : <path d="M472 428h56" stroke="#5b3426" strokeWidth="6" strokeLinecap="round" />}
       </g>
+      </g>}
       <path d="M0 800h1920v280H0z" fill="#1a232d" />
       <path d="M0 800h1920" stroke="#5a7a94" strokeWidth="3" />
+      {!comRetrato && <g>
       <path d="M392 800c-10-50 60-70 108-46 48-24 118-4 108 46z" fill="#96694a" />
       <path d="M500 756v44" stroke="#6f4a33" strokeWidth="5" />
+      </g>}
     </svg>
   );
 }
@@ -104,7 +111,10 @@ export function Visita({ visita: q, capitulo, mesas, provas, exemplo, aviso }: P
         : null);
   return (
     <>
-      <Sala expressao={expressao} />
+      <Sala expressao={expressao} comRetrato={!!q.pessoa.imagem} />
+      {q.pessoa.imagem && (
+        <img src={q.pessoa.imagem} alt="" width={510} height={680} style={{ position: "absolute", left: 245, top: 100, objectFit: "cover", objectPosition: "top", background: "#fff", border: "10px solid #f1ece4", boxShadow: "0 18px 40px rgb(0 0 0 / 0.45)" }} />
+      )}
       <span className="provisoria" style={{ left: 56, right: "auto", bottom: "auto", top: 252, width: 170 }}>imagem provisória</span>
       <header className="visita-topo">
         <span className="din" style={{ fontSize: 44 }}>Capítulo {capitulo.numero} de {capitulo.total}: {capitulo.titulo}</span>
@@ -142,10 +152,12 @@ export function Visita({ visita: q, capitulo, mesas, provas, exemplo, aviso }: P
 export function EsbocoVisita() {
   const k = usePalco();
   const { visita } = useEsbocoVisita();
+  // ?retrato=<url>: ver um retrato no lugar da pessoa desenhada.
+  const retrato = new URLSearchParams(location.search).get("retrato");
   return (
     <div className="moldura">
       <div className="palco" style={{ transform: `translate(-50%,-50%) scale(${k})` }}>
-        <Visita visita={visita} capitulo={CAPITULO} mesas={DETETIVES} provas={PROVAS} exemplo />
+        <Visita visita={retrato ? { ...visita, pessoa: { ...visita.pessoa, imagem: retrato } } : visita} capitulo={CAPITULO} mesas={DETETIVES} provas={PROVAS} exemplo />
       </div>
     </div>
   );

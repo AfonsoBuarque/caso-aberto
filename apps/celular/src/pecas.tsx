@@ -80,8 +80,9 @@ const TRACOS = [
   "M24 9a10 10 0 110 20 10 10 0 010-20zM31 27l10 12",
 ];
 /** Imagem da pista; sem arquivo, um desenho neutro que não quer dizer nada sobre ela. */
-export function Imagem({ p, tamanho }: { p: { id: string; imagem?: string }; tamanho: string }) {
-  if (p.imagem) return <img src={p.imagem} alt="" className={`${tamanho} shrink-0 bg-img object-cover`} />;
+export function Imagem({ p, tamanho, retrato }: { p: { id: string; imagem?: string }; tamanho: string; retrato?: boolean }) {
+  // Retrato de pessoa: corta por cima, para o rosto não sumir.
+  if (p.imagem) return <img src={p.imagem} alt="" className={`${tamanho} shrink-0 bg-img object-cover ${retrato ? "object-top" : ""}`} />;
   const n = [...p.id].reduce((s, c) => s + c.charCodeAt(0), 0) % TRACOS.length;
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" className={`${tamanho} shrink-0 bg-img p-2`} fill="none" stroke="#22384b" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">

@@ -276,7 +276,7 @@ function FichaDoCaso({ v }: { v: VisaoCelular }) {
         <Secao key={t} titulo={t}>
           {l.map((o) => (
             <div key={o.id} className="faixa mb-1.5 flex items-center gap-3">
-              {o.imagem && <Imagem p={o} tamanho="size-14" />}
+              {o.imagem && <Imagem p={o} tamanho="size-14" retrato={t === "Suspeitos"} />}
               <div><b className="d text-[24px]">{semExemplo(o.nome)}</b>{o.descricao && <p className="text-[16px] leading-snug text-sub">{semExemplo(o.descricao)}</p>}</div>
             </div>
           ))}
