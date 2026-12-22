@@ -1,5 +1,5 @@
 // Relógio e passagem de fase. O fim oficial está em rodada.termina_em, no banco.
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, notInArray } from "drizzle-orm";
 import { esquema as t } from "../db/index.ts";
 import type { Ctx } from "./contexto.ts";
 import { aoMudarDeFase, aoRetomar } from "./delegado.ts";
@@ -9,6 +9,7 @@ import { recarregar } from "./contexto.ts";
 import { abreDestaque } from "./destaque.ts";
 import { gravarPontos } from "./revelacao.ts";
 import { aoEntrarNaVisita, limparVisita } from "./visita.ts";
+import { abrirNoFim, conteudoTrancado } from "./senha.ts";
 
 export type MotivoFim = "tempo" | "todos_prontos" | "todos_acusaram" | "todos_votaram" | "sem_votantes" | "comecou";
 
@@ -18,6 +19,8 @@ export async function avancarFase(ctx: Ctx, motivo: MotivoFim, casosDir: string)
   const atual = rodadaAtual(ctx.e);
   if (atual) await tx.update(t.rodada).set({ terminouEm: agora, motivoFim: motivo }).where(eq(t.rodada.id, atual.id));
   await recarregar(ctx); // os dossiês da rodada que acabou já contam nos pontos
+  // Aparelho que ninguém abriu: o conteúdo chega assim mesmo ao fim do capítulo.
+  if (atual?.fase === "rodada" && atual.numero) await abrirNoFim(ctx, atual.numero);
 
   // Regras v3, seção 3: a equipe dividida ganha mais uma tentativa, uma vez só.
   if (atual?.fase === "acusacao" && tentativaAtual(ctx.e) < ACUSACAO.tentativas && acusacaoDividida(ctx.e)) {
@@ -55,10 +58,19 @@ export async function avancarFase(ctx: Ctx, motivo: MotivoFim, casosDir: string)
     });
   }
   if (n) {
+    // O que está dentro do aparelho espera a senha (senha.ts).
+    const trancadas = fase === "rodada" ? conteudoTrancado(ctx.c, n) : [];
     await tx
       .update(t.evidenciaEntregue)
       .set({ liberadaEm: agora })
-      .where(and(eq(t.evidenciaEntregue.partidaId, partidaId), eq(t.evidenciaEntregue.rodada, n)));
+      .where(
+        and(
+          eq(t.evidenciaEntregue.partidaId, partidaId),
+          eq(t.evidenciaEntregue.rodada, n),
+          isNull(t.evidenciaEntregue.liberadaEm),
+          ...(trancadas.length ? [notInArray(t.evidenciaEntregue.evidenciaId, trancadas)] : []),
+        ),
+      );
   }
   await limparVotos(ctx);
   await limparVisita(ctx);

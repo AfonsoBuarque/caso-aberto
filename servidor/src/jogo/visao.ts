@@ -21,6 +21,7 @@ import type { EnderecoQr } from "../endereco.ts";
 import { cuidaDe, visaoCuidados } from "./cuidador.ts";
 import { anfitriaoId, dossies, falaNaTela, lacrou, rodadaAtual, rodadasLiberadas, tentativaAtual, votosNecessarios, type Estado } from "./estado.ts";
 import { minhaPasta } from "./pasta.ts";
+import { trancada, visaoAparelho } from "./senha.ts";
 import { meuDestaque, visaoDestaque } from "./destaque.ts";
 import { lembrancaDoCaso, lembrancasNoArquivo, visaoVisita } from "./visita.ts";
 
@@ -136,7 +137,7 @@ function comum(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao 
   }));
 
   const comuns = Object.entries(caso.evidencias)
-    .filter(([, ev]) => ev.tipo === "comum" && ev.rodada <= liberadas)
+    .filter(([id, ev]) => ev.tipo === "comum" && ev.rodada <= liberadas && !trancada(c, e, id))
     .map(([id]) => pista(c, id));
 
   const arquivoPistas = e.entregues
@@ -205,6 +206,7 @@ function comum(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao 
       travado: p.fase !== "rodada" || p.pausa === "guardada",
     },
     visita: visaoVisita(c, e, agora, (rel) => midia(c, rel)),
+    aparelho: visaoAparelho(c, e, agora, (rel) => midia(c, rel)),
     delegado: delegadoNaTela(c, e, agora),
     revelacao: p.fase === "revelacao" || p.fase === "destaque" || p.fase === "encerrada" ? revelacao : null,
     destaque: visaoDestaque(e, agora),

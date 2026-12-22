@@ -391,6 +391,28 @@ export const visitaVoto = pgTable(
   (t) => [primaryKey({ columns: [t.partidaId, t.detetiveId, t.assunto] })],
 );
 
+// Capítulo do tipo "aparelho": cada senha tentada, cada dica e a abertura no fim do capítulo.
+// `normal` (sem acento, espaço, pontuação, minúsculas) impede repetir a mesma senha no capítulo.
+// Os votos da dica usam visita_voto, com o assunto "senha_dica:<capítulo>".
+export const senhaAcao = pgTable(
+  "senha_acao",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    rodada: integer("rodada").notNull(),
+    tipo: text("tipo", { enum: ["tentar", "dica", "fim"] }).notNull(),
+    detetiveId: uuid("detetive_id").references(() => detetive.id, { onDelete: "cascade" }),
+    palpite: text("palpite"),
+    normal: text("normal"),
+    certa: boolean("certa"),
+    em: agora("em"),
+  },
+  (t) => [
+    index("senha_acao_partida").on(t.partidaId),
+    uniqueIndex("senha_acao_palpite").on(t.partidaId, t.rodada, t.normal).where(sql`${t.normal} is not null`),
+  ],
+);
+
 // Destaque da equipe: um voto por detetive, definitivo. alvo nulo = absteve. Nunca vai às telas;
 // só o resultado (quem chegou ao topo com DESTAQUE.minVotos), sem contagem.
 export const destaqueVoto = pgTable("destaque_voto", {
@@ -401,6 +423,7 @@ export const destaqueVoto = pgTable("destaque_voto", {
 });
 
 export type Partida = typeof partida.$inferSelect;
+export type SenhaAcao = typeof senhaAcao.$inferSelect;
 export type Detetive = typeof detetive.$inferSelect;
 export type Aparelho = typeof aparelho.$inferSelect;
 export type Rodada = typeof rodada.$inferSelect;

@@ -92,6 +92,19 @@ export const visitaSchema = z.object({
   lembrancas: z.array(lembrancaSchema).min(1),
 });
 
+// Capítulo do tipo "aparelho" (regras v3, seção 1): o conteúdo fica trancado até alguém acertar a senha
+// (em segredo.json, `aparelhos`) ou até o grupo pedir uma dica a mais do que há.
+export const aparelhoSchema = z.object({
+  nome: texto,
+  imagem: midia,
+  // Texto da tela de bloqueio, ex.: "Digite a senha". Não pode entregar a senha.
+  tela: texto.optional(),
+  // Na ordem. Pedir uma dica a mais do que há abre o aparelho.
+  dicas: z.array(texto).min(1).max(3),
+  // Evidências deste capítulo que só aparecem com o aparelho aberto.
+  conteudo: z.array(idEvidencia).min(1),
+});
+
 export const rodadaSchema = z
   .object({
     numero: numeroRodada,
@@ -99,16 +112,20 @@ export const rodadaSchema = z
     texto: texto.optional(),
     // "No capítulo anterior": texto fixo para quem volta outro dia. Não cita pista, suspeito nem hora.
     anterior: texto.optional(),
-    // Livre: "investigacao", "visita", "aparelho", "interrogatorio", "decisao"... Só "visita" muda as regras hoje; os outros jogam como investigação.
+    // Livre: "investigacao", "visita", "aparelho", "interrogatorio", "decisao"... "visita" e "aparelho" (com o bloco)
+    // mudam as regras; os outros jogam como investigação.
     tipo: z.string().regex(/^[a-z0-9_-]+$/).max(24).default("investigacao"),
     visita: visitaSchema.optional(),
+    aparelho: aparelhoSchema.optional(),
   })
-  .refine((r) => (r.tipo === "visita") === !!r.visita, "capítulo do tipo visita precisa do bloco 'visita', e só ele");
+  .refine((r) => (r.tipo === "visita") === !!r.visita, "capítulo do tipo visita precisa do bloco 'visita', e só ele")
+  .refine((r) => !r.aparelho || r.tipo === "aparelho", "o bloco 'aparelho' só vale em capítulo do tipo aparelho");
 
 // Pasta de revisão individual (regras v3, seção 3). Só as perguntas: o que vale como prova fica no segredo.
 // Aparece no capítulo `capitulo` e fica até a acusação. Cada um registra uma vez: perguntas.length - 1 respostas no mínimo.
 export const idPergunta = z.string().regex(/^[a-z0-9_-]+$/).max(24);
 export const revisaoSchema = z.object({
+  /** A pasta aparece neste capítulo. */
   capitulo: numeroRodada,
   /** O registro individual só abre neste capítulo (padrão: `capitulo`). Impede fechar a pasta cedo demais. */
   registro_desde: numeroRodada.optional(),
@@ -156,6 +173,15 @@ export const casoSchema = z
     }
     const porPista = c.delegado.falas.filter((f) => f.pista).map((f) => f.pista);
     if (new Set(porPista).size !== porPista.length) erro("cada pista tem no máximo uma fala do delegado");
+    const trancadas = new Set<string>();
+    for (const r of c.rodadas) {
+      for (const id of r.aparelho?.conteudo ?? []) {
+        if (!c.evidencias[id]) erro(`aparelho do capítulo ${r.numero}: pista ${id} não existe`);
+        else if (c.evidencias[id].rodada !== r.numero) erro(`aparelho do capítulo ${r.numero}: ${id} precisa ser do capítulo ${r.numero}`);
+        if (trancadas.has(id)) erro(`${id} está em dois aparelhos`);
+        trancadas.add(id);
+      }
+    }
     const lembrancas = new Set<string>();
     c.rodadas.forEach((r, i) => {
       if (!r.visita) return;
@@ -189,6 +215,8 @@ export const segredoSchema = z.object({
       perguntas: z.array(z.object({ id: idPergunta, aceita: z.array(z.array(idEvidencia).min(1)).min(1), explicacao: texto.optional() })).min(2),
     })
     .optional(),
+  // Senhas dos capítulos do tipo "aparelho". Comparação sem maiúsculas, acentos, espaços nem pontuação.
+  aparelhos: z.array(z.object({ capitulo: numeroRodada, senhas: z.array(z.string().trim().min(1).max(40)).min(1) })).optional(),
 });
 
 // grupos["3"] = 3 cadeiras; cada cadeira = uma lista por rodada: [rodada1[], rodada2[], ...]. Cadeira = ordem de entrada.
@@ -200,6 +228,7 @@ export const distribuicaoSchema = z.object({
 export type Caso = z.infer<typeof casoSchema>;
 export type Rodada = z.infer<typeof rodadaSchema>;
 export type Visita = z.infer<typeof visitaSchema>;
+export type Aparelho = z.infer<typeof aparelhoSchema>;
 export type Lembranca = z.infer<typeof lembrancaSchema>;
 export type Evidencia = z.infer<typeof evidenciaSchema>;
 export type FalaDelegado = z.infer<typeof falaDelegadoSchema>;

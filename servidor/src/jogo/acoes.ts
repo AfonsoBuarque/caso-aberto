@@ -10,6 +10,7 @@ import { ErroJogo, quem, quemAtivo, recarregar, type Ctx } from "./contexto.ts";
 import { comentarPista } from "./delegado.ts";
 import { cuidaDe, pistasGuardadas, voltou } from "./cuidador.ts";
 import { anfitriaoId, ativos, presentes, rodadaAtual, rodadasLiberadas, tentativaAtual, todosDecidiram, votosNecessarios, type Estado } from "./estado.ts";
+import { aparelhoFechado, trancada } from "./senha.ts";
 import { avancarFase, guardar, retomar } from "./fases.ts";
 import { proximaOrdem } from "./promocao.ts";
 import { versoesDe, visitaTerminada } from "./visita.ts";
@@ -97,6 +98,7 @@ export async function marcarPronto(ctx: Ctx, detetiveId: string, casosDir: strin
   const vale = !!r && (r.fase === "rodada" || (r.duracaoMs === null && r.fase !== "acusacao" && r.fase !== "destaque"));
   if (!vale) throw new ErroJogo("fase_errada");
   if (!visitaTerminada(ctx)) throw new ErroJogo("visita_aberta");
+  if (aparelhoFechado(ctx.c, ctx.e)) throw new ErroJogo("aparelho_fechado");
   await ctx.tx
     .insert(t.pronto)
     .values({ rodadaId: r.id, detetiveId: d.id, partidaId: ctx.e.partida.id, em: ctx.agora })
@@ -176,7 +178,7 @@ export function podeVer(c: CasoCarregado, e: Estado, d: Detetive, item: string, 
   return (
     versoesDe(c, e, item).length > 0 ||
     (ev?.tipo === "comum"
-      ? ev.rodada <= rodadasLiberadas(e.partida, c.caso.rodadas.length)
+      ? ev.rodada <= rodadasLiberadas(e.partida, c.caso.rodadas.length) && !trancada(c, e, item)
       : !!entregue && (!!entregue.compartilhadaEm || (minha(entregue.detentorId) && !!entregue.liberadaEm)))
   );
 }

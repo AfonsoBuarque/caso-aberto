@@ -313,6 +313,15 @@ Regras em `docs/REGRAS-v3-proposta.md`, seção 4. Constantes em `compartilhado/
 3. Quem lacrou na 1ª começa da própria acusação (`eu.acusacao` preenchida, `lacrada: true`, `confirmada: false`) e lacra de novo. Quem lacrou e saiu fica com a da 1ª e não trava a 2ª.
 4. Vale a acusação da tentativa mais nova em que a mesa lacrou. Todo lacre confirmado (das duas) é registro de promoção.
 
+**Capítulo "aparelho" e senha** (`servidor/src/jogo/senha.ts`, migração `0006`):
+1. Formato no caso: na rodada de `tipo: "aparelho"`, bloco `aparelho { nome, imagem?, tela?, dicas [1 a 3 textos], conteudo [ids do mesmo capítulo] }`. Em `segredo.json`: `aparelhos [{ capitulo, senhas [..] }]`. Capítulo "aparelho" sem bloco segue como investigação.
+2. Enquanto fechado, o que está em `conteudo` não chega: comum fica fora de `comuns`, do mural e da visita; pessoal fica sem `liberada_em`. "Pronto" responde `aparelho_fechado`.
+3. `senha:tentar { palpite }` (resposta `{ certa }`): comparação sem maiúsculas, acentos, espaços nem pontuação. Recusas: `sem_aparelho` (não há ou já abriu), `senha_invalida`, `senha_repetida`. Quem confere é `segredo/index.ts` (`senhaCerta`, só sim ou não); a senha nunca vai para uma tela.
+4. `senha:pedir_dica { quero }`: só depois de `SENHA.erradasParaDica` (3) senhas erradas diferentes (`dica_senha_fechada`); vale com metade dos presentes. A dica a mais do que há abre o aparelho ("a segunda dica abre").
+5. Abre por senha certa, pela dica a mais ou no fim do capítulo (linha `fim`): o conteúdo é liberado na hora.
+6. Tabela `senha_acao` (`rodada`, `tipo` tentar/dica/fim, `detetive_id`, `palpite`, `normal`, `certa`, `em`; único `(partida, rodada, normal)`). Votos da dica em `visita_voto` (assunto `senha_dica:N`).
+7. Visão igual na TV e no celular: `aparelho { nome, imagem?, tela?, aberto, abriu { como, mesa }, erradas [{ palpite, mesa }], dica { liberada, textos, abreNaProxima, mesas, precisa } }`, só no capítulo do aparelho. Avisos `senha_errada`, `senha_votou`, `senha_dica`, `aparelho_aberto`.
+
 **Cuidador** (`servidor/src/jogo/cuidador.ts`): mesa ativa sem sinal há mais de `PRESENCA.esperaSemSinalS` é ausente. Na rodada e na acusação, `cuidador:propor { ausente, cuidador }` e `cuidador:votar { ausente, quero }`; mais da metade dos presentes decide. Quem cuida vê as pistas do ausente em `eu.cuido [{ mesa, pistas }]` e pode compartilhá-las; elas contam como guardadas dele (trava 3). Quem volta retoma tudo, o cuidado some e `eu.pistas[].compartilhadaPor` mostra a mesa de quem compartilhou. Tabela `cuidado` (PK `partida_id, ausente_id`). Visão igual para todos: `cuidados [{ ausente, cuidador, proposta { cuidador, mesas, precisa } }]`; aviso `cuidado_mudou`.
 
 **Relógio e presença:** quando vence a espera de "sem sinal" de alguém, o relógio do servidor manda a visão de novo (votantes do destaque, contas de voto e cuidados mudam sem ninguém tocar em nada).
@@ -346,7 +355,8 @@ Ainda falta: a **pasta coletiva na TV** e a revisão no cálculo de `final` (`re
 | `votacao:votar` | votação, escolha, quem recebe | |
 | `evidencia:compartilhar` | evidência | rodadas e acusação |
 | `evidencia:lembrete_responder` | sim ou não | v2, nos 2 minutos finais |
-| `senha:tentar` | palpite | rodada 2 |
+| `senha:tentar` | palpite | capítulo "aparelho" fechado; resposta `{ certa }` |
+| `senha:pedir_dica` | quero | capítulo "aparelho", depois de 3 senhas erradas |
 | `pergunta:escolher` | pergunta | rodada 3, na vez da mesa |
 | `tv:mostrar` | item do Arquivo | rodadas |
 | `mural:prender` | item | rodadas |

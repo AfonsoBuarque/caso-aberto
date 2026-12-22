@@ -19,6 +19,7 @@ export interface Estado {
   falas: E.DelegadoFala[];
   visitaAcoes: E.VisitaAcao[];
   visitaVotos: E.VisitaVoto[];
+  senhas: E.SenhaAcao[];
   destaqueVotos: E.DestaqueVoto[];
   revisoes: E.RevisaoRegistro[];
   cuidados: E.Cuidado[];
@@ -66,7 +67,8 @@ export async function carregar(db: Exec, partidaId: string, travar = false): Pro
   const destaqueVotos = await db.select().from(t.destaqueVoto).where(eq(t.destaqueVoto.partidaId, id));
   const revisoes = await db.select().from(t.revisaoRegistro).where(eq(t.revisaoRegistro.partidaId, id)).orderBy(asc(t.revisaoRegistro.ordem));
   const cuidados = await db.select().from(t.cuidado).where(eq(t.cuidado.partidaId, id));
-  return { partida, detetives, rodadas, prontos, votosPausa, entregues, cartoes, ligacoes, pedidos, acusacoes, pontuacoes, falas, visitaAcoes, visitaVotos, destaqueVotos, revisoes, cuidados };
+  const senhas = await db.select().from(t.senhaAcao).where(eq(t.senhaAcao.partidaId, id)).orderBy(asc(t.senhaAcao.em), asc(t.senhaAcao.id));
+  return { partida, detetives, rodadas, prontos, votosPausa, entregues, cartoes, ligacoes, pedidos, acusacoes, pontuacoes, falas, visitaAcoes, visitaVotos, destaqueVotos, revisoes, cuidados, senhas };
 }
 
 // ---------- Ajudantes de leitura ----------

@@ -81,6 +81,8 @@ export const pedidos = {
   // vale com mais da metade dos presentes. Proposta nova troca a que está aberta. Quem volta retoma as pistas.
   "cuidador:propor": z.object({ ...base, ausente: z.number().int().min(1).max(8), cuidador: z.number().int().min(1).max(8) }),
   "cuidador:votar": z.object({ ...base, ausente: z.number().int().min(1).max(8), quero: z.boolean().default(true) }),
+  "senha:tentar": z.object({ ...base, palpite: z.string().trim().min(1).max(40) }),
+  "senha:pedir_dica": z.object({ ...base, quero: z.boolean().default(true) }),
   // Destaque da equipe (fase "destaque"). `mesa` de quem recebe o voto; null = abster. Definitivo:
   // votar de novo dá "voto_registrado". O celular mostra "Voto registrado" igual nos dois casos.
   "destaque:votar": z.object({ ...base, mesa: z.number().int().min(1).nullable() }),
@@ -137,6 +139,9 @@ export interface EventosDoCliente {
   "revisao:registrar": (d: Pedido<"revisao:registrar">, ack: Ack) => void;
   "cuidador:propor": (d: Pedido<"cuidador:propor">, ack: Ack) => void;
   "cuidador:votar": (d: Pedido<"cuidador:votar">, ack: Ack) => void;
+  /** Resposta traz `certa`. */
+  "senha:tentar": (d: Pedido<"senha:tentar">, ack: Ack<{ certa: boolean }>) => void;
+  "senha:pedir_dica": (d: Pedido<"senha:pedir_dica">, ack: Ack) => void;
   "destaque:votar": (d: Pedido<"destaque:votar">, ack: Ack) => void;
   "anotacoes:salvar": (d: Pedido<"anotacoes:salvar">, ack: Ack) => void;
   "estado:pedir": (d: Pedido<"estado:pedir">, ack: Ack) => void;
@@ -169,7 +174,15 @@ export type TipoAviso =
   /** mesa: de quem é a vez agora. */
   | "visita_vez"
   /** Mudou algum voto da visita. */
-  | "visita_votou";
+  | "visita_votou"
+  /** mesa: quem errou a senha. dados: { palpite }. */
+  | "senha_errada"
+  /** mesa: quem votou. dados: { quero }. */
+  | "senha_votou"
+  /** Saiu uma dica da senha. dados: { numero }. */
+  | "senha_dica"
+  /** dados: { como: "senha" | "dica" | "fim" }; mesa: quem acertou. */
+  | "aparelho_aberto";
 
 export interface Aviso {
   seq: number;
@@ -248,6 +261,11 @@ export const ERROS = {
   sem_contestacoes: "As contestações desta visita acabaram.",
   sem_proposta: "Não há contestação em votação.",
   visita_aberta: "Ainda há lembranças para abrir.",
+  sem_aparelho: "Não há aparelho trancado agora.",
+  aparelho_fechado: "Primeiro abram o aparelho.",
+  senha_invalida: "Use letras ou números.",
+  senha_repetida: "Essa senha já foi tentada.",
+  dica_senha_fechada: "A dica aparece depois de 3 senhas erradas diferentes.",
   acusacao_incompleta: "Marque suspeito, arma e local antes de confirmar.",
   acusacao_lacrada: "Sua acusação já está lacrada.",
   pasta_fechada: "A pasta de revisão não está aberta agora.",

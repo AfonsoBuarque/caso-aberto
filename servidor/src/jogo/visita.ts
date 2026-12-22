@@ -10,6 +10,7 @@ import { esquema as t } from "../db/index.ts";
 import type { Detetive, VisitaAcao } from "../db/esquema.ts";
 import { compartilhar } from "./acoes.ts";
 import { ErroJogo, quemAtivo, recarregar, type Ctx } from "./contexto.ts";
+import { trancada } from "./senha.ts";
 import { ativos, maisDaMetade, metade, presentes, rodadasLiberadas, visitaAtual, type Estado } from "./estado.ts";
 
 // ---------- Leitura ----------
@@ -190,7 +191,7 @@ function lembranca(v: Visita, id: string) {
 async function provaNaMao(ctx: Ctx, d: Detetive, item: string) {
   const ev = Object.hasOwn(ctx.c.caso.evidencias, item) ? ctx.c.caso.evidencias[item] : undefined;
   if (ev?.tipo === "comum") {
-    if (ev.rodada > rodadasLiberadas(ctx.e.partida, ctx.c.caso.rodadas.length)) throw new ErroJogo("prova_indisponivel");
+    if (ev.rodada > rodadasLiberadas(ctx.e.partida, ctx.c.caso.rodadas.length) || trancada(ctx.c, ctx.e, item)) throw new ErroJogo("prova_indisponivel");
     return;
   }
   const p = ctx.e.entregues.find((x) => x.evidenciaId === item);

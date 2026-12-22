@@ -16,10 +16,12 @@ import type { Config } from "./config.ts";
 import { esquema as t } from "./db/index.ts";
 import type { Aparelho, Detetive } from "./db/esquema.ts";
 import { enderecoDaSala } from "./endereco.ts";
+import { senhaCerta } from "./segredo/index.ts";
 import * as acoes from "./jogo/acoes.ts";
 import * as cuidador from "./jogo/cuidador.ts";
 import * as destaque from "./jogo/destaque.ts";
 import * as pasta from "./jogo/pasta.ts";
+import * as senha from "./jogo/senha.ts";
 import * as visita from "./jogo/visita.ts";
 import { ErroJogo, recarregar, type Ctx } from "./jogo/contexto.ts";
 import type { Motor, Saida, Sala } from "./jogo/motor.ts";
@@ -370,6 +372,9 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
         const d = dados as Dados<"cuidador:votar">;
         return cuidador.votar(c, eu, d.ausente, d.quero);
       },
+      "senha:tentar": (c) =>
+        senha.tentar(c, eu, (dados as Dados<"senha:tentar">).palpite, (n, normal) => senhaCerta(cfg.casosDir, c.e.partida.casoId, n, normal)),
+      "senha:pedir_dica": (c) => senha.pedirDica(c, eu, (dados as Dados<"senha:pedir_dica">).quero),
       "destaque:votar": (c) => destaque.votar(c, eu, (dados as Dados<"destaque:votar">).mesa, (x) => acoes.avancarSeTodosDecidiram(x, cfg.casosDir)),
     };
     const { seq, resultado } = await motor.jogar(s, { tipo: nome, autorId: eu, aparelhoId, idCliente, dados }, (c) => {

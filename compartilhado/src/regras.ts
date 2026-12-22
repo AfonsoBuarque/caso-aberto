@@ -51,6 +51,12 @@ export const VISITA = {
   lembrandoS: 3,
 } as const;
 
+// Capítulo do tipo "aparelho" (regras v3, seção 1, e revisão L1): a mesma regra da visita.
+export const SENHA = {
+  // Senhas erradas diferentes até aparecer "Pedir dica".
+  erradasParaDica: 3,
+} as const;
+
 /** Por que o detetive acha que a prova ajuda. Só para a conversa: não muda o resultado. */
 export const MOTIVOS_VISITA = ["hora", "objeto", "lugar", "pessoa"] as const;
 export type MotivoVisita = (typeof MOTIVOS_VISITA)[number];

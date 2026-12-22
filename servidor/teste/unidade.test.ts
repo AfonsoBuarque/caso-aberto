@@ -22,7 +22,7 @@ test("conectado sem acusar conta como erro; sem sinal e sem acusar fica fora", (
   expect(pontuar([mesa("a"), mesa("b", { ...nada, comSinal: false })], solucao).casoResolvido).toBe(true);
 });
 
-test("só a revelação lê o segredo, e as telas nunca", async () => {
+test("só a revelação lê o segredo (e a senha só diz sim ou não), e as telas nunca", async () => {
   const raiz = fileURLToPath(new URL("../../", import.meta.url));
   const quem: string[] = [];
   for (const pasta of ["servidor/src", "compartilhado/src", "apps"]) {
@@ -31,5 +31,8 @@ test("só a revelação lê o segredo, e as telas nunca", async () => {
       if (/from\s+["'][^"']*segredo\//.test(await readFile(`${raiz}${pasta}/${f}`, "utf8"))) quem.push(`${pasta}/${f}`);
     }
   }
-  expect(quem).toEqual(["servidor/src/jogo/revelacao.ts"]);
+  // tempo-real só confere a senha do aparelho: recebe sim ou não, nunca a senha nem a solução.
+  expect(quem.sort()).toEqual(["servidor/src/jogo/revelacao.ts", "servidor/src/tempo-real.ts"]);
+  const tr = await readFile(`${raiz}servidor/src/tempo-real.ts`, "utf8");
+  expect(tr.match(/import[^;]*segredo\/[^;]*;/g)).toEqual(['import { senhaCerta } from "./segredo/index.ts";']);
 });

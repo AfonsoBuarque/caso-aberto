@@ -257,6 +257,23 @@ export interface LembrancaNoArquivo {
   versoes: VersaoLembranca[];
 }
 
+/**
+ * Capítulo do tipo "aparelho": o conteúdo fica trancado até a senha certa ou a última dica.
+ * Igual na TV e nos celulares; a senha nunca sai do servidor.
+ */
+export interface VisaoAparelho {
+  nome: string;
+  imagem?: string;
+  tela?: string;
+  aberto: boolean;
+  /** Como abriu; `mesa` só quando foi senha. */
+  abriu: { como: "senha" | "dica" | "fim"; mesa: number | null } | null;
+  /** Senhas erradas já tentadas, na ordem (salvas na pausa). */
+  erradas: Array<{ palpite: string; mesa: number | null }>;
+  /** `liberada`: já dá para pedir. `textos`: as dicas que já saíram. `abreNaProxima`: a próxima dica abre o aparelho. */
+  dica: Votos & { liberada: boolean; textos: string[]; abreNaProxima: boolean };
+}
+
 export interface VisaoComum {
   seq: number;
   partida: {
@@ -289,6 +306,8 @@ export interface VisaoComum {
   mural: { cartoes: CartaoMural[]; ligacoes: LigacaoMural[]; pedidos: PedidoDesfazer[]; travado: boolean };
   /** Só durante um capítulo do tipo "visita". */
   visita: VisaoVisita | null;
+  /** Só durante um capítulo do tipo "aparelho" com bloco no caso. */
+  aparelho: VisaoAparelho | null;
   delegado: DelegadoNaTela | null;
   revelacao: Revelacao | null;
   destaque: VisaoDestaque | null;
