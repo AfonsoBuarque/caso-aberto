@@ -125,3 +125,28 @@ Cobrado: **138** (48 imagens + 90 checagens). Saldo: 2.778 → **2.640**. Gasto 
 | `arte/personagens/josue-damasceno/josue-hoje-base.png` | retoque no computador, sem custo: a mesma cicatriz, discreta, no mesmo lugar (a ficha pede nas duas idades) | 0 | não refeita (só a sobrancelha mudou; a original veio undetected) |
 
 Cobrado: **46**. Saldo: 2.640 → **2.594**. Gasto na leva: **924** de 1.277; restam **353** para o bloco (c). Recortes do rosto antes e depois em `Shared/caso-aberto/bloco-a/josue-*-rosto-antes-depois.png`.
+
+### Bloco (b): FINAL (aprovado pelo Afonso em 21/12)
+
+Sala do celular final: `arte/concept-delegacia/a-celular-v2.png`. As versões `a-celular.png`, `b-celular.png` e `c-celular.png` ficam só como histórico.
+
+### Bloco (c): conta antes de gerar (21/12, nada gasto)
+
+Saldo real na OpenArt: **2.594** (conferido). Teto: restam **353** de 1.277. Piso: 2.594 − 2.241 = **353**, o mesmo limite. Preços cotados hoje no `openart_model_cost` (GPT Image 2.5 Sunburst, 2k, média, 1 imagem).
+
+| ID | Gerar | Referências | Checagem (30) | Subtotal |
+|---|---|---|---|---|
+| FT01 hall 2026 | 10 | 0 | não | 10 |
+| FT02 crachá | 10 | 0 | sim | 40 |
+| FT03 hall 1998 | 10 | 0 | não | 10 |
+| FT04 festa 1998 | 32 | 4 (Breno, Raul, Caio, Norma de 1998) | sim | 62 |
+| FT05 câmera do presídio | 16 | 1 (Josué de hoje) | sim | 46 |
+| FT06 print do Papo | 10 | 0 | sim | 40 |
+| FT07 selfie da Norma | 16 | 1 (Norma de 2026) | sim | 46 |
+| FT08 Lívia e a chave | 16 | 1 (Lívia de 2026) | sim | 46 |
+| FT09 câmera de rua | 10 | 0 | sim | 40 |
+| FT10 balcão e rádio | 10 | 0 | não | 10 |
+| FT11 estúdio | 10 | 0 | sim | 40 |
+| **Total** | **150** | | **240** | **390** |
+
+390 passa 37 do que resta, e não sobra reserva para refazer. Aumentar o teto não resolve sozinho, porque o piso de 2.241 trava no mesmo ponto. Opções enviadas à Zelda; nada gerado até ela decidir.
