@@ -1,6 +1,6 @@
 # Voz do Delegado Chefe: proposta
 
-Proposta do Sonic, 21/12/2026, para a regra em `docs/DELEGADO-CHEFE.md`. Atualizada no mesmo dia com a **escolha da voz C pelo Afonso** (seção 3) e a conta fechada de voz do caso 1 (seção 6). Este arquivo não tem spoiler: não li `casos/`.
+Proposta do Sonic, 21/12/2026, para a regra em `docs/DELEGADO-CHEFE.md`. Atualizada no mesmo dia com a **escolha da voz C pelo Afonso** (seção 3) e a conta fechada de voz do caso 1 (seção 6). Este arquivo não tem spoiler. A lista final de falas, que tem spoiler, ficou em `casos/caso-01/audios/lista-de-falas.md`.
 
 **Em uma frase:** um homem de uns 58 anos, voz grave e um pouco rouca, fala seca e sem pressa, gravado com o modelo Eleven v4; a voz fechada do caso 1 custa 5.841 créditos na taxa medida e cabe no saldo de hoje, inclusive com a trilha e os efeitos.
 
@@ -89,6 +89,19 @@ A regra diz que ele fala "com a mesma confiança em todas as pistas". No som, is
 ## 6. Custo da voz do caso 1, com 7 capítulos
 
 Atualizado em 21/12/2026 com a conta fechada do Sherlock. A última correção, no mesmo dia, mudou a narração e várias falas do delegado: o total subiu 253 caracteres, de 14.348 para 14.601. Nada foi gerado e nada foi gasto.
+
+### Custo final (21/12/2026, roteiro fechado)
+
+Lista final: **99 falas**, 24 delas do Delegado (não 22: são 7 fixas e 17 comentários). Verificador OK. Saldo lido na API, só consulta: **28.056**. Nada foi gravado.
+
+| | Taxa medida (0,4) | Taxa cheia (1) |
+|---|---|---|
+| Só a voz (14.601 caracteres) | 5.841 | 14.601 |
+| Voz + trilha e efeitos (13.500) | 19.341 | 28.101 |
+| Voz + trilha + escolha das vozes novas (500 a 1.600) | 19.841 a 20.941 | 28.601 a 29.701 |
+| Contra o saldo de 28.056 | Sobram 7.115 a 8.215 | **Faltam 545 a 1.645** |
+
+Sem regravação. Na taxa cheia, a voz sozinha cabe; voz com trilha passa do saldo em 45 créditos antes mesmo da escolha das vozes.
 
 ### A taxa por caractere
 
