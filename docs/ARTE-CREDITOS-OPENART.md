@@ -116,3 +116,12 @@ Bases finais, nas duas idades: `breno-salgueiro/breno-{2026,1998}-base.png` (a v
 Na sala do celular, as sombras de chuva no canto de cima à esquerda pareciam linhas de letras borradas. Suavizei esse trecho no computador, sem custo. A checagem foi feita na imagem original da OpenArt; a suavização só apaga sombra.
 
 Cobrado: **138** (48 imagens + 90 checagens). Saldo: 2.778 → **2.640**. Gasto na leva: **878** de 1.277; restam **399** para o bloco (c). Piso de 2.241 respeitado.
+
+### Josué: cicatriz e idade (pedido do Salomão, 21/12)
+
+| Arquivo | Como | Créditos | Checagem de IP (30) |
+|---|---|---|---|
+| `arte/personagens/josue-damasceno/josue-1998-base.png` (v3) | edição a partir da v2: rosto de ~34 anos (sem rugas nem vincos) e cicatriz clara cortando a ponta de fora da sobrancelha esquerda dele | 16 | undetected |
+| `arte/personagens/josue-damasceno/josue-hoje-base.png` | retoque no computador, sem custo: a mesma cicatriz, discreta, no mesmo lugar (a ficha pede nas duas idades) | 0 | não refeita (só a sobrancelha mudou; a original veio undetected) |
+
+Cobrado: **46**. Saldo: 2.640 → **2.594**. Gasto na leva: **924** de 1.277; restam **353** para o bloco (c). Recortes do rosto antes e depois em `Shared/caso-aberto/bloco-a/josue-*-rosto-antes-depois.png`.
