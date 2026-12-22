@@ -173,7 +173,7 @@ export function montarJogo(caso, pasta) {
     _leia: "Gerado por casos/verificador/montar-jogo.mjs a partir de roteiro/distribuicao.json. Cadeira por cadeira, uma lista por capítulo. Só o servidor usa.",
     caso: dados.caso, grupos: Object.fromEntries(Object.entries(caso.distribuicao).map(([n, cadeiras]) => [n, cadeiras])),
   };
-  return { "caso.json": casoJson, "segredo.json": segredo, "distribuicao.json": distribuicao };
+  return { "caso.json": curvas(casoJson), "segredo.json": curvas(segredo), "distribuicao.json": distribuicao };
 }
 
 function montarVisita(dados, ids, bs, cfg) {
@@ -200,6 +200,19 @@ function montarVisita(dados, ids, bs, cfg) {
     }),
   };
 }
+
+// Aspas retas viram curvas nos textos que o jogador vê, em pares: abre “, fecha ”.
+// O roteiro continua com aspas retas, que é o que o verificador lê.
+export function aspasCurvas(t) {
+  if (!t.includes('"')) return t;
+  if ((t.match(/"/g).length % 2) !== 0) throw new Error(`aspas sem par: ${t.slice(0, 80)}`);
+  let abre = true;
+  return t.replace(/"/g, () => { const c = abre ? "\u201c" : "\u201d"; abre = !abre; return c; });
+}
+const curvas = (x) => typeof x === "string" ? aspasCurvas(x)
+  : Array.isArray(x) ? x.map(curvas)
+  : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, curvas(v)]))
+  : x;
 
 export const serializar = (obj) => JSON.stringify(obj, null, 1) + "\n";
 
