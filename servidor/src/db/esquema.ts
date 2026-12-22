@@ -129,7 +129,11 @@ export const rodada = pgTable(
     terminouEm: quando("terminou_em"),
     motivoFim: text("motivo_fim"),
   },
-  (t) => [uniqueIndex("rodada_fase").on(t.partidaId, t.fase, t.numero)],
+  // A acusação pode ter duas linhas (ACUSACAO.tentativas), ambas com número 0. Aberta, só uma linha por partida.
+  (t) => [
+    uniqueIndex("rodada_fase").on(t.partidaId, t.fase, t.numero).where(sql`${t.fase} <> 'acusacao'`),
+    uniqueIndex("rodada_aberta").on(t.partidaId).where(sql`${t.terminouEm} is null`),
+  ],
 );
 
 export const pronto = pgTable(
@@ -260,8 +264,10 @@ export const muralPedido = pgTable(
 export const acusacao = pgTable(
   "acusacao",
   {
-    detetiveId: uuid("detetive_id").primaryKey().references(() => detetive.id, { onDelete: "cascade" }),
+    detetiveId: uuid("detetive_id").notNull().references(() => detetive.id, { onDelete: "cascade" }),
     partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    // 2 só quando a primeira terminou dividida (ACUSACAO.tentativas). Vale a mais nova que acusou.
+    tentativa: smallint("tentativa").notNull().default(1),
     suspeito: text("suspeito"),
     arma: text("arma"),
     local: text("local"),
@@ -275,7 +281,38 @@ export const acusacao = pgTable(
     ordem: integer("ordem"),
     pistasGuardadas: smallint("pistas_guardadas"),
   },
-  (t) => [uniqueIndex("acusacao_ordem").on(t.partidaId, t.ordem)],
+  (t) => [primaryKey({ columns: [t.detetiveId, t.tentativa] }), uniqueIndex("acusacao_ordem").on(t.partidaId, t.ordem)],
+);
+
+// Pasta de revisão individual (regras v3, seção 3): um registro por detetive, definitivo. `respostas`:
+// [{ pergunta, provas }]. Ordem e pistas guardadas como no lacre da acusação; nada disso vai às telas antes da revelação.
+export const revisaoRegistro = pgTable(
+  "revisao_registro",
+  {
+    detetiveId: uuid("detetive_id").primaryKey().references(() => detetive.id, { onDelete: "cascade" }),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    respostas: jsonb("respostas").$type<Array<{ pergunta: string; provas: string[] }>>().notNull(),
+    ordem: integer("ordem").notNull(),
+    registradaEm: agora("registrada_em"),
+    pistasGuardadas: smallint("pistas_guardadas").notNull(),
+  },
+  (t) => [uniqueIndex("revisao_registro_ordem").on(t.partidaId, t.ordem)],
+);
+
+// Cuidador das pistas de quem ficou sem sinal (regras v3, seção 1). Uma linha por ausente; some quando ele volta.
+// `cuidadorId` nulo: ainda sem cuidador. `propostoId` e `votos`: votação aberta (mais da metade dos presentes).
+export const cuidado = pgTable(
+  "cuidado",
+  {
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    ausenteId: uuid("ausente_id").notNull().references(() => detetive.id, { onDelete: "cascade" }),
+    cuidadorId: uuid("cuidador_id").references(() => detetive.id, { onDelete: "cascade" }),
+    cuidaDesde: quando("cuida_desde"),
+    propostoId: uuid("proposto_id").references(() => detetive.id, { onDelete: "cascade" }),
+    votos: uuid("votos").array().notNull().default(sql`'{}'::uuid[]`),
+    propostoEm: quando("proposto_em"),
+  },
+  (t) => [primaryKey({ columns: [t.partidaId, t.ausenteId] })],
 );
 
 // Criada só no início da revelação.
@@ -379,3 +416,5 @@ export type DelegadoFala = typeof delegadoFala.$inferSelect;
 export type VisitaAcao = typeof visitaAcao.$inferSelect;
 export type VisitaVoto = typeof visitaVoto.$inferSelect;
 export type DestaqueVoto = typeof destaqueVoto.$inferSelect;
+export type RevisaoRegistro = typeof revisaoRegistro.$inferSelect;
+export type Cuidado = typeof cuidado.$inferSelect;

@@ -70,7 +70,14 @@ export const LIXEIRA = { dias: 7 } as const;
  * - semPistaGuardada: quem lacra com pista pessoal guardada não concorre.
  * - soComCasoResolvido: num final parcial ninguém é promovido; a TV só diz quem acertou.
  */
-export const PROMOCAO = { janelaS: 12, minProvasAcusacao: 1, semPistaGuardada: true, soComCasoResolvido: true } as const;
+export const PROMOCAO = { janelaS: 12, minProvasAcusacao: 1, semPistaGuardada: true, soComCasoResolvido: true, errosPasta: 1 } as const;
+// errosPasta: respostas erradas que a pasta individual aceita e ainda conta como certa (com `basta` certas).
+
+/**
+ * Acusação (regras v3, seção 3). Se nenhuma combinação igual passa da metade de quem conta, a TV diz
+ * "a equipe está dividida" e abre mais uma tentativa, uma vez só. Quem lacrou na primeira e saiu fica com ela.
+ */
+export const ACUSACAO = { tentativas: 2 } as const;
 export const OBJETIVOS = ["revisao", "acusacao"] as const;
 export type Objetivo = (typeof OBJETIVOS)[number];
 

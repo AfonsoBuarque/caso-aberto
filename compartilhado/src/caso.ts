@@ -105,6 +105,14 @@ export const rodadaSchema = z
   })
   .refine((r) => (r.tipo === "visita") === !!r.visita, "capítulo do tipo visita precisa do bloco 'visita', e só ele");
 
+// Pasta de revisão individual (regras v3, seção 3). Só as perguntas: o que vale como prova fica no segredo.
+// Aparece no capítulo `capitulo` e fica até a acusação. Cada um registra uma vez: perguntas.length - 1 respostas no mínimo.
+export const idPergunta = z.string().regex(/^[a-z0-9_-]+$/).max(24);
+export const revisaoSchema = z.object({
+  capitulo: numeroRodada,
+  perguntas: z.array(z.object({ id: idPergunta, pergunta: texto })).min(2).max(5),
+});
+
 export const casoSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
@@ -120,10 +128,13 @@ export const casoSchema = z
     duracoes_s: duracoesSchema.optional(),
     evidencias: z.record(idEvidencia, evidenciaSchema),
     delegado: z.object({ nome: texto, imagem: midia, falas: z.array(falaDelegadoSchema) }),
+    revisao: revisaoSchema.optional(),
   })
   .superRefine((c, ctx) => {
     const erro = (message: string) => ctx.addIssue({ code: "custom", message });
     const n = c.rodadas.length;
+    if (c.revisao && c.revisao.capitulo > n) erro(`revisao: capítulo ${c.revisao.capitulo} não existe neste caso`);
+    if (c.revisao && new Set(c.revisao.perguntas.map((q) => q.id)).size !== c.revisao.perguntas.length) erro("revisao: pergunta repetida");
     c.rodadas.forEach((r, i) => r.numero !== i + 1 && erro(`rodada ${i + 1} fora de ordem`));
     if (c.duracoes_s && c.duracoes_s.rodadas.length !== n) erro("duracoes_s.rodadas precisa de um tempo por rodada");
     for (const [id, e] of Object.entries(c.evidencias)) {
@@ -165,6 +176,15 @@ export const segredoSchema = z.object({
     provas: z.array(z.object({ item: z.enum(["suspeito", "arma", "local"]), pistas: z.array(idEvidencia).min(1), explicacao: texto })),
     pistas_falsas: z.array(z.object({ pista: idEvidencia, explicacao: texto })).default([]),
   }),
+  // Pasta de revisão: as mesmas perguntas de caso.json. `aceita`: conjuntos mínimos de ids (E.., P..); a resposta
+  // está certa se as provas anexadas contêm um conjunto inteiro e pelo menos uma comum. Lembrança (M..) nunca entra.
+  // `basta`: respostas certas para a pasta valer (o verificador pede perguntas - 1).
+  revisao: z
+    .object({
+      basta: z.number().int().min(1),
+      perguntas: z.array(z.object({ id: idPergunta, aceita: z.array(z.array(idEvidencia).min(1)).min(1), explicacao: texto.optional() })).min(2),
+    })
+    .optional(),
 });
 
 // grupos["3"] = 3 cadeiras; cada cadeira = uma lista por rodada: [rodada1[], rodada2[], ...]. Cadeira = ordem de entrada.
@@ -180,5 +200,6 @@ export type Lembranca = z.infer<typeof lembrancaSchema>;
 export type Evidencia = z.infer<typeof evidenciaSchema>;
 export type FalaDelegado = z.infer<typeof falaDelegadoSchema>;
 export type Segredo = z.infer<typeof segredoSchema>;
+export type RevisaoCaso = z.infer<typeof revisaoSchema>;
 export type Duracao = z.infer<typeof duracao>;
 export type Distribuicao = z.infer<typeof distribuicaoSchema>;

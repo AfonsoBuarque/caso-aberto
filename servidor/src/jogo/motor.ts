@@ -1,7 +1,7 @@
 // O motor de cada partida: uma fila (uma jogada por vez), a transação, o relógio e a volta depois de um reinício.
 // Ordem de toda jogada: valida → BEGIN → confere a regra → grava → COMMIT → só então atualiza a memória e repassa.
 import { and, desc, eq, exists, gt, inArray, isNull, lt, max, notInArray, or, sql } from "drizzle-orm";
-import { AVISO_FINAL_S, LIXEIRA, type Aviso, type PartidaNaLixeira, type PartidaSalva, type Revelacao, type VersaoRegras } from "@caso-aberto/compartilhado";
+import { AVISO_FINAL_S, ERROS, LIXEIRA, type Aviso, type PartidaNaLixeira, type PartidaSalva, type Revelacao, type VersaoRegras } from "@caso-aberto/compartilhado";
 import { carregarCaso, casoDaCopia, esquecerCasos, type CasoCarregado } from "../caso/carregar.ts";
 import type { Config } from "../config.ts";
 import { esquema as t, type Banco } from "../db/index.ts";
@@ -9,7 +9,7 @@ import type { Aparelho, Partida } from "../db/esquema.ts";
 import { codigoDaSala, tokenDeAparelho } from "./codigos.ts";
 import { ErroJogo, type Ctx } from "./contexto.ts";
 import { andarFila, proximaFalaEm } from "./delegado.ts";
-import { carregar, emAndamento, rodadaAtual, todosDecidiram, type Estado } from "./estado.ts";
+import { carregar, emAndamento, presentes, rodadaAtual, todosDecidiram, type Estado } from "./estado.ts";
 import { avancarSeTodosDecidiram } from "./acoes.ts";
 import { avancarFase, guardar, pausar, retomar } from "./fases.ts";
 import { semVotantes } from "./destaque.ts";
@@ -36,6 +36,8 @@ export interface Sala {
   tvForaDesde: number | null;
   avisouFinal: string | null;
   tiqueEmCurso: boolean;
+  /** Mesas presentes no último tique. Muda sozinha quando vence a espera de "sem sinal". */
+  presentesAntes?: string;
 }
 
 /** Como o motor fala com os aparelhos. Quem implementa é o src/tempo-real.ts. */
@@ -255,7 +257,7 @@ export class Motor {
     if (s && this.saida.ligados(s).tv) throw new ErroJogo("partida_em_uso");
     const apagar = () => this.db.update(t.partida).set({ apagadaEm: new Date() }).where(eq(t.partida.id, partidaId)).then(() => {});
     await (s ? this.gravarSolto(s, apagar) : apagar());
-    if (s) this.saida.encerrarSessoes(s, "Esta partida foi apagada.");
+    if (s) this.saida.encerrarSessoes(s, ERROS.partida_na_lixeira);
     this.salas.delete(partidaId);
     this.impedidas.delete(partidaId);
   }
@@ -462,6 +464,12 @@ export class Motor {
     }
     const proxima = proximaFalaEm(s);
     if (proxima !== null && proxima <= agora) await this.jogar(s, { tipo: "delegado:fila" }, andarFila);
+
+    // Venceu a espera de "sem sinal" de alguém: nada foi gravado, mas mudam os votantes do destaque,
+    // as contas dos votos e quem precisa de cuidador. Manda a visão de novo.
+    const chave = presentes(s.e, agora).map((d) => d.mesa).join(",");
+    if (s.presentesAntes !== undefined && s.presentesAntes !== chave) this.saida.repassar(s, [], false);
+    s.presentesAntes = chave;
 
     if (agora - (partida.ultimoPulsoEm?.getTime() ?? 0) >= this.cfg.pulsoMs) await this.gravarSolto(s, () => this.pulsar(s));
     if (agora - s.ultimoRelogio >= RELOGIO_MS) {

@@ -9,5 +9,13 @@
       { "item": "local", "pistas": ["E03", "P07", "P08"], "explicacao": "EXEMPLO. Cacos e terra na estufa; galpão trancado e biblioteca sem disparo do alarme." }
     ],
     "pistas_falsas": []
+  },
+  "revisao": {
+    "basta": 2,
+    "perguntas": [
+      { "id": "hora", "aceita": [["E01"]], "explicacao": "EXEMPLO. O laudo marca entre 21h e 22h." },
+      { "id": "marta", "aceita": [["E01", "P01"], ["E01", "P02"]], "explicacao": "EXEMPLO. Ônibus e mercado no centro, dentro do horário do laudo." },
+      { "id": "lia", "aceita": [["E01", "P03"], ["E01", "P04"]], "explicacao": "EXEMPLO. Chamada de vídeo e vizinha, em outra cidade, no horário do laudo." }
+    ]
   }
 }

@@ -20,6 +20,8 @@ export interface Estado {
   visitaAcoes: E.VisitaAcao[];
   visitaVotos: E.VisitaVoto[];
   destaqueVotos: E.DestaqueVoto[];
+  revisoes: E.RevisaoRegistro[];
+  cuidados: E.Cuidado[];
 }
 
 export async function carregar(db: Exec, partidaId: string, travar = false): Promise<Estado | null> {
@@ -62,7 +64,9 @@ export async function carregar(db: Exec, partidaId: string, travar = false): Pro
   const visitaAcoes = await db.select().from(t.visitaAcao).where(eq(t.visitaAcao.partidaId, id)).orderBy(asc(t.visitaAcao.mostradaEm));
   const visitaVotos = await db.select().from(t.visitaVoto).where(eq(t.visitaVoto.partidaId, id));
   const destaqueVotos = await db.select().from(t.destaqueVoto).where(eq(t.destaqueVoto.partidaId, id));
-  return { partida, detetives, rodadas, prontos, votosPausa, entregues, cartoes, ligacoes, pedidos, acusacoes, pontuacoes, falas, visitaAcoes, visitaVotos, destaqueVotos };
+  const revisoes = await db.select().from(t.revisaoRegistro).where(eq(t.revisaoRegistro.partidaId, id)).orderBy(asc(t.revisaoRegistro.ordem));
+  const cuidados = await db.select().from(t.cuidado).where(eq(t.cuidado.partidaId, id));
+  return { partida, detetives, rodadas, prontos, votosPausa, entregues, cartoes, ligacoes, pedidos, acusacoes, pontuacoes, falas, visitaAcoes, visitaVotos, destaqueVotos, revisoes, cuidados };
 }
 
 // ---------- Ajudantes de leitura ----------
@@ -131,9 +135,13 @@ export function todosDecidiram(e: Estado, agora: number): boolean {
   const rodada = r.fase === "rodada";
   if (!semLimite && !acusacao && !rodada) return false; // abertura e revelação com relógio
   const contam = semLimite ? presentes(e, agora) : ativos(e).filter((d) => d.comSinal || acusacao || e.partida.regras === "v1");
+  const tentativa = tentativaAtual(e);
   const decidiram = new Set(
     acusacao
-      ? e.acusacoes.filter((a) => a.confirmadaEm).map((a) => a.detetiveId)
+      ? e.acusacoes
+          // Segunda tentativa: quem lacrou na primeira e saiu não trava ninguém; fica com a dela.
+          .filter((a) => a.confirmadaEm && (a.tentativa === tentativa || (a.tentativa < tentativa && !e.detetives.find((d) => d.id === a.detetiveId)?.comSinal)))
+          .map((a) => a.detetiveId)
       : e.prontos.filter((p) => p.rodadaId === r.id).map((p) => p.detetiveId),
   );
   return contam.length >= (semLimite ? PRESENCA.minimo : 1) && contam.every((d) => decidiram.has(d.id));
@@ -169,4 +177,37 @@ export function dossies(e: Estado, detetiveId: string): Array<"aberto" | "fechad
     const minhas = e.entregues.filter((p) => p.mesaOrigemId === detetiveId && p.rodada === n);
     return minhas.every((p) => p.contaPonto) ? "aberto" : "fechado";
   });
+}
+
+// ---------- Acusação em duas tentativas (regras v3, seção 3) ----------
+
+/** 1 na primeira; 2 depois que a primeira terminou dividida. Fora da acusação, a última que houve. */
+export const tentativaAtual = (e: Estado) => Math.max(1, e.rodadas.filter((r) => r.fase === "acusacao").length);
+
+type Marcada = Pick<E.Acusacao, "suspeito" | "arma" | "local" | "confirmadaEm">;
+/** Lacrou ou, se o tempo acabou antes, deixou os três itens marcados. */
+export const acusou = (a: Marcada | undefined) => !!a && (!!a.confirmadaEm || (!!a.suspeito && !!a.arma && !!a.local));
+
+/** A acusação que vale para a mesa: a tentativa mais nova em que acusou; sem nenhuma, a mais nova que houver. */
+export function acusacaoQueVale(e: Estado, detetiveId: string): E.Acusacao | undefined {
+  const dela = e.acusacoes.filter((a) => a.detetiveId === detetiveId).sort((a, b) => b.tentativa - a.tentativa);
+  return dela.find(acusou) ?? dela[0];
+}
+
+/** Lacrou em alguma tentativa. */
+export const lacrou = (e: Estado, detetiveId: string) => e.acusacoes.some((a) => a.detetiveId === detetiveId && a.confirmadaEm);
+
+/**
+ * Nenhuma combinação igual passou da metade de quem conta (mesma conta de pontos.ts: quem acusou,
+ * e quem está ativo com sinal sem ter acusado). Sem nenhuma acusação, não está dividida.
+ */
+export function acusacaoDividida(e: Estado): boolean {
+  const contam = e.detetives
+    .map((d) => ({ d, a: acusacaoQueVale(e, d.id) }))
+    .filter(({ d, a }) => acusou(a) || (d.situacao === "ativa" && d.comSinal));
+  // Ninguém acusou (o tempo acabou com a mesa parada): não há o que desempatar.
+  if (!contam.some(({ a }) => acusou(a))) return false;
+  const n = new Map<string, number>();
+  for (const { a } of contam) if (acusou(a)) n.set(`${a!.suspeito}|${a!.arma}|${a!.local}`, (n.get(`${a!.suspeito}|${a!.arma}|${a!.local}`) ?? 0) + 1);
+  return ![...n.values()].some((k) => k * 2 > contam.length);
 }

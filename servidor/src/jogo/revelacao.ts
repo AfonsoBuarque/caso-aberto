@@ -4,7 +4,8 @@ import { PROMOCAO, type FinalCaso, type Revelacao } from "@caso-aberto/compartil
 import { esquema as t } from "../db/index.ts";
 import { lerSegredo } from "../segredo/index.ts";
 import type { Ctx } from "./contexto.ts";
-import { dossies, type Estado } from "./estado.ts";
+import { acusacaoQueVale, dossies, type Estado } from "./estado.ts";
+import { registrosDaPasta } from "./pasta.ts";
 import { pontuar } from "./pontos.ts";
 import { promovidos, type Registro } from "./promocao.ts";
 
@@ -13,7 +14,8 @@ export async function gravarPontos(ctx: Ctx, casosDir: string) {
   const { solucao } = await lerSegredo(casosDir, ctx.e.partida.casoId);
   const { casoResolvido, pontos } = pontuar(
     ctx.e.detetives.map((d) => {
-      const a = ctx.e.acusacoes.find((x) => x.detetiveId === d.id);
+      // Com segunda tentativa, vale a mais nova em que a mesa acusou.
+      const a = acusacaoQueVale(ctx.e, d.id);
       return {
         detetiveId: d.id,
         comSinal: d.comSinal,
@@ -46,13 +48,14 @@ export async function montarRevelacao(e: Estado, casosDir: string): Promise<Reve
     a.suspeito === s.solucao.suspeito && a.arma === s.solucao.arma && a.local === s.solucao.local;
   // Culpado achado: a regra da maioria, já gravada na passagem para a revelação.
   const achado = !!e.partida.casoResolvido;
-  // A pasta de revisão ainda não existe no servidor: por enquanto todo caso tem um objetivo só.
+  // A pasta coletiva (a da TV, que decide o final com dois objetivos) ainda não existe: por enquanto
+  // todo caso tem um objetivo só. A pasta individual já entra na promoção (registrosDaPasta).
   const revisao = null as Revelacao["revisao"];
   const final = finalDoCaso(achado, revisao ? revisao.aceita : null);
   // Trava 4: só conta prova que sustenta a acusação, isto é, que o segredo do caso lista em revelacao.provas.
   const sustentam = new Set(s.revelacao.provas.flatMap((p) => p.pistas));
-  // Acusação lacrada = registro individual do objetivo "acusacao". Quando a pasta existir, os registros dela entram aqui.
-  const registros: Registro[] = e.acusacoes.flatMap((a) =>
+  // Acusação lacrada (em qualquer tentativa) = registro individual do objetivo "acusacao"; a pasta, do objetivo "revisao".
+  const registros: Registro[] = [...registrosDaPasta(e, s), ...e.acusacoes.flatMap((a) =>
     a.ordem != null && a.confirmadaEm
       ? [
           {
@@ -67,13 +70,13 @@ export async function montarRevelacao(e: Estado, casosDir: string): Promise<Reve
           },
         ]
       : [],
-  );
+  )];
   const mesaDe = (id: string) => e.detetives.find((x) => x.id === id);
   return {
     final,
     acusacao: { achado, quem: s.solucao.suspeito, arma: s.solucao.arma, local: s.solucao.local },
     revisao,
-    acertaram: e.acusacoes.filter(certa).flatMap((a) => mesaDe(a.detetiveId)?.mesa ?? []).sort((a, b) => a - b),
+    acertaram: e.detetives.filter((d) => { const a = acusacaoQueVale(e, d.id); return !!a && certa(a); }).map((d) => d.mesa).sort((a, b) => a - b),
     promovidos: promovidos(registros, final === "resolvido").flatMap((r) => {
       const d = mesaDe(r.detetiveId);
       return d ? [{ objetivo: r.objetivo, mesa: d.mesa, apelido: d.apelido, ordem: r.ordem, em: r.em.getTime() }] : [];
@@ -86,7 +89,7 @@ export async function montarRevelacao(e: Estado, casosDir: string): Promise<Reve
     pontuacao: e.detetives.flatMap((d) => {
       const p = e.pontuacoes.find((x) => x.detetiveId === d.id);
       if (!p) return [];
-      const a = e.acusacoes.find((x) => x.detetiveId === d.id);
+      const a = acusacaoQueVale(e, d.id);
       return [
         {
           mesa: d.mesa,

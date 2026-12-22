@@ -17,7 +17,9 @@ import { esquema as t } from "./db/index.ts";
 import type { Aparelho, Detetive } from "./db/esquema.ts";
 import { enderecoDaSala } from "./endereco.ts";
 import * as acoes from "./jogo/acoes.ts";
+import * as cuidador from "./jogo/cuidador.ts";
 import * as destaque from "./jogo/destaque.ts";
+import * as pasta from "./jogo/pasta.ts";
 import * as visita from "./jogo/visita.ts";
 import { ErroJogo, recarregar, type Ctx } from "./jogo/contexto.ts";
 import type { Motor, Saida, Sala } from "./jogo/motor.ts";
@@ -126,7 +128,7 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
       if (typeof token === "string" && token) {
         const [a] = await motor.db.select().from(t.aparelho).where(eq(t.aparelho.token, token));
         if (a?.substituidoEm) soq.data.recusa = { evento: "substituida" };
-        else if (!a || !motor.salas.has(a.partidaId)) soq.data.recusa = { evento: "invalida", motivo: a && motor.impedidas.has(a.partidaId) ? ERROS.partida_impedida : ERROS.partida_nao_existe };
+        else if (!a || !motor.salas.has(a.partidaId)) soq.data.recusa = { evento: "invalida", motivo: a ? await motivoFora(a.partidaId) : ERROS.partida_nao_existe };
         else soq.data.sessao = sessaoDe(a);
       }
       segue();
@@ -135,6 +137,13 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
       segue(new Error(ERROS.interno)); // o cliente tenta de novo sozinho
     }
   });
+
+  /** Token conhecido, sala fechada: impedida, na lixeira (o token volta a valer quando a TV restaura) ou fora de vez. */
+  async function motivoFora(partidaId: string): Promise<string> {
+    if (motor.impedidas.has(partidaId)) return ERROS.partida_impedida;
+    const [p] = await motor.db.select({ apagadaEm: t.partida.apagadaEm }).from(t.partida).where(eq(t.partida.id, partidaId));
+    return p?.apagadaEm ? ERROS.partida_na_lixeira : ERROS.partida_nao_existe;
+  }
 
   const sessaoDe = (a: Aparelho): Sessao => ({ salaId: a.partidaId, aparelhoId: a.id, papel: a.papel, detetiveId: a.detetiveId });
 
@@ -352,6 +361,15 @@ export function ligarTempoReal(http: ServidorHttp, motor: Motor, cfg: Config, lo
       "visita:votar_contestacao": (c) => visita.votarContestacao(c, eu, (dados as Dados<"visita:votar_contestacao">).quero),
       "acusacao:marcar": (c) => acoes.marcar(c, eu, dados as Dados<"acusacao:marcar">),
       "acusacao:confirmar": (c) => acoes.lacrar(c, eu, cfg.casosDir),
+      "revisao:registrar": (c) => pasta.registrar(c, eu, (dados as Dados<"revisao:registrar">).respostas),
+      "cuidador:propor": (c) => {
+        const d = dados as Dados<"cuidador:propor">;
+        return cuidador.propor(c, eu, d.ausente, d.cuidador);
+      },
+      "cuidador:votar": (c) => {
+        const d = dados as Dados<"cuidador:votar">;
+        return cuidador.votar(c, eu, d.ausente, d.quero);
+      },
       "destaque:votar": (c) => destaque.votar(c, eu, (dados as Dados<"destaque:votar">).mesa, (x) => acoes.avancarSeTodosDecidiram(x, cfg.casosDir)),
     };
     const { seq, resultado } = await motor.jogar(s, { tipo: nome, autorId: eu, aparelhoId, idCliente, dados }, (c) => {

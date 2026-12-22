@@ -36,6 +36,13 @@
       "when": 1797890401035,
       "tag": "0004_promocao_e_destaque",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797900534177,
+      "tag": "0005_revisao_cuidado_tentativa",
+      "breakpoints": true
     }
   ]
 }

@@ -68,7 +68,8 @@ test("1 TV e 4 celulares jogam até a revelação", async () => {
   await tv.ate((v) => v.seq >= ana.v.seq, "a TV no mesmo ponto");
   expect(tv.v.mesas.some((m) => m.acusou)).toBe(false); // ninguém sabe quem lacrou antes da revelação
   expect(bia.v.mesas.some((m: any) => m.acusou)).toBe(false);
-  expect(JSON.stringify(tv.v)).not.toContain('"acusacao":{');
+  expect(JSON.stringify(tv.v)).not.toMatch(/"acusacao":\{"(suspeito|arma|local|provas)/);
+  expect(tv.v.acusacao).toEqual({ tentativa: 1, dividida: false }); // só a tentativa, nunca o conteúdo
   for (const c of [bia, caio, duda]) await c.fazer("acusacao:confirmar");
 
   // Revelação

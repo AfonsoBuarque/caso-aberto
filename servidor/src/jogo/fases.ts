@@ -3,7 +3,8 @@ import { and, eq, isNull } from "drizzle-orm";
 import { esquema as t } from "../db/index.ts";
 import type { Ctx } from "./contexto.ts";
 import { aoMudarDeFase, aoRetomar } from "./delegado.ts";
-import { duracaoMs, emAndamento, proximaFase, rodadaAtual } from "./estado.ts";
+import { ACUSACAO } from "@caso-aberto/compartilhado";
+import { acusacaoDividida, duracaoMs, emAndamento, proximaFase, rodadaAtual, tentativaAtual } from "./estado.ts";
 import { recarregar } from "./contexto.ts";
 import { abreDestaque } from "./destaque.ts";
 import { gravarPontos } from "./revelacao.ts";
@@ -17,6 +18,12 @@ export async function avancarFase(ctx: Ctx, motivo: MotivoFim, casosDir: string)
   const atual = rodadaAtual(ctx.e);
   if (atual) await tx.update(t.rodada).set({ terminouEm: agora, motivoFim: motivo }).where(eq(t.rodada.id, atual.id));
   await recarregar(ctx); // os dossiês da rodada que acabou já contam nos pontos
+
+  // Regras v3, seção 3: a equipe dividida ganha mais uma tentativa, uma vez só.
+  if (atual?.fase === "acusacao" && tentativaAtual(ctx.e) < ACUSACAO.tentativas && acusacaoDividida(ctx.e)) {
+    await novaTentativa(ctx);
+    return;
+  }
 
   const proxima = proximaFase(ctx.e.partida, ctx.c.caso.rodadas.length);
   const { rodada: n } = proxima;
@@ -59,6 +66,26 @@ export async function avancarFase(ctx: Ctx, motivo: MotivoFim, casosDir: string)
   ctx.avisos.push({ tipo: "fase_mudou", dados: { fase, rodada: n, motivo } });
   await aoEntrarNaVisita(ctx);
   await aoMudarDeFase(ctx);
+}
+
+/** Mesma fase, relógio novo. As acusações da primeira ficam; cada um lacra de novo (quem lacrou e saiu fica com a dela). */
+async function novaTentativa(ctx: Ctx) {
+  const { tx, agora } = ctx;
+  const parada = ctx.e.partida.pausa !== "nao";
+  const duracao = duracaoMs(ctx.c.caso, "acusacao", null, ctx.e.partida.escalaTempo);
+  await tx.insert(t.rodada).values({
+    partidaId: ctx.e.partida.id,
+    fase: "acusacao",
+    numero: 0,
+    duracaoMs: duracao,
+    comecouEm: agora,
+    terminaEm: duracao === null ? null : new Date(agora.getTime() + duracao),
+    restanteMsNaPausa: parada ? duracao : null,
+  });
+  if (!parada) await tx.update(t.partida).set({ ultimoPulsoEm: agora }).where(eq(t.partida.id, ctx.e.partida.id));
+  await limparVotos(ctx);
+  await recarregar(ctx);
+  ctx.avisos.push({ tipo: "acusacao_dividida", dados: { tentativa: tentativaAtual(ctx.e) } });
 }
 
 const limparVotos = (ctx: Ctx) => ctx.tx.delete(t.pausaVoto).where(eq(t.pausaVoto.partidaId, ctx.e.partida.id));

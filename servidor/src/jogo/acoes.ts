@@ -3,11 +3,13 @@
 import { and, eq, inArray, isNull, max, or } from "drizzle-orm";
 import { AVISO_FINAL_S, conferirIniciais, DETETIVES, MURAL, type Etiqueta } from "@caso-aberto/compartilhado";
 import { esquema as t } from "../db/index.ts";
+import type { CasoCarregado } from "../caso/carregar.ts";
 import type { Detetive } from "../db/esquema.ts";
 import { codigoDeVolta, tokenDeAparelho } from "./codigos.ts";
 import { ErroJogo, quem, quemAtivo, recarregar, type Ctx } from "./contexto.ts";
 import { comentarPista } from "./delegado.ts";
-import { anfitriaoId, ativos, presentes, rodadaAtual, rodadasLiberadas, todosDecidiram, votosNecessarios } from "./estado.ts";
+import { cuidaDe, pistasGuardadas, voltou } from "./cuidador.ts";
+import { anfitriaoId, ativos, presentes, rodadaAtual, rodadasLiberadas, tentativaAtual, todosDecidiram, votosNecessarios, type Estado } from "./estado.ts";
 import { avancarFase, guardar, retomar } from "./fases.ts";
 import { proximaOrdem } from "./promocao.ts";
 import { versoesDe, visitaTerminada } from "./visita.ts";
@@ -63,6 +65,7 @@ export async function sinal(ctx: Ctx, detetiveId: string, comSinal: boolean) {
     .set({ comSinal, semSinalDesde: comSinal ? null : ctx.agora })
     .where(eq(t.detetive.id, d.id));
   ctx.avisos.push({ tipo: "sinal_mudou", mesa: d.mesa, dados: { comSinal } });
+  if (comSinal) await voltou(ctx, d.id);
 }
 
 export async function comecar(ctx: Ctx, detetiveId: string, casosDir: string) {
@@ -132,7 +135,9 @@ export async function compartilhar(ctx: Ctx, detetiveId: string, evidenciaId: st
   if (e.partida.fase !== "rodada" && e.partida.fase !== "acusacao") throw new ErroJogo("fase_errada");
   const p = e.entregues.find((x) => x.evidenciaId === evidenciaId);
   // Mesma resposta para "não existe", "é de outro" e "ainda não saiu": não conta nada a quem chuta.
-  if (!p || p.detentorId !== d.id || !p.liberadaEm) throw new ErroJogo("pista_nao_e_sua");
+  // Quem cuida das pistas de um ausente compartilha por ele.
+  const dono = !!p && (p.detentorId === d.id || cuidaDe(e, d.id, ctx.agora.getTime()).includes(p.detentorId));
+  if (!p || !dono || !p.liberadaEm) throw new ErroJogo("pista_nao_e_sua");
   if (p.compartilhadaEm) throw new ErroJogo("ja_compartilhada");
   await ctx.tx
     .update(t.evidenciaEntregue)
@@ -160,18 +165,22 @@ function noMural(ctx: Ctx, detetiveId: string) {
   return d;
 }
 
-/** O detetive pode ver este item: comum já liberada, pessoal dele, compartilhada, ou lembrança que já voltou. */
-function disponivel(ctx: Ctx, d: Detetive, item: string): boolean {
-  const { e } = ctx;
-  const ev = Object.hasOwn(ctx.c.caso.evidencias, item) ? ctx.c.caso.evidencias[item] : undefined;
+/**
+ * O detetive pode ver este item: comum já liberada, pessoal dele (ou de quem ele cuida), compartilhada,
+ * ou lembrança que já voltou.
+ */
+export function podeVer(c: CasoCarregado, e: Estado, d: Detetive, item: string, agora: number): boolean {
+  const ev = Object.hasOwn(c.caso.evidencias, item) ? c.caso.evidencias[item] : undefined;
   const entregue = e.entregues.find((x) => x.evidenciaId === item);
+  const minha = (dono: string) => dono === d.id || cuidaDe(e, d.id, agora).includes(dono);
   return (
-    versoesDe(ctx.c, e, item).length > 0 ||
+    versoesDe(c, e, item).length > 0 ||
     (ev?.tipo === "comum"
-      ? ev.rodada <= rodadasLiberadas(e.partida, ctx.c.caso.rodadas.length)
-      : !!entregue && (!!entregue.compartilhadaEm || (entregue.detentorId === d.id && !!entregue.liberadaEm)))
+      ? ev.rodada <= rodadasLiberadas(e.partida, c.caso.rodadas.length)
+      : !!entregue && (!!entregue.compartilhadaEm || (minha(entregue.detentorId) && !!entregue.liberadaEm)))
   );
 }
+const disponivel = (ctx: Ctx, d: Detetive, item: string) => podeVer(ctx.c, ctx.e, d, item, ctx.agora.getTime());
 
 export async function prender(ctx: Ctx, detetiveId: string, item: string) {
   const { e, tx } = ctx;
@@ -301,16 +310,23 @@ export interface Marcacao {
   provas?: string[];
 }
 
+/**
+ * A acusação desta mesa na tentativa atual. Na segunda, quem lacrou na primeira começa dela (`base`);
+ * os outros começam do zero.
+ */
 function naAcusacao(ctx: Ctx, detetiveId: string) {
   const d = quemAtivo(ctx, detetiveId);
   if (ctx.e.partida.fase !== "acusacao") throw new ErroJogo("fase_errada");
-  const a = ctx.e.acusacoes.find((x) => x.detetiveId === d.id);
+  const tentativa = tentativaAtual(ctx.e);
+  const a = ctx.e.acusacoes.find((x) => x.detetiveId === d.id && x.tentativa === tentativa);
   if (a?.confirmadaEm) throw new ErroJogo("acusacao_lacrada");
-  return { d, a };
+  const antes = ctx.e.acusacoes.find((x) => x.detetiveId === d.id && x.tentativa === tentativa - 1 && x.confirmadaEm);
+  const base = antes ? { suspeito: antes.suspeito, arma: antes.arma, local: antes.local, provas: antes.provas } : {};
+  return { d, a, tentativa, base };
 }
 
 export async function marcar(ctx: Ctx, detetiveId: string, m: Marcacao) {
-  const { d } = naAcusacao(ctx, detetiveId);
+  const { d, a, tentativa, base } = naAcusacao(ctx, detetiveId);
   const { suspeitos, armas, locais } = ctx.c.caso;
   const muda: Marcacao = {};
   for (const [campo, lista] of [["suspeito", suspeitos], ["arma", armas], ["local", locais]] as const) {
@@ -326,18 +342,25 @@ export async function marcar(ctx: Ctx, detetiveId: string, m: Marcacao) {
   }
   await ctx.tx
     .insert(t.acusacao)
-    .values({ detetiveId: d.id, partidaId: ctx.e.partida.id, ...muda, atualizadaEm: ctx.agora })
-    .onConflictDoUpdate({ target: t.acusacao.detetiveId, set: { ...muda, atualizadaEm: ctx.agora } });
+    .values({ detetiveId: d.id, partidaId: ctx.e.partida.id, tentativa, ...(a ? {} : base), ...muda, atualizadaEm: ctx.agora })
+    .onConflictDoUpdate({ target: [t.acusacao.detetiveId, t.acusacao.tentativa], set: { ...muda, atualizadaEm: ctx.agora } });
 }
 
 export async function lacrar(ctx: Ctx, detetiveId: string, casosDir: string) {
-  const { d, a } = naAcusacao(ctx, detetiveId);
-  if (!a?.suspeito || !a.arma || !a.local) throw new ErroJogo("acusacao_incompleta");
+  const { d, a: marcada, tentativa, base } = naAcusacao(ctx, detetiveId);
+  const a = marcada ?? base;
+  if (!a.suspeito || !a.arma || !a.local) throw new ErroJogo("acusacao_incompleta");
+  // Segunda tentativa sem mexer em nada: lacra de novo a da primeira.
+  if (!marcada) await ctx.tx.insert(t.acusacao).values({ detetiveId: d.id, partidaId: ctx.e.partida.id, tentativa, ...base, atualizadaEm: ctx.agora });
   // Registro de promoção (regras v3, seção 4): número de ordem e hora do servidor, e quantas pistas
   // pessoais ainda estavam guardadas neste momento. Decidem a promoção na revelação; não vão às telas antes.
   const ordem = await proximaOrdem(ctx);
-  const pistasGuardadas = ctx.e.entregues.filter((x) => x.detentorId === d.id && x.liberadaEm && !x.compartilhadaEm).length;
-  await ctx.tx.update(t.acusacao).set({ confirmadaEm: ctx.agora, ordem, pistasGuardadas }).where(eq(t.acusacao.detetiveId, d.id));
+  // Conta também as pistas de quem ele cuida.
+  const guardadas = pistasGuardadas(ctx.e, d.id, ctx.agora.getTime());
+  await ctx.tx
+    .update(t.acusacao)
+    .set({ confirmadaEm: ctx.agora, ordem, pistasGuardadas: guardadas })
+    .where(and(eq(t.acusacao.detetiveId, d.id), eq(t.acusacao.tentativa, tentativa)));
   // Sem aviso: ele contaria a todos quem lacrou e quando (a janela de 12 s da promoção).
   await recarregar(ctx);
   await avancarSeTodosDecidiram(ctx, casosDir);

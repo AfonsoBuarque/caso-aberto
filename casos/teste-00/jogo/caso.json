@@ -50,5 +50,13 @@
       { "id": "D04", "momento": "pista", "pista": "P05", "texto": "EXEMPLO. Oficina de solda na rua de baixo. O dono confirma o recibo, mas quem levou o regador até lá?", "duracao_s": 10 },
       { "id": "D05", "momento": "pista", "pista": "P08", "texto": "EXEMPLO. Esse alarme é de uma empresa pequena. Já vi alarme bom e alarme ruim; vale para qualquer casa.", "duracao_s": 10 }
     ]
+  },
+  "revisao": {
+    "capitulo": 1,
+    "perguntas": [
+      { "id": "hora", "pergunta": "EXEMPLO. Em que horário Otávio morreu?" },
+      { "id": "marta", "pergunta": "EXEMPLO. Marta estava longe da estufa nesse horário?" },
+      { "id": "lia", "pergunta": "EXEMPLO. Lia estava longe da estufa nesse horário?" }
+    ]
   }
 }

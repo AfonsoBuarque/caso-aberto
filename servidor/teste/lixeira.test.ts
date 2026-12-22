@@ -2,7 +2,7 @@
 // O relógio simulado é o `agora` passado para faxina() e lixeira().
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { LIXEIRA, type PartidaNaLixeira, type PartidaSalva, type VisaoCelular, type VisaoTv } from "@caso-aberto/compartilhado";
+import { ERROS, LIXEIRA, type PartidaNaLixeira, type PartidaSalva, type VisaoCelular, type VisaoTv } from "@caso-aberto/compartilhado";
 import { esquema as t } from "../src/db/index.ts";
 import { abrirSala, Aparelho, ateRodada1, bancoDeTeste, espera, subir, type Servidor } from "./ajuda.ts";
 
@@ -51,6 +51,7 @@ test("apagar vai para a lixeira, some da lista e restaura no mesmo ponto", async
   expect(naLixeira.someEm - naLixeira.apagadaEm).toBe(LIXEIRA.dias * DIA);
   await espera(50);
   expect(cel[0]!.fim).toBe("invalida");
+  expect(cel[0]!.motivo).toBe(ERROS.partida_na_lixeira);
   expect((await outra.pedir("tv:continuar", { partidaId: id })).erro).toBe("partida_nao_existe");
   const curioso = await new Aparelho<VisaoCelular>(s.porta, "curioso").ligar();
   expect((await curioso.pedir("sala:entrar", { codigo, apelido: "Davi", avatar: "lupa" })).erro).toBe("sala_nao_existe");
@@ -63,6 +64,7 @@ test("apagar vai para a lixeira, some da lista e restaura no mesmo ponto", async
   await cel[1]!.ligar(s.porta);
   await espera(50);
   expect(cel[1]!.fim).toBe("invalida");
+  expect(cel[1]!.motivo).toBe(ERROS.partida_na_lixeira);
 
   // Restaurar: volta para a lista com o mesmo código; repetir o pedido não muda nada.
   const tv2 = await novaTv();

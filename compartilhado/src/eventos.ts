@@ -70,6 +70,17 @@ export const pedidos = {
   // Lacra: é definitivo. Antes, se `eu.pistas` tem alguma com compartilhada false, o celular pergunta
   // "Você tem pistas guardadas. Compartilhar todas agora?": quem lacra com pista guardada não concorre à promoção.
   "acusacao:confirmar": z.object(base),
+  // Pasta de revisão individual (eu.revisao). De perguntas.length - 1 até todas as respostas, cada pergunta uma vez.
+  // `provas`: ids do Arquivo (comuns, pistas compartilhadas, lembranças) e pistas próprias ou de quem você cuida.
+  // Só valem itens que todos já tinham antes deste capítulo (eu.revisao.novas fica de fora). Definitivo.
+  "revisao:registrar": z.object({
+    ...base,
+    respostas: z.array(z.object({ pergunta: z.string().min(1).max(24), provas: z.array(id).min(1).max(12) })).min(1).max(5),
+  }),
+  // Cuidador das pistas de quem ficou sem sinal (VisaoComum.cuidados). Qualquer presente propõe e já vota;
+  // vale com mais da metade dos presentes. Proposta nova troca a que está aberta. Quem volta retoma as pistas.
+  "cuidador:propor": z.object({ ...base, ausente: z.number().int().min(1).max(8), cuidador: z.number().int().min(1).max(8) }),
+  "cuidador:votar": z.object({ ...base, ausente: z.number().int().min(1).max(8), quero: z.boolean().default(true) }),
   // Destaque da equipe (fase "destaque"). `mesa` de quem recebe o voto; null = abster. Definitivo:
   // votar de novo dá "voto_registrado". O celular mostra "Voto registrado" igual nos dois casos.
   "destaque:votar": z.object({ ...base, mesa: z.number().int().min(1).nullable() }),
@@ -123,6 +134,9 @@ export interface EventosDoCliente {
   "visita:votar_contestacao": (d: Pedido<"visita:votar_contestacao">, ack: Ack) => void;
   "acusacao:marcar": (d: Pedido<"acusacao:marcar">, ack: Ack) => void;
   "acusacao:confirmar": (d: Pedido<"acusacao:confirmar">, ack: Ack) => void;
+  "revisao:registrar": (d: Pedido<"revisao:registrar">, ack: Ack) => void;
+  "cuidador:propor": (d: Pedido<"cuidador:propor">, ack: Ack) => void;
+  "cuidador:votar": (d: Pedido<"cuidador:votar">, ack: Ack) => void;
   "destaque:votar": (d: Pedido<"destaque:votar">, ack: Ack) => void;
   "anotacoes:salvar": (d: Pedido<"anotacoes:salvar">, ack: Ack) => void;
   "estado:pedir": (d: Pedido<"estado:pedir">, ack: Ack) => void;
@@ -138,6 +152,10 @@ export type TipoAviso =
   | "mural_desfez"
   | "mural_pedido"
   | "acusacao_confirmada"
+  /** Ninguém passou da metade: segunda (e última) tentativa da acusação. */
+  | "acusacao_dividida"
+  /** Mudou uma proposta, um voto ou um cuidador. mesa: a do ausente. */
+  | "cuidado_mudou"
   /** Destaque: esta mesa votou ou se absteve (não diz em quem). */
   | "destaque_votou"
   | "falta_1_min"
@@ -174,7 +192,10 @@ export interface EventosDoServidor {
    * Na TV, "usar esta janela" é um novo "tv:continuar" com o partidaId.
    */
   "sessao:substituida": () => void;
-  /** Token desconhecido ou partida apagada: apagar o token e voltar à tela de entrada. */
+  /**
+   * Token desconhecido ou partida apagada: voltar à tela de entrada. Com o texto de ERROS.partida_na_lixeira,
+   * a partida está na lixeira: o token volta a valer quando a TV restaura e reabre o caso.
+   */
   "sessao:invalida": (motivo: string) => void;
 }
 
@@ -185,6 +206,7 @@ export const ERROS = {
   sala_cheia: "A sala já tem 8 detetives.",
   entrada_fechada: "A partida já começou. Se você já estava nela, use o seu código de volta.",
   partida_nao_existe: "Essa partida não está mais salva.",
+  partida_na_lixeira: "Este caso foi para a lixeira. Ele volta se a TV restaurar.",
   partida_em_uso: "Essa partida está aberta em uma TV. Feche lá antes de apagar.",
   partida_impedida: "Essa partida está salva, mas não dá para abrir agora.",
   codigo_nao_confere: "O código não é o dessa partida. Nada foi apagado.",
@@ -228,6 +250,15 @@ export const ERROS = {
   visita_aberta: "Ainda há lembranças para abrir.",
   acusacao_incompleta: "Marque suspeito, arma e local antes de confirmar.",
   acusacao_lacrada: "Sua acusação já está lacrada.",
+  pasta_fechada: "A pasta de revisão não está aberta agora.",
+  pergunta_desconhecida: "Pergunta desconhecida.",
+  respostas_poucas: "Responda pelo menos as perguntas pedidas, cada uma uma vez.",
+  prova_nova: "Essa prova é nova: espere o próximo capítulo para usá-la na pasta.",
+  so_lembranca: "Cada resposta precisa de uma prova além das lembranças.",
+  registro_feito: "Sua pasta já foi registrada.",
+  nao_ausente: "Essa mesa não está ausente.",
+  cuidador_invalido: "Essa pessoa não pode cuidar das pistas.",
+  sem_proposta_cuidador: "Não há cuidador em votação para essa mesa.",
   voto_registrado: "Voto registrado.",
   voto_em_si: "Não dá para votar em você mesmo.",
   nao_pode_receber: "Esta pessoa não pode receber voto.",

@@ -18,7 +18,9 @@ import {
 import type { CasoCarregado } from "../caso/carregar.ts";
 import type { DelegadoFala, Detetive } from "../db/esquema.ts";
 import type { EnderecoQr } from "../endereco.ts";
-import { anfitriaoId, dossies, falaNaTela, rodadaAtual, rodadasLiberadas, votosNecessarios, type Estado } from "./estado.ts";
+import { cuidaDe, visaoCuidados } from "./cuidador.ts";
+import { anfitriaoId, dossies, falaNaTela, lacrou, rodadaAtual, rodadasLiberadas, tentativaAtual, votosNecessarios, type Estado } from "./estado.ts";
+import { minhaPasta } from "./pasta.ts";
 import { meuDestaque, visaoDestaque } from "./destaque.ts";
 import { lembrancaDoCaso, lembrancasNoArquivo, visaoVisita } from "./visita.ts";
 
@@ -130,7 +132,7 @@ function comum(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao 
     dossies: dossies(e, d.id),
     // Durante a acusação ninguém sabe quem já lacrou (nem a TV): a ordem dos lacres decide a promoção
     // e só a revelação conta. Cada celular vê o próprio lacre em eu.acusacao.confirmada.
-    acusou: p.fase !== "acusacao" && e.acusacoes.some((a) => a.detetiveId === d.id && a.confirmadaEm),
+    acusou: p.fase !== "acusacao" && lacrou(e, d.id),
   }));
 
   const comuns = Object.entries(caso.evidencias)
@@ -206,6 +208,8 @@ function comum(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao 
     delegado: delegadoNaTela(c, e, agora),
     revelacao: p.fase === "revelacao" || p.fase === "destaque" || p.fase === "encerrada" ? revelacao : null,
     destaque: visaoDestaque(e, agora),
+    cuidados: visaoCuidados(e, agora),
+    acusacao: p.fase === "acusacao" ? { tentativa: tentativaAtual(e) === 1 ? 1 : 2, dividida: tentativaAtual(e) > 1 } : null,
   };
 }
 
@@ -221,7 +225,20 @@ export function visaoCelular(c: CasoCarregado, e: Estado, agora: number, revelac
   if (!d) return null;
   const base = comum(c, e, agora, revelacao);
   const rodada = rodadaAtual(e);
-  const a = e.acusacoes.find((x) => x.detetiveId === d.id);
+  // Na segunda tentativa, quem lacrou na primeira começa dela; os outros, do zero.
+  const tentativa = tentativaAtual(e);
+  const a =
+    e.acusacoes.find((x) => x.detetiveId === d.id && x.tentativa === tentativa) ??
+    e.acusacoes.find((x) => x.detetiveId === d.id && x.tentativa === tentativa - 1 && x.confirmadaEm);
+  const confirmada = !!a?.confirmadaEm && a.tentativa === tentativa;
+  const daMesa = (id: string) => e.detetives.find((x) => x.id === id)?.mesa;
+  const minhas = (dono: string) =>
+    e.entregues
+      .filter((x) => x.detentorId === dono && x.liberadaEm)
+      .map((x) => {
+        const por = x.compartilhadaPorId && x.compartilhadaPorId !== dono ? daMesa(x.compartilhadaPorId) : undefined;
+        return { ...pista(c, x.evidenciaId), compartilhada: !!x.compartilhadaEm, ...(por ? { compartilhadaPor: por } : {}) };
+      });
   return {
     ...base,
     papel: "celular",
@@ -235,12 +252,22 @@ export function visaoCelular(c: CasoCarregado, e: Estado, agora: number, revelac
       anfitriao: d.id === anfitriaoId(e),
       situacao: d.situacao,
       anotacoes: d.anotacoes,
-      pistas: e.entregues
-        .filter((x) => x.detentorId === d.id && x.liberadaEm)
-        .map((x) => ({ ...pista(c, x.evidenciaId), compartilhada: !!x.compartilhadaEm })),
+      pistas: minhas(d.id),
       pronto: !!rodada && e.prontos.some((x) => x.rodadaId === rodada.id && x.detetiveId === d.id),
-      acusacao: { suspeito: a?.suspeito ?? null, arma: a?.arma ?? null, local: a?.local ?? null, provas: a?.provas ?? [], confirmada: !!a?.confirmadaEm },
+      acusacao: {
+        suspeito: a?.suspeito ?? null,
+        arma: a?.arma ?? null,
+        local: a?.local ?? null,
+        provas: a?.provas ?? [],
+        confirmada,
+        lacrada: lacrou(e, d.id),
+      },
       destaque: meuDestaque(e, d.id, c.caso.rodadas.length),
+      revisao: minhaPasta(c, e, d, agora),
+      cuido: cuidaDe(e, d.id, agora).map((id) => ({
+        mesa: daMesa(id)!,
+        pistas: minhas(id).map(({ compartilhadaPor: _, ...p }) => p),
+      })),
     },
   };
 }

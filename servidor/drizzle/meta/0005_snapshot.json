@@ -1,0 +1,2490 @@
+{
+  "id": "ae6f7f10-4992-49ce-89fa-9d63eeaa7e1b",
+  "prevId": "27a374f3-5ff5-4558-b401-c6017f1cd489",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.acusacao": {
+      "name": "acusacao",
+      "schema": "",
+      "columns": {
+        "detetive_id": {
+          "name": "detetive_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tentativa": {
+          "name": "tentativa",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "suspeito": {
+          "name": "suspeito",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "arma": {
+          "name": "arma",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "local": {
+          "name": "local",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atualizada_em": {
+          "name": "atualizada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "confirmada_em": {
+          "name": "confirmada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provas": {
+          "name": "provas",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pistas_guardadas": {
+          "name": "pistas_guardadas",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "acusacao_ordem": {
+          "name": "acusacao_ordem",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ordem",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "acusacao_detetive_id_detetive_id_fk": {
+          "name": "acusacao_detetive_id_detetive_id_fk",
+          "tableFrom": "acusacao",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "detetive_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "acusacao_partida_id_partida_id_fk": {
+          "name": "acusacao_partida_id_partida_id_fk",
+          "tableFrom": "acusacao",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "acusacao_detetive_id_tentativa_pk": {
+          "name": "acusacao_detetive_id_tentativa_pk",
+          "columns": [
+            "detetive_id",
+            "tentativa"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.aparelho": {
+      "name": "aparelho",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "papel": {
+          "name": "papel",
+          "type": "papel_aparelho",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detetive_id": {
+          "name": "detetive_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "substituido_em": {
+          "name": "substituido_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "aparelho_token": {
+          "name": "aparelho_token",
+          "columns": [
+            {
+              "expression": "token",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "aparelho_ativo_por_mesa": {
+          "name": "aparelho_ativo_por_mesa",
+          "columns": [
+            {
+              "expression": "detetive_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"aparelho\".\"substituido_em\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "aparelho_partida": {
+          "name": "aparelho_partida",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "aparelho_partida_id_partida_id_fk": {
+          "name": "aparelho_partida_id_partida_id_fk",
+          "tableFrom": "aparelho",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "aparelho_detetive_id_detetive_id_fk": {
+          "name": "aparelho_detetive_id_detetive_id_fk",
+          "tableFrom": "aparelho",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "detetive_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.cuidado": {
+      "name": "cuidado",
+      "schema": "",
+      "columns": {
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ausente_id": {
+          "name": "ausente_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cuidador_id": {
+          "name": "cuidador_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cuida_desde": {
+          "name": "cuida_desde",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "proposto_id": {
+          "name": "proposto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "votos": {
+          "name": "votos",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::uuid[]"
+        },
+        "proposto_em": {
+          "name": "proposto_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cuidado_partida_id_partida_id_fk": {
+          "name": "cuidado_partida_id_partida_id_fk",
+          "tableFrom": "cuidado",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cuidado_ausente_id_detetive_id_fk": {
+          "name": "cuidado_ausente_id_detetive_id_fk",
+          "tableFrom": "cuidado",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "ausente_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cuidado_cuidador_id_detetive_id_fk": {
+          "name": "cuidado_cuidador_id_detetive_id_fk",
+          "tableFrom": "cuidado",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "cuidador_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cuidado_proposto_id_detetive_id_fk": {
+          "name": "cuidado_proposto_id_detetive_id_fk",
+          "tableFrom": "cuidado",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "proposto_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cuidado_partida_id_ausente_id_pk": {
+          "name": "cuidado_partida_id_ausente_id_pk",
+          "columns": [
+            "partida_id",
+            "ausente_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.delegado_fala": {
+      "name": "delegado_fala",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fala_id": {
+          "name": "fala_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_publico": {
+          "name": "id_publico",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "motivo": {
+          "name": "motivo",
+          "type": "motivo_delegado",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pista": {
+          "name": "pista",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "enfileirada_em": {
+          "name": "enfileirada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "comecou_em": {
+          "name": "comecou_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "termina_em": {
+          "name": "termina_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "arquivada_em": {
+          "name": "arquivada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "delegado_fala_unica": {
+          "name": "delegado_fala_unica",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "fala_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "delegado_fala_partida_id_partida_id_fk": {
+          "name": "delegado_fala_partida_id_partida_id_fk",
+          "tableFrom": "delegado_fala",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.destaque_voto": {
+      "name": "destaque_voto",
+      "schema": "",
+      "columns": {
+        "eleitor_id": {
+          "name": "eleitor_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alvo_id": {
+          "name": "alvo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "votado_em": {
+          "name": "votado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "destaque_voto_eleitor_id_detetive_id_fk": {
+          "name": "destaque_voto_eleitor_id_detetive_id_fk",
+          "tableFrom": "destaque_voto",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "eleitor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "destaque_voto_partida_id_partida_id_fk": {
+          "name": "destaque_voto_partida_id_partida_id_fk",
+          "tableFrom": "destaque_voto",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "destaque_voto_alvo_id_detetive_id_fk": {
+          "name": "destaque_voto_alvo_id_detetive_id_fk",
+          "tableFrom": "destaque_voto",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "alvo_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.detetive": {
+      "name": "detetive",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mesa": {
+          "name": "mesa",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "apelido": {
+          "name": "apelido",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "avatar": {
+          "name": "avatar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "situacao": {
+          "name": "situacao",
+          "type": "situacao_mesa",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ativa'"
+        },
+        "com_sinal": {
+          "name": "com_sinal",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "sem_sinal_desde": {
+          "name": "sem_sinal_desde",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codigo_volta": {
+          "name": "codigo_volta",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anotacoes": {
+          "name": "anotacoes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "entrou_em": {
+          "name": "entrou_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "detetive_mesa": {
+          "name": "detetive_mesa",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "mesa",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "detetive_apelido": {
+          "name": "detetive_apelido",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"apelido\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "detetive_codigo_volta": {
+          "name": "detetive_codigo_volta",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "codigo_volta",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "detetive_partida_id_partida_id_fk": {
+          "name": "detetive_partida_id_partida_id_fk",
+          "tableFrom": "detetive",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.evidencia_entregue": {
+      "name": "evidencia_entregue",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "evidencia_id": {
+          "name": "evidencia_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rodada": {
+          "name": "rodada",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mesa_origem_id": {
+          "name": "mesa_origem_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detentor_id": {
+          "name": "detentor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liberada_em": {
+          "name": "liberada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "compartilhada_em": {
+          "name": "compartilhada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "compartilhada_por_id": {
+          "name": "compartilhada_por_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "via": {
+          "name": "via",
+          "type": "via_compartilhamento",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "conta_ponto": {
+          "name": "conta_ponto",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {
+        "evidencia_por_partida": {
+          "name": "evidencia_por_partida",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "evidencia_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "evidencia_detentor": {
+          "name": "evidencia_detentor",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "detentor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "evidencia_entregue_partida_id_partida_id_fk": {
+          "name": "evidencia_entregue_partida_id_partida_id_fk",
+          "tableFrom": "evidencia_entregue",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "evidencia_entregue_mesa_origem_id_detetive_id_fk": {
+          "name": "evidencia_entregue_mesa_origem_id_detetive_id_fk",
+          "tableFrom": "evidencia_entregue",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "mesa_origem_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "evidencia_entregue_detentor_id_detetive_id_fk": {
+          "name": "evidencia_entregue_detentor_id_detetive_id_fk",
+          "tableFrom": "evidencia_entregue",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "detentor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "evidencia_entregue_compartilhada_por_id_detetive_id_fk": {
+          "name": "evidencia_entregue_compartilhada_por_id_detetive_id_fk",
+          "tableFrom": "evidencia_entregue",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "compartilhada_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.jogada": {
+      "name": "jogada",
+      "schema": "",
+      "columns": {
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seq": {
+          "name": "seq",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "autor_id": {
+          "name": "autor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aparelho_id": {
+          "name": "aparelho_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_cliente": {
+          "name": "id_cliente",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dados": {
+          "name": "dados",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resultado": {
+          "name": "resultado",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criada_em": {
+          "name": "criada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "jogada_idempotente": {
+          "name": "jogada_idempotente",
+          "columns": [
+            {
+              "expression": "aparelho_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id_cliente",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "jogada_partida_id_partida_id_fk": {
+          "name": "jogada_partida_id_partida_id_fk",
+          "tableFrom": "jogada",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "jogada_partida_id_seq_pk": {
+          "name": "jogada_partida_id_seq_pk",
+          "columns": [
+            "partida_id",
+            "seq"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.mural_cartao": {
+      "name": "mural_cartao",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "item": {
+          "name": "item",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "autor_id": {
+          "name": "autor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "x": {
+          "name": "x",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "y": {
+          "name": "y",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "preso_em": {
+          "name": "preso_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "removido_em": {
+          "name": "removido_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "removido_por_id": {
+          "name": "removido_por_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "mural_item_preso": {
+          "name": "mural_item_preso",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "item",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"mural_cartao\".\"removido_em\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mural_cartao_partida": {
+          "name": "mural_cartao_partida",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mural_cartao_partida_id_partida_id_fk": {
+          "name": "mural_cartao_partida_id_partida_id_fk",
+          "tableFrom": "mural_cartao",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mural_cartao_autor_id_detetive_id_fk": {
+          "name": "mural_cartao_autor_id_detetive_id_fk",
+          "tableFrom": "mural_cartao",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "autor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mural_cartao_removido_por_id_detetive_id_fk": {
+          "name": "mural_cartao_removido_por_id_detetive_id_fk",
+          "tableFrom": "mural_cartao",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "removido_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.mural_ligacao": {
+      "name": "mural_ligacao",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cartao_a_id": {
+          "name": "cartao_a_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cartao_b_id": {
+          "name": "cartao_b_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "etiqueta": {
+          "name": "etiqueta",
+          "type": "etiqueta",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "autor_id": {
+          "name": "autor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "criada_em": {
+          "name": "criada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "removida_em": {
+          "name": "removida_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "removida_por_id": {
+          "name": "removida_por_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "mural_ligacao_unica": {
+          "name": "mural_ligacao_unica",
+          "columns": [
+            {
+              "expression": "cartao_a_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "cartao_b_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "etiqueta",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"mural_ligacao\".\"removida_em\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mural_ligacao_partida": {
+          "name": "mural_ligacao_partida",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mural_ligacao_partida_id_partida_id_fk": {
+          "name": "mural_ligacao_partida_id_partida_id_fk",
+          "tableFrom": "mural_ligacao",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mural_ligacao_cartao_a_id_mural_cartao_id_fk": {
+          "name": "mural_ligacao_cartao_a_id_mural_cartao_id_fk",
+          "tableFrom": "mural_ligacao",
+          "tableTo": "mural_cartao",
+          "columnsFrom": [
+            "cartao_a_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mural_ligacao_cartao_b_id_mural_cartao_id_fk": {
+          "name": "mural_ligacao_cartao_b_id_mural_cartao_id_fk",
+          "tableFrom": "mural_ligacao",
+          "tableTo": "mural_cartao",
+          "columnsFrom": [
+            "cartao_b_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mural_ligacao_autor_id_detetive_id_fk": {
+          "name": "mural_ligacao_autor_id_detetive_id_fk",
+          "tableFrom": "mural_ligacao",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "autor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mural_ligacao_removida_por_id_detetive_id_fk": {
+          "name": "mural_ligacao_removida_por_id_detetive_id_fk",
+          "tableFrom": "mural_ligacao",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "removida_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "mural_ligacao_ordem": {
+          "name": "mural_ligacao_ordem",
+          "value": "\"mural_ligacao\".\"cartao_a_id\" < \"mural_ligacao\".\"cartao_b_id\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.mural_pedido": {
+      "name": "mural_pedido",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alvo": {
+          "name": "alvo",
+          "type": "alvo_mural",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alvo_id": {
+          "name": "alvo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pedido_por_id": {
+          "name": "pedido_por_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pedido_em": {
+          "name": "pedido_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "confirmado_por_id": {
+          "name": "confirmado_por_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "confirmado_em": {
+          "name": "confirmado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelado_em": {
+          "name": "cancelado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "mural_pedido_partida": {
+          "name": "mural_pedido_partida",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mural_pedido_partida_id_partida_id_fk": {
+          "name": "mural_pedido_partida_id_partida_id_fk",
+          "tableFrom": "mural_pedido",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mural_pedido_pedido_por_id_detetive_id_fk": {
+          "name": "mural_pedido_pedido_por_id_detetive_id_fk",
+          "tableFrom": "mural_pedido",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "pedido_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mural_pedido_confirmado_por_id_detetive_id_fk": {
+          "name": "mural_pedido_confirmado_por_id_detetive_id_fk",
+          "tableFrom": "mural_pedido",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "confirmado_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "mural_pedido_dois_detetives": {
+          "name": "mural_pedido_dois_detetives",
+          "value": "\"mural_pedido\".\"confirmado_por_id\" is null or \"mural_pedido\".\"confirmado_por_id\" <> \"mural_pedido\".\"pedido_por_id\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.partida": {
+      "name": "partida",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "caso_id": {
+          "name": "caso_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "caso_versao": {
+          "name": "caso_versao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "caso_dados": {
+          "name": "caso_dados",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "regras_versao": {
+          "name": "regras_versao",
+          "type": "regras_versao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'v1'"
+        },
+        "fase": {
+          "name": "fase",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'entrada'"
+        },
+        "rodada": {
+          "name": "rodada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vez_mesa": {
+          "name": "vez_mesa",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pausa": {
+          "name": "pausa",
+          "type": "pausa",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'nao'"
+        },
+        "seq": {
+          "name": "seq",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "ordem_registros": {
+          "name": "ordem_registros",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "escala_tempo": {
+          "name": "escala_tempo",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "caso_resolvido": {
+          "name": "caso_resolvido",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ultimo_pulso_em": {
+          "name": "ultimo_pulso_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criada_em": {
+          "name": "criada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "iniciada_em": {
+          "name": "iniciada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "encerrada_em": {
+          "name": "encerrada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "apagada_em": {
+          "name": "apagada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "partida_codigo_aberta": {
+          "name": "partida_codigo_aberta",
+          "columns": [
+            {
+              "expression": "codigo",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"partida\".\"fase\" not in ('encerrada', 'abandonada') and \"partida\".\"apagada_em\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pausa_voto": {
+      "name": "pausa_voto",
+      "schema": "",
+      "columns": {
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detetive_id": {
+          "name": "detetive_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "em": {
+          "name": "em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pausa_voto_partida_id_partida_id_fk": {
+          "name": "pausa_voto_partida_id_partida_id_fk",
+          "tableFrom": "pausa_voto",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pausa_voto_detetive_id_detetive_id_fk": {
+          "name": "pausa_voto_detetive_id_detetive_id_fk",
+          "tableFrom": "pausa_voto",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "detetive_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pausa_voto_partida_id_detetive_id_pk": {
+          "name": "pausa_voto_partida_id_detetive_id_pk",
+          "columns": [
+            "partida_id",
+            "detetive_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pontuacao": {
+      "name": "pontuacao",
+      "schema": "",
+      "columns": {
+        "detetive_id": {
+          "name": "detetive_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pts_suspeito": {
+          "name": "pts_suspeito",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pts_arma": {
+          "name": "pts_arma",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pts_local": {
+          "name": "pts_local",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pts_dossie": {
+          "name": "pts_dossie",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pts_caso_resolvido": {
+          "name": "pts_caso_resolvido",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total": {
+          "name": "total",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "acertou_tudo": {
+          "name": "acertou_tudo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conta_na_maioria": {
+          "name": "conta_na_maioria",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vencedor": {
+          "name": "vencedor",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calculada_em": {
+          "name": "calculada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pontuacao_detetive_id_detetive_id_fk": {
+          "name": "pontuacao_detetive_id_detetive_id_fk",
+          "tableFrom": "pontuacao",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "detetive_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pontuacao_partida_id_partida_id_fk": {
+          "name": "pontuacao_partida_id_partida_id_fk",
+          "tableFrom": "pontuacao",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pronto": {
+      "name": "pronto",
+      "schema": "",
+      "columns": {
+        "rodada_id": {
+          "name": "rodada_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detetive_id": {
+          "name": "detetive_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "em": {
+          "name": "em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "pronto_partida": {
+          "name": "pronto_partida",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "pronto_rodada_id_rodada_id_fk": {
+          "name": "pronto_rodada_id_rodada_id_fk",
+          "tableFrom": "pronto",
+          "tableTo": "rodada",
+          "columnsFrom": [
+            "rodada_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pronto_detetive_id_detetive_id_fk": {
+          "name": "pronto_detetive_id_detetive_id_fk",
+          "tableFrom": "pronto",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "detetive_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pronto_partida_id_partida_id_fk": {
+          "name": "pronto_partida_id_partida_id_fk",
+          "tableFrom": "pronto",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pronto_rodada_id_detetive_id_pk": {
+          "name": "pronto_rodada_id_detetive_id_pk",
+          "columns": [
+            "rodada_id",
+            "detetive_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.revisao_registro": {
+      "name": "revisao_registro",
+      "schema": "",
+      "columns": {
+        "detetive_id": {
+          "name": "detetive_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "respostas": {
+          "name": "respostas",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "registrada_em": {
+          "name": "registrada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "pistas_guardadas": {
+          "name": "pistas_guardadas",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "revisao_registro_ordem": {
+          "name": "revisao_registro_ordem",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ordem",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "revisao_registro_detetive_id_detetive_id_fk": {
+          "name": "revisao_registro_detetive_id_detetive_id_fk",
+          "tableFrom": "revisao_registro",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "detetive_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "revisao_registro_partida_id_partida_id_fk": {
+          "name": "revisao_registro_partida_id_partida_id_fk",
+          "tableFrom": "revisao_registro",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rodada": {
+      "name": "rodada",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fase": {
+          "name": "fase",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "duracao_ms": {
+          "name": "duracao_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "comecou_em": {
+          "name": "comecou_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "termina_em": {
+          "name": "termina_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "restante_ms_na_pausa": {
+          "name": "restante_ms_na_pausa",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terminou_em": {
+          "name": "terminou_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motivo_fim": {
+          "name": "motivo_fim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "rodada_fase": {
+          "name": "rodada_fase",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "fase",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "numero",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"rodada\".\"fase\" <> 'acusacao'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "rodada_aberta": {
+          "name": "rodada_aberta",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"rodada\".\"terminou_em\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rodada_partida_id_partida_id_fk": {
+          "name": "rodada_partida_id_partida_id_fk",
+          "tableFrom": "rodada",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.visita_acao": {
+      "name": "visita_acao",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rodada": {
+          "name": "rodada",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lembranca_id": {
+          "name": "lembranca_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detetive_id": {
+          "name": "detetive_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "item": {
+          "name": "item",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motivo": {
+          "name": "motivo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mostrada_em": {
+          "name": "mostrada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resolvida_em": {
+          "name": "resolvida_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resultado": {
+          "name": "resultado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fala": {
+          "name": "fala",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "visita_acao_partida": {
+          "name": "visita_acao_partida",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "visita_acao_pendente": {
+          "name": "visita_acao_pendente",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"visita_acao\".\"mostrada_em\" is not null and \"visita_acao\".\"resolvida_em\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "visita_acao_proposta": {
+          "name": "visita_acao_proposta",
+          "columns": [
+            {
+              "expression": "partida_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"visita_acao\".\"mostrada_em\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "visita_acao_partida_id_partida_id_fk": {
+          "name": "visita_acao_partida_id_partida_id_fk",
+          "tableFrom": "visita_acao",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "visita_acao_detetive_id_detetive_id_fk": {
+          "name": "visita_acao_detetive_id_detetive_id_fk",
+          "tableFrom": "visita_acao",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "detetive_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.visita_voto": {
+      "name": "visita_voto",
+      "schema": "",
+      "columns": {
+        "partida_id": {
+          "name": "partida_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detetive_id": {
+          "name": "detetive_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "assunto": {
+          "name": "assunto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "visita_voto_partida_id_partida_id_fk": {
+          "name": "visita_voto_partida_id_partida_id_fk",
+          "tableFrom": "visita_voto",
+          "tableTo": "partida",
+          "columnsFrom": [
+            "partida_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "visita_voto_detetive_id_detetive_id_fk": {
+          "name": "visita_voto_detetive_id_detetive_id_fk",
+          "tableFrom": "visita_voto",
+          "tableTo": "detetive",
+          "columnsFrom": [
+            "detetive_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "visita_voto_partida_id_detetive_id_assunto_pk": {
+          "name": "visita_voto_partida_id_detetive_id_assunto_pk",
+          "columns": [
+            "partida_id",
+            "detetive_id",
+            "assunto"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.alvo_mural": {
+      "name": "alvo_mural",
+      "schema": "public",
+      "values": [
+        "cartao",
+        "ligacao"
+      ]
+    },
+    "public.etiqueta": {
+      "name": "etiqueta",
+      "schema": "public",
+      "values": [
+        "mesma_pessoa",
+        "mesmo_lugar",
+        "mesmo_horario",
+        "nao_bate"
+      ]
+    },
+    "public.motivo_delegado": {
+      "name": "motivo_delegado",
+      "schema": "public",
+      "values": [
+        "abertura",
+        "rodada",
+        "acusacao",
+        "pista"
+      ]
+    },
+    "public.papel_aparelho": {
+      "name": "papel_aparelho",
+      "schema": "public",
+      "values": [
+        "tv",
+        "celular"
+      ]
+    },
+    "public.pausa": {
+      "name": "pausa",
+      "schema": "public",
+      "values": [
+        "nao",
+        "tv_caiu",
+        "tecnica",
+        "guardada"
+      ]
+    },
+    "public.regras_versao": {
+      "name": "regras_versao",
+      "schema": "public",
+      "values": [
+        "v1",
+        "v2"
+      ]
+    },
+    "public.situacao_mesa": {
+      "name": "situacao_mesa",
+      "schema": "public",
+      "values": [
+        "ativa",
+        "saiu",
+        "assistindo"
+      ]
+    },
+    "public.via_compartilhamento": {
+      "name": "via_compartilhamento",
+      "schema": "public",
+      "values": [
+        "botao",
+        "mural",
+        "visita"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

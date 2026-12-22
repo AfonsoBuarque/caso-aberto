@@ -55,6 +55,8 @@ export class Aparelho<V extends Visao = Visao> {
   recebido: Array<{ evento: string; fase?: string; texto: string }> = [];
   relogio?: Relogio;
   fim: string | null = null;
+  /** Texto que veio com `sessao:invalida`. */
+  motivo?: string;
   private n = 0;
 
   constructor(private porta: number, public nome = "tv") {}
@@ -76,7 +78,10 @@ export class Aparelho<V extends Visao = Visao> {
       });
     }
     this.soq.on("sessao:substituida", () => (this.fim = "substituida"));
-    this.soq.on("sessao:invalida", () => (this.fim = "invalida"));
+    this.soq.on("sessao:invalida", (motivo: string) => {
+      this.fim = "invalida";
+      this.motivo = motivo;
+    });
     await new Promise<void>((ok, erro) => {
       this.soq.once("connect", ok);
       this.soq.once("connect_error", erro);

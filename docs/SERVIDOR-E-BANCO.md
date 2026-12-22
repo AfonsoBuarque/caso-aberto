@@ -298,17 +298,27 @@ Regras em `docs/REGRAS-v3-proposta.md`, seção 4. Constantes em `compartilhado/
 5. Resultado: quem está no topo com pelo menos `DESTAQUE.minVotos` (2); empate divide; senão, lista vazia ("ninguém disparou").
 6. Visão igual na TV e no celular: `destaque { estado: "votando" | "fechado", votantes [{ mesa, registrado }], fechaEm, mesas }`. No celular, `eu.destaque { candidatos (sem a própria mesa), registrado }`. Nunca sai contagem nem quem votou em quem (testado em `teste/destaque.test.ts`).
 
-**Plano da pasta de revisão (ainda não construído):**
-1. **Pasta coletiva na TV**, como hoje no mural, separada do **registro individual e secreto** no celular, um por objetivo.
-2. Tabela `revisao_registro`: `detetive_id`, `partida_id`, `pergunta_id`, `provas text[]`, `ordem` (o mesmo contador `ordem_registros`), `registrada_em`, `pistas_guardadas`. Uma linha por pergunta respondida; o registro é definitivo.
-3. As perguntas da pasta e as respostas aceitas ficam no `segredo.json` do caso (`revisao.basta`, `revisao.perguntas[{ id, aceita }]`); o celular só recebe `id` e texto.
-4. Concorre quem acertou `basta` (2 de 3) perguntas, errou no máximo 1, com evidência completa em cada uma (pelo menos uma comum; lembrança sozinha não conta) e sem pista guardada.
-5. A janela de 12 s abre uma vez por objetivo, também na 2ª chance: um acerto da 2ª chance só entra se a janela do objetivo ainda não abriu.
-6. O registro só abre depois que todos tocaram em "Pronto" ou responderam ao aviso de compartilhar do fim do capítulo (trava 5).
-7. Pista de um ausente que a pessoa cuida conta como guardada (trava 3).
-8. **2ª chance:** coluna `tentativa` em `acusacao` e `revisao_registro`; vale o primeiro registro certo de qualquer tentativa; quem lacrou certo e saiu continua promovido.
+**Pasta de revisão individual** (`servidor/src/jogo/pasta.ts`, migração `0005`):
+1. Formato no caso: `caso.json` `revisao { capitulo, perguntas [{ id, pergunta }] }` (2 a 5); `segredo.json` `revisao { basta, perguntas [{ id, aceita: [[ids]], explicacao? }] }`. Uma resposta é certa quando as provas trazem pelo menos uma comum (E..) e contêm um dos conjuntos de `aceita`. O celular só recebe `id` e texto.
+2. Pedido `revisao:registrar { respostas [{ pergunta, provas }] }`: pelo menos n−1 perguntas, sem repetir; um registro por detetive, definitivo. Tabela `revisao_registro` (`detetive_id` PK, `respostas jsonb`, `ordem` do contador `ordem_registros`, `registrada_em`, `pistas_guardadas`).
+3. Recusas, nesta ordem: `pasta_fechada`, `registro_feito`, `pergunta_desconhecida`, `respostas_poucas`, `item_indisponivel`, `prova_nova`, `so_lembranca`.
+4. **Trava 5, por prova:** o capítulo acaba no instante em que o último toca em "Pronto", então ninguém consegue registrar "depois de todos os Prontos". Em vez disso, o que chegou no capítulo atual (comum do capítulo, pista compartilhada ou liberada nele, lembrança dele) não pode ser prova ainda: `prova_nova`. Na acusação, tudo o que veio antes vale.
+5. Visão no celular: `eu.revisao { perguntas, aberto, faltam (mesas presentes sem Pronto), novas (ids que ainda não valem), feito }`, null antes do capítulo da pasta. `aberto` = dá para registrar agora (rodada ou acusação, partida andando, ainda sem registro).
+6. Promoção: objetivo `revisao`, concorre quem acertou `basta` com no máximo `PROMOCAO.errosPasta` (1) erro e sem pista guardada; janela de 12 s, igual à da acusação.
 
-Ainda falta: a pasta, a 2ª chance, as pistas de ausente sob cuidado, o aviso de compartilhar do fim do capítulo e a revisão no cálculo de `final`.
+**2ª chance da acusação** (`fases.ts`, `estado.ts`):
+1. Fim da acusação com a equipe **dividida** (nenhum trio com mais da metade de quem lacrou ou está presente) abre uma 2ª tentativa, uma vez só (`ACUSACAO.tentativas`). Ninguém lacrou: não há 2ª tentativa.
+2. Nova linha de `rodada` (fase `acusacao`, número 0) e coluna `acusacao.tentativa` (PK `detetive_id, tentativa`). Aviso `acusacao_dividida { tentativa }`; `VisaoComum.acusacao { tentativa, dividida }` (só isso, nunca o conteúdo).
+3. Quem lacrou na 1ª começa da própria acusação (`eu.acusacao` preenchida, `lacrada: true`, `confirmada: false`) e lacra de novo. Quem lacrou e saiu fica com a da 1ª e não trava a 2ª.
+4. Vale a acusação da tentativa mais nova em que a mesa lacrou. Todo lacre confirmado (das duas) é registro de promoção.
+
+**Cuidador** (`servidor/src/jogo/cuidador.ts`): mesa ativa sem sinal há mais de `PRESENCA.esperaSemSinalS` é ausente. Na rodada e na acusação, `cuidador:propor { ausente, cuidador }` e `cuidador:votar { ausente, quero }`; mais da metade dos presentes decide. Quem cuida vê as pistas do ausente em `eu.cuido [{ mesa, pistas }]` e pode compartilhá-las; elas contam como guardadas dele (trava 3). Quem volta retoma tudo, o cuidado some e `eu.pistas[].compartilhadaPor` mostra a mesa de quem compartilhou. Tabela `cuidado` (PK `partida_id, ausente_id`). Visão igual para todos: `cuidados [{ ausente, cuidador, proposta { cuidador, mesas, precisa } }]`; aviso `cuidado_mudou`.
+
+**Relógio e presença:** quando vence a espera de "sem sinal" de alguém, o relógio do servidor manda a visão de novo (votantes do destaque, contas de voto e cuidados mudam sem ninguém tocar em nada).
+
+**Lixeira:** apagar manda `sessao:invalida` com o texto `ERROS.partida_na_lixeira`; celular que volta com token de partida na lixeira recebe o mesmo texto. Depois de `partida:restaurar` o mesmo token volta a valer na hora.
+
+Ainda falta: a **pasta coletiva na TV** e a revisão no cálculo de `final` (`revelacao.revisao` segue null), o aviso de compartilhar do fim do capítulo.
 
 ---
 
@@ -344,6 +354,9 @@ Ainda falta: a pasta, a 2ª chance, as pistas de ausente sob cuidado, o aviso de
 | `mural:confirmar` | pedido | rodadas |
 | `anotacoes:salvar` | texto | qualquer; não vai para ninguém |
 | `saida:transferir` | quem recebe, levar anotações | até a acusação |
+| `revisao:registrar` | respostas `[{ pergunta, provas }]` | rodada a partir do capítulo da pasta, e acusação; uma vez |
+| `cuidador:propor` | mesa ausente, mesa que cuida | rodadas e acusação |
+| `cuidador:votar` | mesa ausente, quero | rodadas e acusação |
 | `saida:voltar` | | até a acusação começar |
 | `acusacao:marcar` | suspeito, arma, local (parcial), `provas` (lista inteira, opcional) | acusação |
 | `acusacao:confirmar` | | acusação |

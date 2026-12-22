@@ -292,6 +292,13 @@ export interface VisaoComum {
   delegado: DelegadoNaTela | null;
   revelacao: Revelacao | null;
   destaque: VisaoDestaque | null;
+  /**
+   * Pistas de quem está sem sinal há mais de PRESENCA.esperaSemSinalS. Só nas fases "rodada" e "acusacao",
+   * uma linha por ausente. `cuidador`: mesa escolhida pelo grupo; `proposta`: votação aberta.
+   */
+  cuidados: Array<{ ausente: number; cuidador: number | null; proposta: ({ cuidador: number } & Votos) | null }>;
+  /** Só na fase "acusacao". `dividida`: a primeira tentativa não teve maioria; esta é a última. */
+  acusacao: { tentativa: 1 | 2; dividida: boolean } | null;
 }
 
 export interface VisaoTv extends VisaoComum {
@@ -312,10 +319,30 @@ export interface VisaoCelular extends VisaoComum {
     anfitriao: boolean;
     situacao: "ativa" | "saiu" | "assistindo";
     anotacoes: string;
-    /** Pistas pessoais desta mesa já liberadas, compartilhadas ou não. */
-    pistas: Array<PistaPublica & { compartilhada: boolean }>;
+    /** Pistas pessoais desta mesa já liberadas, compartilhadas ou não. `compartilhadaPor`: mesa do cuidador que compartilhou. */
+    pistas: Array<PistaPublica & { compartilhada: boolean; compartilhadaPor?: number }>;
     pronto: boolean;
-    acusacao: { suspeito: string | null; arma: string | null; local: string | null; provas: string[]; confirmada: boolean };
+    /**
+     * Da tentativa atual (VisaoComum.acusacao). Na segunda, volta vazia, menos para quem lacrou na primeira e
+     * ainda não marcou de novo. `confirmada`: lacrou nesta tentativa. `lacrada`: lacrou em alguma.
+     */
+    acusacao: { suspeito: string | null; arma: string | null; local: string | null; provas: string[]; confirmada: boolean; lacrada: boolean };
+    /**
+     * Pasta de revisão individual. null se o caso não tem pasta ou antes do capítulo dela.
+     * `aberto`: dá para registrar agora (capítulo da pasta em diante, até a acusação, sem pausa, ainda sem registro).
+     * `faltam`: mesas presentes que não tocaram em Pronto neste capítulo (só informação; vazio na acusação).
+     * `novas`: ids que só chegaram neste capítulo (ou na acusação): recusados com "prova_nova" até o próximo.
+     * Nada aqui diz se uma resposta está certa.
+     */
+    revisao: {
+      perguntas: Array<{ id: string; pergunta: string }>;
+      aberto: boolean;
+      faltam: number[];
+      novas: string[];
+      feito: boolean;
+    } | null;
+    /** Pistas de quem esta mesa cuida, enquanto a pessoa está ausente. */
+    cuido: Array<{ mesa: number; pistas: Array<PistaPublica & { compartilhada: boolean }> }>;
     /** Só com a votação do destaque aberta ou fechada; null fora dela. */
     destaque: { candidatos: number[]; registrado: boolean } | null;
   };

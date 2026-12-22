@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { DESTAQUE, type VisaoDestaque } from "@caso-aberto/compartilhado";
 import { esquema as t } from "../db/index.ts";
 import { ErroJogo, quemAtivo, recarregar, type Ctx } from "./contexto.ts";
-import { maisDaMetade, presentes, rodadaAtual, todosDecidiram, type Estado } from "./estado.ts";
+import { lacrou, maisDaMetade, presentes, rodadaAtual, todosDecidiram, type Estado } from "./estado.ts";
 import { finalDoCaso } from "./revelacao.ts";
 
 /** Caso resolvido nas regras v3. A pasta de revisão ainda não existe: por enquanto, resolver é achar o culpado. */
@@ -33,7 +33,7 @@ export function podemReceber(e: Estado, totalCapitulos: number) {
   const minimo = Math.ceil(totalCapitulos / 2);
   return e.detetives.filter(
     (d) =>
-      e.acusacoes.some((a) => a.detetiveId === d.id && a.confirmadaEm) ||
+      lacrou(e, d.id) ||
       e.prontos.filter((p) => p.detetiveId === d.id && capitulos.has(p.rodadaId)).length >= minimo,
   );
 }
