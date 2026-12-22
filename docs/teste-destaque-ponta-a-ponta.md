@@ -8,7 +8,8 @@ Servidor real em Node + Postgres, aparelhos simulados por Socket.IO (1 TV e de 3
 - Arquivo novo: `servidor/teste/glados-destaque-e2e.test.ts` (nenhum arquivo existente foi alterado). Rodar: `cd servidor && npx vitest run teste/glados-destaque-e2e.test.ts`.
 - Cada arquivo de teste cria e apaga o próprio banco `teste_*`; o banco das partidas de verdade **não foi tocado** (3 partidas lá antes e depois). Mesmo assim fiz `./jogo.sh backup` antes: `backups/caso-aberto-2026-12-21-190955.dump`.
 - Escala de tempo 0,02 (90 s do destaque viram 1,8 s; acusação 2,4 s; revelação 1,2 s; 120 s de "sem sinal" viram 2,4 s). O teste 11 roda em **tempo real** (escala 1) porque a janela de 12 s não escala.
-- Resultado: **11 passam e 1 falha esperada** (o achado G1, preso com `test.fails`). A suíte inteira do servidor: 41 de 42 passam; o 1 que caiu é um teste frágil de outro arquivo (G3).
+- Resultado inicial: 11 passavam e 1 falha esperada (o achado G1, preso com `test.fails`). **Atualização (21/12, depois da correção da Cortana): 12 de 12 passam; G1 e G2 estão corrigidos** (ver abaixo).
+- Na primeira rodada, a suíte inteira do servidor: 41 de 42 passam; o 1 que caiu é um teste frágil de outro arquivo (G3).
 
 ## O que foi conferido
 
@@ -28,14 +29,16 @@ Servidor real em Node + Postgres, aparelhos simulados por Socket.IO (1 TV e de 3
 
 ## Achados
 
-### G1 · Média · A ordem dos lacres aparece nas telas antes da revelação
+### G1 · Média · A ordem dos lacres aparece nas telas antes da revelação — CORRIGIDO
+Confirmado em teste (teste 10 passa sem `.fails`) e no navegador (caso 1: depois do lacre de um jogador a TV segue com "acusando…" para todos).
 - **O que acontece:** em `servidor/src/jogo/visao.ts:131` cada mesa leva `acusou` para a TV **e para todos os celulares** assim que lacra, e a TV escreve "acusação lacrada" na plaquinha da mesa (`apps/tv/src/App.tsx:532`). Provado: com 3 detetives, o Caio lacra e a TV e o celular da Ana já recebem `[3]`.
 - **Por que importa:** a promoção é "quem registrou primeiro". Quem olha a TV sabe quem foi o primeiro e quando a janela de 12 s abriu, e a regra diz "só a revelação diz quem foi promovido". Reabre a corrida no botão (P3 da minha revisão da promoção) e é o "primeiro" que você pediu para não aparecer.
 - **Exemplo:** Ana lacra; a Bia vê "Ana: acusação lacrada" e corre para lacrar dentro de 12 s, sem pensar na prova.
 - **Correção simples:** a TV e os outros celulares só recebem `acusou` quando **todos** lacraram (ou nunca; a fase acaba sozinha). Cada celular continua vendo o próprio "Registro feito". Custo: não dá mais para ver na TV quem ainda falta; compensa com um texto sem nomes ("faltam lacres") **sem número**, ou nada.
 - **Cobertura:** `test.fails` no teste 10. Quando corrigir, ele passa a falhar e é só tirar o `.fails`.
 
-### G2 · Média · A votação abre com 2 pessoas de verdade
+### G2 · Média · A votação abre com 2 pessoas de verdade — CORRIGIDO
+Confirmado em teste: com 4 lacrados e 2 que saem, a votação fecha sem abrir (`destaque` nulo nas telas, `destaque:votar` recusa com `fase_errada`).
 - **O que acontece:** o mínimo de 3 é medido com "presente" = com sinal **ou sem sinal há menos de 120 s**. A revelação dura 60 s, então quem saiu até ~1 min antes da revelação ainda conta. No teste, 4 lacram, 2 saem e a votação abre com 4 "votantes"; passada a espera, só 2 estão presentes.
 - **Consequência:** com 2 votantes ninguém pode receber 2 votos (ninguém vota em si), então o resultado é "ninguém disparou" **garantido**. A tela de votação aparece, ocupa o grupo e nunca pode dar destaque. A regra diz "mínimo de 3 votando no fim".
 - **Correção:** medir o mínimo também quando a espera de "sem sinal" vence (se ficarem menos de 3 presentes sem ninguém ter votado, fechar sem votação, como o caso de menos de 3 na abertura); ou abrir só com 3 **com sinal** agora. Custo no ritmo: nenhum.
