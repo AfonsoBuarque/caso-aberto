@@ -2,7 +2,7 @@
 
 > **PARE AQUI se você vai jogar.** A lista mostra quais evidências têm voz e quem fala em cada uma. Não traz o texto das falas.
 
-**Gravação (21/12/2026):** 80 falas gravadas. As 18 respostas do interrogatório (`c01-Q*`) esperam o texto fechar. A D03 não tem voz. Detalhes em `docs/ELENCO-VOZES.md`.
+**Gravação (21 e 22/12/2026):** 98 falas gravadas, incluindo as 18 respostas do interrogatório (`c01-Q*`). A D03 não tem voz. Detalhes em `docs/ELENCO-VOZES.md`.
 
 Montada pelo Sonic em 21/12/2026 a partir do roteiro fechado (`roteiro/material-do-jogador.md`, `roteiro/delegado.md` e `roteiro/solucao.md`). Fala é toda linha que começa com `>`. O texto de cada fala fica só no roteiro: o script de gravação vai ler de lá, para nunca existirem duas versões. O verificador passou nesta data. 
 

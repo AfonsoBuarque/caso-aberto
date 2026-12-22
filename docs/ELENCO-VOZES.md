@@ -52,10 +52,8 @@ A taxa continuou em cerca de 0,44 crédito por caractere no plano novo. As 98 fa
 O Afonso aprovou o elenco e liberou os créditos. A Zelda pôs o teto de 20.000 créditos nesta gravação.
 
 - **Texto:** conferido com `casos/caso-01/jogo/caso.json` e `jogo/segredo.json`. As 99 falas do roteiro aparecem iguais lá.
-- **Gravadas: 80 falas**, com 10.931 caracteres, nos arquivos `casos/caso-01/audios/c01-*.mp3`.
-- **Não gravadas:**
-  - As 18 respostas do interrogatório (capítulo 6) esperam o texto fechar.
-  - A D03 virou texto de abertura do capítulo 3, sem voz.
+- **Gravadas: 98 falas**, com 14.292 caracteres, nos arquivos `casos/caso-01/audios/c01-*.mp3`. As 18 respostas do interrogatório (`c01-Q*`) foram gravadas em 22/12/2026, depois que o Sherlock fechou o texto.
+- **Não gravada:** a D03, que virou texto de abertura do capítulo 3, sem voz.
 - **Ajustes:** `eleven_v4`, estabilidade 0,5, similaridade 0,75 e a mesma semente em todas, sem tags de emoção. Volume a −16 LUFS e pico máximo de −1 dB.
   - A única exceção de volume é `c01-visita-6`, que ficou em −18 LUFS: a fala é muito curta e o pico limitou o ganho.
 - **Filtros:**
@@ -71,10 +69,11 @@ O Afonso aprovou o elenco e liberou os créditos. A Zelda pôs o teto de 20.000 
 | Antes | 1.118 | 147.938 |
 | Depois da gravação | 5.927 | 143.129 |
 | Depois de regravar 2 falas | 5.991 | 143.065 |
-| **Gasto** | **4.873** | Cerca de 0,44 crédito por caractere |
+| Depois do interrogatório (18 falas + 1 regravação), 22/12 | 7.543 | 141.513 |
+| **Gasto total** | **6.425** | Cerca de 0,44 crédito por caractere |
 
-As 18 respostas do interrogatório somam 3.378 caracteres, cerca de 1.500 créditos.
+**Transcrição automática** (Whisper, um programa que transcreve áudio) das 98 falas, em `casos/caso-01/audios/transcricao-automatica.tsv`. Duas falas trocaram uma palavra ("duas" saiu como "duras" em `c01-M07-3`; "cortei" saiu como "portei" em `c01-P07-1`). Elas foram regravadas com outra semente e agora batem com o texto. As outras diferenças são de escrita: número por extenso, "Téo" escrito "Theo", "para" falado "pra". Os horários com h são falados como "23 horas e 55 minutos", e "0h05" como "zero hora e cinco minutos".
 
-**Transcrição automática** (Whisper, um programa que transcreve áudio) das 80 falas, em `casos/caso-01/audios/transcricao-automatica.tsv`. Duas falas trocaram uma palavra ("duas" saiu como "duras" em `c01-M07-3`; "cortei" saiu como "portei" em `c01-P07-1`). Elas foram regravadas com outra semente e agora batem com o texto. As outras diferenças são de escrita: número por extenso, "Téo" escrito "Theo", "para" falado "pra". Os horários com h são falados como "23 horas e 55 minutos", e "0h05" como "zero hora e cinco minutos".
+No interrogatório, a `c01-Q06` trocou "A Dirce achou" por "A Dir se achou" e foi regravada com outra semente; agora bate. As outras 17 só diferem na escrita dos números.
 
-Para ouvir em sequência: `OpenBot/Shared/caso-aberto/caso-01-todas-as-falas-SPOILER.mp3`, com 14 min 16 s.
+Para ouvir em sequência: `OpenBot/Shared/caso-aberto/caso-01-todas-as-falas-SPOILER.mp3`, com 18 min 41 s (98 falas).
