@@ -46,3 +46,35 @@ Em `audio/amostras/elenco/`: um arquivo por personagem e `elenco-caso-01.mp3`, c
 O saldo foi de 149.056 para 147.938. As vozes salvas foram de 5 para 9, de 30.
 
 A taxa continuou em cerca de 0,44 crédito por caractere no plano novo. As 98 falas que o jogo usa (14.429 caracteres, sem a D03 do Delegado) devem custar de cerca de 6.350 a 14.429 créditos, conforme a taxa.
+
+## Gravação do caso 1 (21/12/2026)
+
+O Afonso aprovou o elenco e liberou os créditos. A Zelda pôs o teto de 20.000 créditos nesta gravação.
+
+- **Texto:** conferido com `casos/caso-01/jogo/caso.json` e `jogo/segredo.json`. As 99 falas do roteiro aparecem iguais lá.
+- **Gravadas: 80 falas**, com 10.931 caracteres, nos arquivos `casos/caso-01/audios/c01-*.mp3`.
+- **Não gravadas:**
+  - As 18 respostas do interrogatório (capítulo 6) esperam o texto fechar.
+  - A D03 virou texto de abertura do capítulo 3, sem voz.
+- **Ajustes:** `eleven_v4`, estabilidade 0,5, similaridade 0,75 e a mesma semente em todas, sem tags de emoção. Volume a −16 LUFS e pico máximo de −1 dB.
+  - A única exceção de volume é `c01-visita-6`, que ficou em −18 LUFS: a fala é muito curta e o pico limitou o ganho.
+- **Filtros:**
+  - Ligação de telefone fixo: ouvinte e caixa postal.
+  - Celular: mensagens de voz.
+  - Rádio de hoje: Caio no ar.
+  - Rádio AM de 1998: cassete de Anselmo, com uma versão "longe do microfone".
+  - Caixa de som: o alto-falante.
+  - O resto ficou limpo.
+
+| | Créditos usados na conta | Saldo |
+|---|---|---|
+| Antes | 1.118 | 147.938 |
+| Depois da gravação | 5.927 | 143.129 |
+| Depois de regravar 2 falas | 5.991 | 143.065 |
+| **Gasto** | **4.873** | Cerca de 0,44 crédito por caractere |
+
+As 18 respostas do interrogatório somam 3.378 caracteres, cerca de 1.500 créditos.
+
+**Transcrição automática** (Whisper, um programa que transcreve áudio) das 80 falas, em `casos/caso-01/audios/transcricao-automatica.tsv`. Duas falas trocaram uma palavra ("duas" saiu como "duras" em `c01-M07-3`; "cortei" saiu como "portei" em `c01-P07-1`). Elas foram regravadas com outra semente e agora batem com o texto. As outras diferenças são de escrita: número por extenso, "Téo" escrito "Theo", "para" falado "pra". Os horários com h são falados como "23 horas e 55 minutos", e "0h05" como "zero hora e cinco minutos".
+
+Para ouvir em sequência: `OpenBot/Shared/caso-aberto/caso-01-todas-as-falas-SPOILER.mp3`, com 14 min 16 s.
