@@ -4,7 +4,7 @@
 export type Ponto = [number, number];
 export type Caixa = [number, number, number, number];
 
-export const MURAL: Caixa = [346, 64, 1228, 650]; // superfície branca do quadro com rodinhas (x, y, largura, altura); para acima dos ímãs e do apagador (y 720)
+export const MURAL: Caixa = [346, 64, 1228, 650]; // superfície branca do quadro com rodinhas v3 (branco medido: x 342–1578, y 58–716) (x, y, largura, altura); para acima dos ímãs e do apagador (y 720)
 export const ROTULO: [number, number] = [76, 76];
 
 /**

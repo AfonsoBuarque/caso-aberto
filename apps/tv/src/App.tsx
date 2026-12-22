@@ -95,7 +95,6 @@ export function App() {
   return (
     <div className="moldura">
       <div className="palco" style={{ transform: `translate(-50%,-50%) scale(${k})` }}>
-        {/* PROVISÓRIO: fundo reprovado na checagem de IP; trocar antes da versão final. */}
         <img className="fundo" src={`${import.meta.env.BASE_URL}fundo-quadro-tv.webp`} alt="" />
         {tela}
       </div>

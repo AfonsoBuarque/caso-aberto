@@ -8,7 +8,6 @@ import { A, semExemplo } from "../../comum/visual";
 /** Rostos aprovados pelo Afonso (arte/personagens/delegado-chefe), recortados em busto com fundo transparente. */
 const ROSTO: Record<ExpressaoDelegado, string> = {
   neutra: `${import.meta.env.BASE_URL}delegado/neutra.webp`,
-  // PROVISÓRIA: reprovada na checagem de IP; trocar antes da versão final.
   desconfiada: `${import.meta.env.BASE_URL}delegado/desconfiada.webp`,
   apressada: `${import.meta.env.BASE_URL}delegado/apressada.webp`,
 };
