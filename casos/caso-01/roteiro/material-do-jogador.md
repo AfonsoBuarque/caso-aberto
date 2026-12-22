@@ -781,7 +781,7 @@ Jantar da Associação Comercial, no Clube Recreativo, no centro. Ivone aparece 
 ### P09 · Foto de um hóspede
 *2026 · foto*
 
-Pousada das Araucárias, no centro, sexta, 22h27, segundo os dados do arquivo. Lívia está ajoelhada no banheiro alagado do quarto 4 e fecha o registro com uma chave de grifo. No cabo dá para ler "Rádio Neblina".
+Pousada das Araucárias, no centro, sexta, 22h27, segundo os dados do arquivo. Lívia está ajoelhada no banheiro alagado do quarto 4 e fecha o registro com uma chave de grifo. No cabo da ferramenta está gravado "Rádio Neblina".
 
 ### P11 · Câmera da garagem
 *2026 · vídeo*
