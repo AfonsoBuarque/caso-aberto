@@ -27,6 +27,14 @@
   },
   "foto_caminho": "imagens/{id}.jpg",
   "foto_arquivos": { "FT06": "imagens/ft06.png" },
+  "audio_perguntas": {
+    "_leia": "Copia de casos/caso-01/audios/c01-QNN.mp3. duracao_s = tempo real do mp3, arredondado para cima (ffprobe).",
+    "caminho": "audios/perguntas/{id}.mp3",
+    "duracao_s": {
+      "Q01": 14, "Q02": 17, "Q03": 14, "Q04": 13, "Q05": 11, "Q06": 11, "Q07": 16, "Q08": 13, "Q09": 12,
+      "Q10": 16, "Q11": 15, "Q12": 14, "Q13": 13, "Q14": 16, "Q15": 13, "Q16": 14, "Q17": 17, "Q18": 13
+    }
+  },
   "explicacoes": {
     "suspeito": "Téo morreu entre 22h28 e 22h31. Nessa hora, Caio estava no ar, ao vivo, no estúdio fechado. Ivone, Lívia, Norma e Raul estavam no centro, a 20 minutos da rádio. Breno disse que às 22h20 já estava na repetidora, mas o painel só registra a porta aberta às 22h57.",
     "arma": "A marca é lisa e abaulada, sem tinta e sem pó de pedra. A chave de grifo e o troféu têm quinas e estavam no centro. O extintor estava na recarga. O pedestal solta tinta. O peso de porta solta pó e ficou trancado na copa. Sobra o sino.",

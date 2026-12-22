@@ -1170,7 +1170,8 @@
    "rodada": 6,
    "pergunta": "Por que você e Téo brigaram?",
    "resposta": "Ele disse no ar que eu herdei o lugar de um morto. Doeu porque é verdade. Gritei com ele no corredor. Dois dias depois, ele me pagou um café e pediu que eu lesse um trecho do final. Eu não contei isso a ninguém.",
-   "duracao_s": 16
+   "duracao_s": 14,
+   "audio": "audios/perguntas/q01.mp3"
   },
   {
    "id": "Q02",
@@ -1178,7 +1179,8 @@
    "rodada": 6,
    "pergunta": "Por que você foi à rádio naquela tarde?",
    "resposta": "Fui buscar a chave de grifo. O cano do quarto dele pingava desde cedo. Cheguei às 18h40, ele estava revisando um texto, e saí às 19h25. Foi a última vez que vi o Téo.",
-   "duracao_s": 12
+   "duracao_s": 17,
+   "audio": "audios/perguntas/q02.mp3"
   },
   {
    "id": "Q03",
@@ -1186,7 +1188,8 @@
    "rodada": 6,
    "pergunta": "Como era a sua relação com Anselmo?",
    "resposta": "Sete anos juntos. Ele falava, e eu fazia a voz dele chegar. Anselmo era padrinho da minha filha. Ela guarda a foto dele na sala até hoje e ouviu o podcast inteiro. Eu ainda não sei o que dizer a ela.",
-   "duracao_s": 15
+   "duracao_s": 14,
+   "audio": "audios/perguntas/q03.mp3"
   },
   {
    "id": "Q04",
@@ -1194,7 +1197,8 @@
    "rodada": 6,
    "pergunta": "Como você cortou a mão?",
    "resposta": "Descarregando vidro no meu depósito, lá pelas nove e meia. Enrolei um pano e fui para o pronto-socorro. Levei quatro pontos. Pode perguntar às enfermeiras, eu reclamei bastante.",
-   "duracao_s": 13
+   "duracao_s": 13,
+   "audio": "audios/perguntas/q04.mp3"
   },
   {
    "id": "Q05",
@@ -1202,7 +1206,8 @@
    "rodada": 6,
    "pergunta": "Para onde você foi depois do jantar?",
    "resposta": "Para lugar nenhum. Fiquei no carro, parada na praça, com o rádio ligado. Eu queria saber se ele ia dizer o nome. Ninguém me viu. Eu sei como isso soa.",
-   "duracao_s": 11
+   "duracao_s": 11,
+   "audio": "audios/perguntas/q05.mp3"
   },
   {
    "id": "Q06",
@@ -1210,7 +1215,8 @@
    "rodada": 6,
    "pergunta": "Por que o seu crachá estava no saguão?",
    "resposta": "A presilha quebrou na quinta-feira. A Dirce achou no corredor e deixou na mesinha do saguão para mim. Esqueci de pegar. Naquela idade de crachá, nem prestava mais.",
-   "duracao_s": 12
+   "duracao_s": 11,
+   "audio": "audios/perguntas/q06.mp3"
   },
   {
    "id": "Q07",
@@ -1218,7 +1224,8 @@
    "rodada": 6,
    "pergunta": "Onde você estava às 22h30?",
    "resposta": "No Morro do Sino. Saí daqui às 22h04, são doze minutos de estrada. Às 22h20 eu já estava com a porta da cabine aberta, procurando o defeito. Fiquei por lá até depois da meia-noite, sozinho.",
-   "duracao_s": 14
+   "duracao_s": 16,
+   "audio": "audios/perguntas/q07.mp3"
   },
   {
    "id": "Q08",
@@ -1226,7 +1233,8 @@
    "rodada": 6,
    "pergunta": "Quem consegue entrar na discoteca?",
    "resposta": "A minha chave fica comigo. A cópia fica no quadro do corredor, com etiqueta e tudo. Qualquer pessoa da casa pega, usa e devolve. Eu reclamo disso desde 1998.",
-   "duracao_s": 12
+   "duracao_s": 13,
+   "audio": "audios/perguntas/q08.mp3"
   },
   {
    "id": "Q09",
@@ -1234,7 +1242,8 @@
    "rodada": 6,
    "pergunta": "Quem autorizou as compras da campanha?",
    "resposta": "Eu autorizei. Vi a nota, vi o carimbo, vi a assinatura de quem recebeu. Nunca desci para contar as caixas. Se quer saber do que eu me arrependo nestes anos todos, é disso.",
-   "duracao_s": 13
+   "duracao_s": 12,
+   "audio": "audios/perguntas/q09.mp3"
   },
   {
    "id": "Q10",
@@ -1242,7 +1251,8 @@
    "rodada": 6,
    "pergunta": "O que você ouviu depois das 22h?",
    "resposta": "Do estúdio não se vê nem se ouve o resto da casa. Às 22h05, percebi a chuva na janela. Depois emendei a Linha Aberta, uma ligação atrás da outra, e só respirei perto das dez para as onze.",
-   "duracao_s": 14
+   "duracao_s": 16,
+   "audio": "audios/perguntas/q10.mp3"
   },
   {
    "id": "Q11",
@@ -1250,7 +1260,8 @@
    "rodada": 6,
    "pergunta": "Você queria que o podcast acabasse?",
    "resposta": "No começo, queria. Cheguei a deixar um bilhete no quarto dele, sem assinar. Depois ele me mostrou uma gravação do meu tio falando de mim, e eu chorei uma hora inteira. Fui eu que emprestei o sino.",
-   "duracao_s": 14
+   "duracao_s": 15,
+   "audio": "audios/perguntas/q11.mp3"
   },
   {
    "id": "Q12",
@@ -1258,7 +1269,8 @@
    "rodada": 6,
    "pergunta": "O que Téo queria de você?",
    "resposta": "Papel velho. Ele achou a minha assinatura num recebimento da campanha. Eu assinei, sim. Naquele tempo eu assinava tudo o que punham na minha frente. Pedi um tempo para procurar o resto. Ele não disse nem que sim nem que não.",
-   "duracao_s": 16
+   "duracao_s": 14,
+   "audio": "audios/perguntas/q12.mp3"
   },
   {
    "id": "Q13",
@@ -1266,7 +1278,8 @@
    "rodada": 6,
    "pergunta": "A sua loja entregou os equipamentos?",
    "resposta": "A loja só intermediou. O dinheiro entrou, o fornecedor mandou a nota, e a entrega era direto na rádio. Alguém assinou lá. Para mim, estava entregue. Nunca vi uma caixa.",
-   "duracao_s": 12
+   "duracao_s": 13,
+   "audio": "audios/perguntas/q13.mp3"
   },
   {
    "id": "Q14",
@@ -1274,7 +1287,8 @@
    "rodada": 6,
    "pergunta": "O que havia na fita 14?",
    "resposta": "O último dia da campanha. Anselmo leu no ar quanto entrou e tudo o que seria comprado. Sumiu em 1998, e ele achou que eu tinha escondido. Mostrei ao Téo um catálogo antigo, e ele cismou que a fita ainda estava na casa.",
-   "duracao_s": 16
+   "duracao_s": 16,
+   "audio": "audios/perguntas/q14.mp3"
   },
   {
    "id": "Q15",
@@ -1282,7 +1296,8 @@
    "rodada": 6,
    "pergunta": "Você viu Téo entrar no estúdio às 23h?",
    "resposta": "Não vi. Às onze, a programação automática assume, eu tiro o fone, desço pela escada de serviço e saio pela porta lateral. Parei o carro ali na frente para ouvir se ele falava de mim. Não falou.",
-   "duracao_s": 14
+   "duracao_s": 13,
+   "audio": "audios/perguntas/q15.mp3"
   },
   {
    "id": "Q16",
@@ -1290,7 +1305,8 @@
    "rodada": 6,
    "pergunta": "O que ele quis dizer na última mensagem?",
    "resposta": "Que me explicaria tudo no café de sábado. Eu só ouvi depois da meia-noite, com a pousada alagada. A voz dele estava tranquila. Parecia alguém que tinha acabado de tirar um peso das costas.",
-   "duracao_s": 14
+   "duracao_s": 14,
+   "audio": "audios/perguntas/q16.mp3"
   },
   {
    "id": "Q17",
@@ -1298,7 +1314,8 @@
    "rodada": 6,
    "pergunta": "Você ameaçou acabar com o podcast?",
    "resposta": "Ameacei. A concessão vence em um mês. Uma acusação no ar, sem prova, podia fechar a rádio e deixar quinze famílias sem salário. Eu disse a mesma coisa ao Anselmo em 1998. Nenhum dos dois quis me dizer de quem estava falando.",
-   "duracao_s": 16
+   "duracao_s": 17,
+   "audio": "audios/perguntas/q17.mp3"
   },
   {
    "id": "Q18",
@@ -1306,7 +1323,8 @@
    "rodada": 6,
    "pergunta": "O que você foi fazer na rádio naquela noite?",
    "resposta": "Fui pedir uma semana. Ele queria as notas antigas da loja, e eu só tinha caixa mofada. Ele disse que já tinha visto o suficiente. Saí às oito em ponto e mandei mensagem do caminho.",
-   "duracao_s": 13
+   "duracao_s": 13,
+   "audio": "audios/perguntas/q18.mp3"
   }
  ]
 }

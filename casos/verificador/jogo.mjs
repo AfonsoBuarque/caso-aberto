@@ -115,12 +115,19 @@ export function montarJogo(caso, pasta) {
     texto: textos[l.id], duracao_s: Math.ceil(textos[l.id].length / CARACTERES_POR_SEGUNDO),
   }));
 
-  // Perguntas dos interrogatórios. O formato ainda não existe em caso.ts: o servidor ignora este campo.
+  // Perguntas dos interrogatórios (caso.ts: perguntaInterrogatorioSchema). Com áudio gravado,
+  // duracao_s é o tempo real do mp3 (jogo-config audio_perguntas); sem áudio, sai do tamanho do texto.
   const capInterrogatorio = dados.capitulos.find((c) => c.tipo === "interrogatorio")?.numero;
+  const ap = cfg.audio_perguntas;
   const perguntas = L.perguntas(dados).map((q) => {
     const b = ids[q];
     const resposta = falasDe(b.corpo).join(" ");
-    return { id: q, suspeito: dados.respostas[q].suspeito, rodada: capInterrogatorio, pergunta: b.cab.replace(/^Q\d+ · /, ""), resposta, duracao_s: Math.ceil(resposta.length / CARACTERES_POR_SEGUNDO) };
+    const real = ap?.duracao_s?.[q];
+    return {
+      id: q, suspeito: dados.respostas[q].suspeito, rodada: capInterrogatorio, pergunta: b.cab.replace(/^Q\d+ · /, ""), resposta,
+      duracao_s: real ?? Math.ceil(resposta.length / CARACTERES_POR_SEGUNDO),
+      ...(real ? { audio: ap.caminho.replace("{id}", q.toLowerCase()) } : {}),
+    };
   });
 
   // Pasta de revisão: o texto das perguntas vem do material, o que vale como prova fica no segredo.
@@ -224,7 +231,10 @@ export function testeJogo(caso, pasta) {
   try { gerado = montarJogo(caso, pasta); } catch { return false; }
   // Retratos já entregues têm que estar na pasta. As fotos de prova ainda podem faltar.
   const cfg = JSON.parse(readFileSync(join(pasta, "roteiro", "jogo-config.json"), "utf8"));
-  const retratos = [...Object.values(cfg.retratos ?? {}), cfg.visita?.imagem].filter(Boolean);
+  // Áudio das respostas: o arquivo existe e a duração cabe no limite de 25 s do interrogatório.
+  const audios = (gerado["caso.json"].perguntas ?? []).filter((q) => q.audio);
+  const retratos = [...Object.values(cfg.retratos ?? {}), cfg.visita?.imagem, ...audios.map((q) => q.audio)].filter(Boolean);
   return retratos.every((r) => existsSync(join(dir, r)))
+    && audios.every((q) => q.duracao_s <= 25)
     && ARQUIVOS.every((n) => existsSync(join(dir, n)) && readFileSync(join(dir, n), "utf8") === serializar(gerado[n]));
 }
