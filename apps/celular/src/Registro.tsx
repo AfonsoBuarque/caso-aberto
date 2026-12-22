@@ -1,11 +1,11 @@
 // Regras v3, seção 4: registro individual de promoção e voto do destaque da equipe, no celular.
 // O registro é secreto e separado da pasta do grupo na TV. Nenhum texto aqui diz quem registrou antes,
-// nem qual prova serve: só a regra. A pasta e o voto ainda não existem no servidor; os formatos são PROPOSTA.
+// nem qual prova serve: só a regra. Formatos: eu.revisao e "revisao:registrar" (compartilhado/visoes.ts e eventos.ts).
 // Esboço sem servidor: /m/?esboco=promocao
 import { useState, type ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
 import { corMesa, semExemplo, textoSobre, useAgora } from "../../comum/visual";
-import { Certo, Folha, Imagem, type PropsTela } from "./pecas";
+import { Certo, Folha, Imagem, compartilharTodas as compartilharTudo, guardadasTodas, pistasVisiveis, type PropsTela } from "./pecas";
 import { EsbocoAcusar } from "./Acusar";
 
 export type Prova = { id: string; titulo: string; epoca?: string; imagem?: string };
@@ -76,14 +76,29 @@ export function Anexadas({ provas, anexadas, abrir, desligado }: { provas: Prova
   );
 }
 
+/** A pasta de revisão com os dados da partida (eu.revisao). */
+export function RevisaoDoJogo({ v, fazer, ocupado }: PropsTela) {
+  const r = v.eu.revisao;
+  if (!r) return null;
+  // Trava 5: o que chegou neste capítulo só vale no próximo; nem aparece na lista.
+  const provas = [...pistasVisiveis(v).values()].filter((p) => !r.novas.includes(p.id));
+  const faltam = v.mesas.filter((m) => r.faltam.includes(m.mesa) && m.mesa !== v.eu.mesa).map((m) => m.apelido);
+  return (
+    <RegistroRevisao aberto={r.aberto} faltam={faltam} novas={r.novas.length} perguntas={r.perguntas} provas={provas} feito={r.feito} guardadas={guardadasTodas(v).length} ocupado={ocupado}
+      compartilharTodas={compartilharTudo(v, fazer)} registrar={async (respostas) => (await fazer("revisao:registrar", { respostas })).ok} />
+  );
+}
+
 /**
- * Registro individual da pasta de revisão (trava 1 e 2). Abre só quando todos tocaram em "Pronto" ou
- * responderam ao aviso de compartilhar (trava 5). Responder é anexar a evidência completa a cada pergunta.
+ * Registro individual da pasta de revisão (trava 1 e 2). Responder é anexar a evidência completa a cada pergunta.
+ * Trava 5: só valem provas que todos já tinham antes deste capítulo; as novas entram no próximo.
  */
-export function RegistroRevisao({ aberto, faltam, perguntas, provas, feito, guardadas, compartilharTodas, registrar, ocupado }: {
+export function RegistroRevisao({ aberto, faltam, novas = 0, perguntas, provas, feito, guardadas, compartilharTodas, registrar, ocupado }: {
   aberto: boolean;
-  /** Apelidos de quem ainda não tocou em Pronto nem respondeu ao aviso. */
+  /** Apelidos de quem ainda não tocou em Pronto neste capítulo (só informação). */
   faltam: string[];
+  /** Quantas pistas chegaram neste capítulo e ficaram fora da lista. */
+  novas?: number;
   perguntas: Array<{ id: string; pergunta: string }>;
   provas: Prova[];
   feito: boolean;
@@ -96,6 +111,8 @@ export function RegistroRevisao({ aberto, faltam, perguntas, provas, feito, guar
   const [escolhendo, setEscolhendo] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState(false);
   const respondidas = perguntas.filter((p) => resp[p.id]?.length);
+  // Regra v3: acertar todas menos uma, no máximo um erro. Com 3 perguntas, pelo menos 2.
+  const minimo = Math.max(1, perguntas.length - 1);
   const nome = (id: string) => semExemplo(provas.find((p) => p.id === id)?.titulo ?? "");
 
   const topo = (
@@ -110,22 +127,27 @@ export function RegistroRevisao({ aberto, faltam, perguntas, provas, feito, guar
     return (
       <div className="rolo">
         {topo}
-        <p className="faixa mt-3 text-[18px]">Abre quando todos tocarem em Pronto ou responderem ao aviso de compartilhar.</p>
-        {faltam.length > 0 && <p className="faixa mt-1 text-sub">Falta: {faltam.join(", ")}.</p>}
+        <p className="faixa mt-3 text-[18px]">A pasta não está aberta agora. Ela abre de novo quando o caso seguir.</p>
       </div>
     );
   return (
     <div className="rolo">
       {topo}
-      <p className="faixa mt-2 text-[16px]">Responda cada pergunta com a evidência completa; uma peça isolada não vale. Para concorrer, acerte pelo menos 2 das 3 e erre no máximo 1.</p>
+      <p className="faixa mt-2 text-[16px]">Responda cada pergunta com a evidência completa; uma peça isolada não vale, nem só lembranças. Para concorrer, acerte pelo menos {minimo} das {perguntas.length} e erre no máximo 1.</p>
+      {(novas > 0 || faltam.length > 0) && (
+        <p className="faixa mt-1 text-[16px] text-sub">
+          {novas > 0 && `${novas === 1 ? "Uma pista deste capítulo só entra" : `${novas} pistas deste capítulo só entram`} na pasta no próximo, depois que todos lerem. `}
+          {faltam.length > 0 && `Ainda lendo: ${faltam.join(", ")}.`}
+        </p>
+      )}
       {perguntas.map((p, i) => (
         <section key={p.id}>
           <h2 className="d mt-4 mb-1 text-[23px] leading-tight"><span className="text-acento">{i + 1}.</span> {semExemplo(p.pergunta)}</h2>
           <Anexadas provas={provas} anexadas={resp[p.id] ?? []} abrir={() => setEscolhendo(p.id)} />
         </section>
       ))}
-      <button className="bt p mt-4" disabled={respondidas.length < 2 || ocupado} onClick={() => setConfirmando(true)}>
-        {respondidas.length < 2 ? `Responda pelo menos 2 (faltam ${2 - respondidas.length})` : "Registrar"}
+      <button className="bt p mt-4" disabled={respondidas.length < minimo || ocupado} onClick={() => setConfirmando(true)}>
+        {respondidas.length < minimo ? `Faltam ${minimo - respondidas.length} resposta${minimo - respondidas.length > 1 ? "s" : ""}` : "Registrar"}
       </button>
       <AnimatePresence>
         {escolhendo && (

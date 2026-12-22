@@ -132,7 +132,34 @@ export const comoPista = (l: LembrancaNoArquivo): PistaPublica => ({
 /** Todas as pistas que este celular pode ler, sem repetir. */
 export function pistasVisiveis(v: VisaoCelular) {
   const m = new Map<string, PistaPublica>();
-  for (const p of [...v.eu.pistas, ...v.comuns, ...v.arquivo.pistas]) m.set(p.id, { ...m.get(p.id), ...p });
+  for (const p of [...v.eu.pistas, ...pistasQueCuido(v), ...v.comuns, ...v.arquivo.pistas]) m.set(p.id, { ...m.get(p.id), ...p });
   for (const l of v.arquivo.lembrancas) m.set(l.id, comoPista(l));
   return m;
+}
+
+/** Pistas do ausente de quem esta mesa cuida. */
+export const pistasQueCuido = (v: VisaoCelular) => (v.eu.cuido ?? []).flatMap((c) => c.pistas);
+
+/** O que esta mesa ainda guarda: as pistas dela e as de quem ela cuida (trava 3). */
+export const guardadasTodas = (v: VisaoCelular) => [...v.eu.pistas, ...pistasQueCuido(v)].filter((p) => !p.compartilhada);
+
+/** "Compartilhar todas" do aviso de pistas guardadas. Para na primeira recusa. */
+export const compartilharTodas = (v: VisaoCelular, fazer: Fazer) => async () => {
+  for (const p of guardadasTodas(v)) if (!(await fazer("evidencia:compartilhar", { evidenciaId: p.id })).ok) return false;
+  return true;
+};
+
+/**
+ * Só em desenvolvimento: campos de localStorage "ensaio-visao" por cima da visão, para ver telas novas
+ * antes de o servidor mandar esses campos. Em produção, devolve a visão como veio.
+ */
+export function comEnsaio(v: VisaoCelular): VisaoCelular {
+  if (!import.meta.env.DEV) return v;
+  try {
+    const t = JSON.parse(localStorage.getItem("ensaio-visao") ?? "null") as (Partial<VisaoCelular> & { eu?: Partial<VisaoCelular["eu"]> }) | null;
+    if (!t) return v;
+    return { ...v, ...t, eu: { ...v.eu, ...t.eu, acusacao: { ...v.eu.acusacao, ...t.eu?.acusacao } } };
+  } catch {
+    return v;
+  }
 }

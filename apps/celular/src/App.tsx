@@ -4,12 +4,12 @@ import { DETETIVES, LIXEIRA, MURAL, type Relogio, type VisaoCelular } from "@cas
 import { useConexao, type EstadoConexao } from "../../comum/conexao";
 import { AVISO_PAUSA, corMesa, mmss, nomeFase, semExemplo, textoSobre, useRestante } from "../../comum/visual";
 import { Acusar } from "./Acusar";
-import { DestaqueDoJogo } from "./Registro";
+import { DestaqueDoJogo, RevisaoDoJogo } from "./Registro";
 import { vigiarToques } from "./acordado";
 import { Entrada } from "./Entrada";
 import { Mural } from "./Mural";
 import { Visita } from "./Visita";
-import { Folha, Imagem, LinhaPista, Secao, comoPista, conexao, gravarSessao, lerSessao, pistasVisiveis, usarToken, type Fazer, type PropsTela, type Sessao } from "./pecas";
+import { Folha, Imagem, LinhaPista, Secao, comEnsaio, comoPista, conexao, gravarSessao, guardadasTodas, lerSessao, pistasVisiveis, usarToken, type Fazer, type PropsTela, type Sessao } from "./pecas";
 
 const salaDaUrl = new URLSearchParams(location.search).get("sala")?.toUpperCase();
 
@@ -38,7 +38,7 @@ export function App() {
   useEffect(() => {
     if (e.fim !== "invalida") return;
     // Apagada pela TV (ou sumida depois disso): pode estar na lixeira e voltar. Guarda a sessão pelo prazo da lixeira.
-    const lixeira = /apagada|não está mais salva/i.test(e.motivoFim ?? "");
+    const lixeira = /apagada|não está mais salva|lixeira/i.test(e.motivoFim ?? "");
     const s = atual.current;
     const fica = lixeira && s ? { ...s, naLixeiraDesde: s.naLixeiraDesde ?? Date.now() } : null;
     gravarSessao(fica);
@@ -75,7 +75,7 @@ export function App() {
   if (e.fim === "substituida")
     return <Recado titulo="Sua mesa abriu em outro lugar" texto="Outra aba ou outro celular está com ela." botao="Usar este celular" acao={() => conexao.conectar()} />;
   if (!e.visao) return <Recado titulo="Entrando na delegacia…" texto="Se demorar, confira se o celular está no mesmo Wi-Fi da TV." />;
-  return <Partida e={e} v={e.visao} />;
+  return <Partida e={e} v={comEnsaio(e.visao)} />;
 }
 
 function Recado({ titulo, texto, botao, acao }: { titulo: string; texto: string; botao?: string; acao?: () => void }) {
@@ -90,8 +90,8 @@ function Recado({ titulo, texto, botao, acao }: { titulo: string; texto: string;
   );
 }
 
-type Aba = "visita" | "acusar" | "pistas" | "mural" | "arquivo" | "caderno";
-const NOME_ABA: Record<Aba, string> = { visita: "Visita", acusar: "Acusar", pistas: "Pistas", mural: "Mural", arquivo: "Arquivo", caderno: "Caderno" };
+type Aba = "visita" | "acusar" | "pasta" | "pistas" | "mural" | "arquivo" | "caderno";
+const NOME_ABA: Record<Aba, string> = { visita: "Visita", acusar: "Acusar", pasta: "Pasta", pistas: "Pistas", mural: "Mural", arquivo: "Arquivo", caderno: "Caderno" };
 
 function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) {
   const { fase } = v.partida;
@@ -127,7 +127,8 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
   // Caso guardado: só a tela de continuar, em qualquer fase com relógio.
   const parado = v.relogio.pausa === "guardada";
   const jogando = !parado && (v.partida.rodada !== null || fase === "acusacao");
-  const abas: Aba[] = fase === "acusacao" ? ["acusar", "pistas", "mural", "arquivo", "caderno"] : [...(emVisita ? (["visita"] as const) : []), "pistas", "mural", "arquivo", "caderno"];
+  const pasta = v.eu.revisao ? (["pasta"] as const) : [];
+  const abas: Aba[] = fase === "acusacao" ? ["acusar", ...pasta, "pistas", "mural", "arquivo", "caderno"] : [...(emVisita ? (["visita"] as const) : []), ...pasta, "pistas", "mural", "arquivo", "caderno"];
   const pedidosDeOutros = v.mural.pedidos.filter((p) => p.pedidoPorMesa !== v.eu.mesa).length;
   const ligando = aba === "mural" && sel.filter((id) => v.mural.cartoes.some((c) => c.id === id)).length === 2;
 
@@ -137,12 +138,14 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
       {!e.conectado && <p role="status" className="mx-2.5 bg-aviso px-3 py-1.5 text-[16px] font-bold text-tinta">Sem conexão. Tentando voltar…</p>}
       {jogando && v.eu.situacao !== "ativa" && <p className="mx-2.5 bg-aviso px-3 py-1.5 text-[16px] font-bold text-tinta">Você está assistindo.</p>}
       {parado ? <Guardado {...props} /> : <Votacao {...props} />}
+      {jogando && <VotoCuidador {...props} />}
       {fase === "entrada" && <Espera {...props} />}
       {fase === "abertura" && !parado && <Abertura {...props} />}
       {(fase === "revelacao" || fase === "encerrada") && !parado && <Fim {...props} />}
       {fase === "destaque" && !parado && <DestaqueDoJogo {...props} desvio={e.desvio} />}
       {fase === "abandonada" && <div className="rolo"><p className="faixa">Esta partida foi encerrada.</p></div>}
       {jogando && aba === "acusar" && <Acusar {...props} />}
+      {jogando && aba === "pasta" && <RevisaoDoJogo {...props} />}
       {jogando && aba === "visita" && v.visita && (
         <Visita
           visita={v.visita}
@@ -150,7 +153,7 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
           provas={[...v.arquivo.pistas, ...v.comuns]}
           minhaMesa={v.eu.mesa}
           pedir={(nome, dados) => void fazer(nome, dados)}
-          pronto={<Pronto {...props} guardadas={v.eu.pistas.filter((p) => !p.compartilhada).length} fala="Pronto, por mim pode seguir" />}
+          pronto={<Pronto {...props} guardadas={guardadasTodas(v).length} fala="Pronto, por mim pode seguir" />}
         />
       )}
       {jogando && aba === "pistas" && <Pistas {...props} abrir={setPistaAberta} />}
@@ -160,7 +163,7 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
       {jogando && !ligando && (
         <nav className="flex bg-painel p-2" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
           {abas.map((a) => (
-            <button key={a} aria-current={a === aba ? "page" : undefined} onClick={() => setAba(a)} className={`relative min-h-[54px] flex-1 rounded-lg text-[16px] font-bold ${a === aba ? "bg-papel text-tinta" : "text-sub"}`}>
+            <button key={a} aria-current={a === aba ? "page" : undefined} onClick={() => setAba(a)} className={`relative min-h-[54px] flex-1 rounded-lg font-bold ${abas.length > 5 ? "text-[14px]" : "text-[16px]"} ${a === aba ? "bg-papel text-tinta" : "text-sub"}`}>
               {NOME_ABA[a]}
               {a === "mural" && pedidosDeOutros > 0 && <span className="absolute top-0.5 right-1 grid size-5.5 place-items-center rounded-full bg-acento text-[14px] text-tinta" aria-label={`${pedidosDeOutros} pedido para confirmar`}>{pedidosDeOutros}</span>}
             </button>
@@ -303,13 +306,20 @@ function Pistas({ abrir, ...props }: PropsTela & { abrir: (id: string) => void }
       </div>
       <Secao titulo="Entregues só a você" vazio={v.eu.pistas.length ? undefined : "Nada por enquanto."}>
         {recentes(v.eu.pistas).map((p) => (
-          <LinhaPista key={p.id} p={p} estado={p.compartilhada ? { t: "Compartilhada" } : { t: "Guardada", forte: true }} nota={noMural(p.id) ?? (p.compartilhada ? "No Arquivo" : "Só você vê")} abrir={() => abrir(p.id)} />
+          <LinhaPista key={p.id} p={p} estado={p.compartilhada ? { t: "Compartilhada" } : { t: "Guardada", forte: true }} nota={noMural(p.id) ?? (p.compartilhadaPor ? `${apelido(v, p.compartilhadaPor)} compartilhou em seu nome` : p.compartilhada ? "No Arquivo" : "Só você vê")} abrir={() => abrir(p.id)} />
         ))}
       </Secao>
+      {(v.eu.cuido ?? []).map((c) => (
+        <Secao key={c.mesa} titulo={`De ${apelido(v, c.mesa)} (você cuida)`} vazio={c.pistas.length ? undefined : "Nada por enquanto."}>
+          {recentes(c.pistas).map((p) => (
+            <LinhaPista key={p.id} p={p} estado={p.compartilhada ? { t: "Compartilhada" } : { t: "Guardada", forte: true }} nota={noMural(p.id) ?? (p.compartilhada ? "No Arquivo" : `Só você e ${apelido(v, c.mesa)} veem`)} abrir={() => abrir(p.id)} />
+          ))}
+        </Secao>
+      ))}
       <Secao titulo="De todos" vazio={v.comuns.length ? undefined : "Nada por enquanto."}>
         {recentes(v.comuns).map((p) => <LinhaPista key={p.id} p={p} estado={{ t: "Comum" }} nota={noMural(p.id)} abrir={() => abrir(p.id)} />)}
       </Secao>
-      {rodada && !v.visita && <Pronto {...props} guardadas={guardadas.length} fala="Pronto, por mim pode seguir" />}
+      {rodada && !v.visita && <Pronto {...props} guardadas={guardadasTodas(v).length} fala="Pronto, por mim pode seguir" />}
     </div>
   );
 }
@@ -338,6 +348,7 @@ function Pronto({ v, fazer, ocupado, fala, guardadas = 0 }: PropsTela & { fala: 
   );
 }
 
+const apelido = (v: VisaoCelular, mesa: number) => v.mesas.find((m) => m.mesa === mesa)?.apelido ?? `mesa ${mesa}`;
 const nomesDas = (v: VisaoCelular, mesas: number[]) => v.mesas.filter((m) => mesas.includes(m.mesa)).map((m) => (m.mesa === v.eu.mesa ? "você" : m.apelido)).join(", ");
 
 /** Alguém pediu para pausar: cada um aceita ou deixa passar. */
@@ -352,6 +363,53 @@ function Votacao({ v, fazer, ocupado }: PropsTela) {
         <button className="min-h-12 rounded-lg border-2 border-tinta px-3 text-[16px] font-bold disabled:opacity-50" disabled={ocupado} onClick={() => fazer("pausa:votar", { para: "pausar", quero: !aceitei })}>{aceitei ? "Desistir" : "Aceitar"}</button>
       )}
     </div>
+  );
+}
+
+/**
+ * Alguém está há 2 minutos sem sinal: o grupo escolhe quem cuida das pistas dela. Uma faixa por ausente.
+ * Quem cuida lê e compartilha, inclusive as novas; quem volta retoma as pistas.
+ */
+function VotoCuidador({ v, fazer, ocupado }: PropsTela) {
+  const [escolhendo, setEscolhendo] = useState<number | null>(null);
+  const abertos = (v.cuidados ?? []).filter((c) => c.cuidador === null && c.ausente !== v.eu.mesa);
+  if (!abertos.length || v.eu.situacao !== "ativa") return null;
+  const bt = "min-h-12 shrink-0 rounded-lg border-2 border-tinta px-3 text-[16px] font-bold disabled:opacity-50";
+  const propor = async (ausente: number, cuidador: number) => (await fazer("cuidador:propor", { ausente, cuidador })).ok && setEscolhendo(null);
+  return (
+    <>
+      {abertos.map(({ ausente, proposta: q }) => {
+        const aceitei = !!q?.mesas.includes(v.eu.mesa);
+        return (
+          <div key={ausente} role="status" className="mx-2.5 mt-1 flex items-center gap-3 bg-papel px-3 py-2 text-tinta">
+            {q ? (
+              <>
+                <p className="flex-1 text-[16px] leading-tight">
+                  <b>{q.cuidador === v.eu.mesa ? "Você" : apelido(v, q.cuidador)} cuida das pistas de {apelido(v, ausente)}?</b> Aceitaram: {nomesDas(v, q.mesas) || "ninguém"} ({q.mesas.length} de {q.precisa}).{" "}
+                  <button className="font-bold underline" disabled={ocupado} onClick={() => setEscolhendo(ausente)}>Outra pessoa</button>
+                </p>
+                <button className={bt} disabled={ocupado} onClick={() => fazer("cuidador:votar", { ausente, quero: !aceitei })}>{aceitei ? "Desistir" : "Aceitar"}</button>
+              </>
+            ) : (
+              <>
+                <p className="flex-1 text-[16px] leading-tight"><b>{apelido(v, ausente)} está sem sinal.</b> Quem cuida das pistas até voltar?</p>
+                <button className={bt} disabled={ocupado} onClick={() => setEscolhendo(ausente)}>Escolher</button>
+              </>
+            )}
+          </div>
+        );
+      })}
+      <AnimatePresence>
+        {escolhendo !== null && (
+          <Folha titulo={`Pistas de ${apelido(v, escolhendo)}`} fechar={() => setEscolhendo(null)}>
+            <p className="mb-3">Quem cuida pode ler e compartilhar as pistas, inclusive as que chegarem. As anotações continuam fechadas. Vale com mais da metade de quem está aqui.</p>
+            {v.mesas.filter((m) => m.mesa !== escolhendo && m.situacao === "ativa" && m.comSinal).map((m) => (
+              <button key={m.mesa} className="bt mb-2 w-full" disabled={ocupado} onClick={() => propor(escolhendo, m.mesa)}>{m.mesa === v.eu.mesa ? "Eu cuido" : m.apelido}</button>
+            ))}
+          </Folha>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
@@ -378,8 +436,10 @@ function FolhaPista({ v, fazer, avisar, ocupado, id, fechar }: PropsTela & { id:
   const [certeza, setCerteza] = useState<null | "compartilhar" | "prender">(null);
   const p = pistasVisiveis(v).get(id);
   if (!p) return null;
-  const minha = v.eu.pistas.find((x) => x.id === id);
+  const dono = (v.eu.cuido ?? []).find((c) => c.pistas.some((x) => x.id === id));
+  const minha = v.eu.pistas.find((x) => x.id === id) ?? dono?.pistas.find((x) => x.id === id);
   const guardada = !!minha && !minha.compartilhada;
+  const por = v.eu.pistas.find((x) => x.id === id)?.compartilhadaPor;
   const cartao = v.mural.cartoes.find((c) => c.item === id);
   const ativo = v.eu.situacao === "ativa";
   const podePrender = ativo && !v.mural.travado && !cartao;
@@ -402,7 +462,7 @@ function FolhaPista({ v, fazer, avisar, ocupado, id, fechar }: PropsTela & { id:
       <p className="bg-papel p-3.5 text-[18px] whitespace-pre-line text-tinta">{semExemplo(p.texto)}</p>
       <p className="my-3 text-[16px] text-sub">
         {p.epoca ? `${p.epoca}. ` : ""}
-        {guardada ? "Só você vê esta pista." : p.formato === "lembranca" ? "No Arquivo: todos podem ler." : p.tipo === "comum" ? "Pista comum: todos veem." : `No Arquivo${p.compartilhadaPorMesa ? `, por ${v.mesas.find((m) => m.mesa === p.compartilhadaPorMesa)?.apelido}` : ""}: todos podem ler.`}
+        {guardada ? (dono ? `Pista de ${apelido(v, dono.mesa)}, que você cuida. Só vocês dois veem.` : "Só você vê esta pista.") : por ? `No Arquivo: ${apelido(v, por)} compartilhou em seu nome enquanto você estava sem sinal.` : p.formato === "lembranca" ? "No Arquivo: todos podem ler." : p.tipo === "comum" ? "Pista comum: todos veem." : `No Arquivo${p.compartilhadaPorMesa ? `, por ${v.mesas.find((m) => m.mesa === p.compartilhadaPorMesa)?.apelido}` : ""}: todos podem ler.`}
         {cartao ? ` No mural, número ${cartao.numero}.` : ""}
       </p>
       {certeza ? (

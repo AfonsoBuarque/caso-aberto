@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnimatePresence } from "motion/react";
 import type { OpcaoPublica, VisaoCelular } from "@caso-aberto/compartilhado";
 import { semExemplo } from "../../comum/visual";
-import { Certo, pistasVisiveis, type Fazer, type PropsTela } from "./pecas";
+import { Certo, compartilharTodas as compartilharTudo, guardadasTodas, pistasVisiveis, type Fazer, type PropsTela } from "./pecas";
 import { Anexadas, ConfirmarRegistro, EscolherProvas, type Prova } from "./Registro";
 
 const GRUPOS = [
@@ -27,7 +27,8 @@ export function Acusar({ v, fazer, ocupado }: PropsTela) {
   const faltam = GRUPOS.filter((g) => !marcado(g.k)).length;
   const ativo = v.eu.situacao === "ativa";
   const provas: Prova[] = [...pistasVisiveis(v).values()];
-  const guardadas = v.eu.pistas.filter((p) => !p.compartilhada);
+  const guardadas = guardadasTodas(v);
+  const segunda = v.acusacao?.tentativa === 2;
 
   const marcar = async (k: Marca, id: string) => {
     setTocado((t) => ({ ...t, [k]: id }));
@@ -38,10 +39,7 @@ export function Acusar({ v, fazer, ocupado }: PropsTela) {
     setTocadas(ids);
     if (!(await fazer("acusacao:marcar", { provas: ids })).ok) setTocadas(null);
   };
-  const compartilharTodas = async () => {
-    for (const p of guardadas) if (!(await fazer("evidencia:compartilhar", { evidenciaId: p.id })).ok) return false;
-    return true;
-  };
+  const compartilharTodas = compartilharTudo(v, fazer);
   const nomesProvas = anexadas.map((id) => semExemplo(provas.find((p) => p.id === id)?.titulo ?? "")).filter(Boolean);
 
   if (m.confirmada) {
@@ -49,6 +47,7 @@ export function Acusar({ v, fazer, ocupado }: PropsTela) {
       <div className="rolo">
         <div className="faixa border-2 border-acento">
           <h1 className="d text-[36px] text-acento">Acusação lacrada</h1>
+          {segunda && <p className="text-[16px] text-sub">Segunda tentativa. Esta é a última.</p>}
           {GRUPOS.map((g) => (
             <p key={g.k} className="mt-2"><span className="block text-[16px] text-sub">{g.titulo}</span><b className="d text-[25px]">{nome(g.lista(v), m[g.k])}</b></p>
           ))}
@@ -64,6 +63,7 @@ export function Acusar({ v, fazer, ocupado }: PropsTela) {
         <h1 className="d text-[36px]">Sua acusação</h1>
         <p className="text-[16px] text-sub">Só você vê. Dá para mudar até lacrar.</p>
       </div>
+      {segunda && <SegundaChance lacrada={m.lacrada} />}
       {GRUPOS.map((g) => (
         <fieldset key={g.k} disabled={!ativo}>
           <legend className="d mt-4 mb-2 table bg-painel px-3.5 py-1 text-[25px]">{g.titulo}</legend>
@@ -122,4 +122,15 @@ export function EsbocoAcusar({ guardadas }: { guardadas: number }) {
     return { ok: true };
   }) as unknown as Fazer;
   return <Acusar v={v} fazer={fazer} avisar={() => {}} ocupado={false} />;
+}
+
+/** "A equipe está dividida": a primeira tentativa não teve maioria. Uma chance a mais, uma vez só. */
+function SegundaChance({ lacrada }: { lacrada: boolean }) {
+  return (
+    <div role="status" className="faixa mt-2 border-2 border-aviso">
+      <p className="d text-[25px] leading-tight">A equipe está dividida</p>
+      <p className="text-[17px]">Mais uma chance, uma vez só. Conversem antes do relógio e lacrem de novo.</p>
+      {lacrada && <p className="mt-1 text-[16px] text-sub">Suas marcas da primeira tentativa já estão aqui. Mude o que quiser e lacre de novo.</p>}
+    </div>
+  );
 }
