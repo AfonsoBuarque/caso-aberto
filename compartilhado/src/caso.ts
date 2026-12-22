@@ -19,6 +19,7 @@ export const idLocal = z.string().regex(/^L\d+$/);
 export const idEvidencia = z.string().regex(/^[EP]\d+$/);
 export const idFala = z.string().regex(/^D\d+$/);
 export const idLembranca = z.string().regex(/^M\d+$/);
+export const idInterrogatorio = z.string().regex(/^Q\d+$/);
 
 const numeroRodada = z.number().int().min(1);
 
@@ -132,6 +133,20 @@ export const revisaoSchema = z.object({
   perguntas: z.array(z.object({ id: idPergunta, pergunta: texto })).min(2).max(5),
 });
 
+// Interrogatório (regras v3): no capítulo do tipo "interrogatorio", a vez roda pelas mesas e cada uma escolhe
+// uma pergunta a um suspeito. A resposta é fixa e só sai do servidor depois de escolhida.
+// INTERROGATORIO.total perguntas por caso; as outras ficam sem resposta.
+export const perguntaInterrogatorioSchema = z.object({
+  id: idInterrogatorio,
+  suspeito: idSuspeito,
+  rodada: numeroRodada,
+  pergunta: texto,
+  resposta: texto,
+  // Quanto tempo a TV fica na resposta (o tamanho do áudio, se houver).
+  duracao_s: z.number().positive().max(60),
+  audio: midia,
+});
+
 export const casoSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
@@ -148,6 +163,7 @@ export const casoSchema = z
     evidencias: z.record(idEvidencia, evidenciaSchema),
     delegado: z.object({ nome: texto, imagem: midia, falas: z.array(falaDelegadoSchema) }),
     revisao: revisaoSchema.optional(),
+    perguntas: z.array(perguntaInterrogatorioSchema).optional(),
   })
   .superRefine((c, ctx) => {
     const erro = (message: string) => ctx.addIssue({ code: "custom", message });
@@ -181,6 +197,13 @@ export const casoSchema = z
         if (trancadas.has(id)) erro(`${id} está em dois aparelhos`);
         trancadas.add(id);
       }
+    }
+    const perguntas = new Set<string>();
+    for (const q of c.perguntas ?? []) {
+      if (perguntas.has(q.id)) erro(`${q.id} repetida`);
+      perguntas.add(q.id);
+      if (!c.suspeitos.some((s) => s.id === q.suspeito)) erro(`${q.id}: suspeito ${q.suspeito} não existe`);
+      if (c.rodadas[q.rodada - 1]?.tipo !== "interrogatorio") erro(`${q.id}: o capítulo ${q.rodada} não é do tipo interrogatorio`);
     }
     const lembrancas = new Set<string>();
     c.rodadas.forEach((r, i) => {
@@ -230,6 +253,7 @@ export type Rodada = z.infer<typeof rodadaSchema>;
 export type Visita = z.infer<typeof visitaSchema>;
 export type Aparelho = z.infer<typeof aparelhoSchema>;
 export type Lembranca = z.infer<typeof lembrancaSchema>;
+export type PerguntaInterrogatorio = z.infer<typeof perguntaInterrogatorioSchema>;
 export type Evidencia = z.infer<typeof evidenciaSchema>;
 export type FalaDelegado = z.infer<typeof falaDelegadoSchema>;
 export type Segredo = z.infer<typeof segredoSchema>;

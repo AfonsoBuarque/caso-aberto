@@ -11,7 +11,7 @@ import type { Detetive, VisitaAcao } from "../db/esquema.ts";
 import { compartilhar } from "./acoes.ts";
 import { ErroJogo, quemAtivo, recarregar, type Ctx } from "./contexto.ts";
 import { trancada } from "./senha.ts";
-import { ativos, maisDaMetade, metade, presentes, rodadasLiberadas, visitaAtual, type Estado } from "./estado.ts";
+import { ativos, capituloDeVez, interrogatorioAtual, maisDaMetade, metade, presentes, respondendo, rodadasLiberadas, visitaAtual, type Estado } from "./estado.ts";
 
 // ---------- Leitura ----------
 
@@ -74,14 +74,14 @@ const dicaLiberada = (c: CasoCarregado, e: Estado, lembrancaId: string) =>
   !versoesDe(c, e, lembrancaId).length && tentadas(e, lembrancaId).length >= VISITA.provasParaDica && dicasUsadas(e, lembrancaId) < VISITA.dicas;
 
 /** Votos que contam: só de quem está presente agora. */
-function votos(e: Estado, assunto: string, agora: number, menos?: string) {
+export function votos(e: Estado, assunto: string, agora: number, menos?: string) {
   const contam = new Set(presentes(e, agora).filter((d) => d.id !== menos).map((d) => d.id));
   const ids = e.visitaVotos.filter((v) => v.assunto === assunto && contam.has(v.detetiveId)).map((v) => v.detetiveId);
   const mesas = e.detetives.filter((d) => ids.includes(d.id)).map((d) => d.mesa);
   return { mesas, contam: contam.size };
 }
 
-const vezDe = (e: Estado) => e.partida.vezMesa ?? ativos(e)[0]?.mesa ?? 1;
+export const vezDe = (e: Estado) => e.partida.vezMesa ?? ativos(e)[0]?.mesa ?? 1;
 
 export function visaoVisita(c: CasoCarregado, e: Estado, agora: number, midia: (rel?: string) => string | undefined): VisaoVisita | null {
   const v = e.partida.fase === "rodada" ? visitaAtual(c.caso, e) : undefined;
@@ -92,12 +92,6 @@ export function visaoVisita(c: CasoCarregado, e: Estado, agora: number, midia: (
   const ultimaFala = daqui.filter((a) => a.resolvidaEm && a.fala).sort((a, b) => b.resolvidaEm!.getTime() - a.resolvidaEm!.getTime())[0];
   const mostradas = daqui.filter((a) => a.mostradaEm && a.tipo !== "dica").sort((a, b) => b.mostradaEm!.getTime() - a.mostradaEm!.getTime());
   const ultima = mostradas[0];
-  const vez = vezDe(e);
-  const daVez = e.detetives.find((d) => d.mesa === vez);
-  const vezId = daVez?.id;
-  const passar = votos(e, "passar", agora, vezId);
-  const espera = PRESENCA.esperaSemSinalS * 1000 * e.partida.escalaTempo;
-  const desde = daVez?.semSinalDesde?.getTime() ?? null;
   const prop = proposta(e);
   const propVotos = votos(e, "contestar", agora);
   const imgPessoa = midia(v.pessoa.imagem);
@@ -131,9 +125,7 @@ export function visaoVisita(c: CasoCarregado, e: Estado, agora: number, midia: (
       };
     }),
     despedida: todasAbertas && !lembrando ? (v.despedida ?? null) : null,
-    vezMesa: vez,
-    vezSemSinal: daVez && !daVez.comSinal ? { desde, passaEm: desde === null ? null : desde + espera } : null,
-    passar: { mesas: passar.mesas, precisa: maisDaMetade(passar.contam) },
+    ...vezPublica(e, agora),
     mostrada: ultima
       ? {
           item: ultima.item!,
@@ -149,6 +141,20 @@ export function visaoVisita(c: CasoCarregado, e: Estado, agora: number, midia: (
         ? { lembrancaId: prop.lembrancaId, item: prop.item!, porMesa: mesaDe.get(prop.detetiveId ?? "") ?? 0, mesas: propVotos.mesas, precisa: maisDaMetade(propVotos.contam) }
         : null,
     },
+  };
+}
+
+/** A vez, igual na visita e no interrogatório: de quem é, se o celular caiu e os votos para passar. */
+export function vezPublica(e: Estado, agora: number) {
+  const vez = vezDe(e);
+  const daVez = e.detetives.find((d) => d.mesa === vez);
+  const passar = votos(e, "passar", agora, daVez?.id);
+  const espera = PRESENCA.esperaSemSinalS * 1000 * e.partida.escalaTempo;
+  const desde = daVez?.semSinalDesde?.getTime() ?? null;
+  return {
+    vezMesa: vez,
+    vezSemSinal: daVez && !daVez.comSinal ? { desde, passaEm: desde === null ? null : desde + espera } : null,
+    passar: { mesas: passar.mesas, precisa: maisDaMetade(passar.contam) },
   };
 }
 
@@ -337,20 +343,20 @@ export async function passarVez(ctx: Ctx) {
   const proxima = ordem.find((d) => presentesIds.has(d.id) && d.mesa !== atual) ?? ordem.find((d) => d.mesa !== atual) ?? ordem[0]!;
   await ctx.tx.update(t.partida).set({ vezMesa: proxima.mesa }).where(eq(t.partida.id, ctx.e.partida.id));
   await limparVotos(ctx, "passar");
-  ctx.avisos.push({ tipo: "visita_vez", mesa: proxima.mesa });
+  ctx.avisos.push({ tipo: interrogatorioAtual(ctx.c.caso, ctx.e) ? "pergunta_vez" : "visita_vez", mesa: proxima.mesa });
 }
 
 /** Quem está na vez saiu ou está sem sinal há mais de 2 min (e há outro presente): a vez passa sozinha. */
 export function vezEmperrada(c: CasoCarregado, e: Estado, agora: number): boolean {
-  if (e.partida.fase !== "rodada" || !visitaAtual(c.caso, e) || pendente(e)) return false;
+  if (!capituloDeVez(c.caso, e) || pendente(e) || respondendo(e)) return false;
   const aqui = presentes(e, agora);
   const vez = vezDe(e);
   return !aqui.some((d) => d.mesa === vez) && aqui.some((d) => d.mesa !== vez);
 }
 
-/** Entrada num capítulo. Numa visita, a vez continua de onde parou; se a cadeira saiu, passa. */
+/** Entrada num capítulo. Numa visita ou num interrogatório, a vez continua de onde parou; se a cadeira saiu, passa. */
 export async function aoEntrarNaVisita(ctx: Ctx) {
-  if (!visitaAtual(ctx.c.caso, ctx.e)) return;
+  if (!capituloDeVez(ctx.c.caso, ctx.e)) return;
   const vez = ctx.e.partida.vezMesa;
   const ok = ativos(ctx.e).some((d) => d.mesa === vez);
   if (vez === null || !ok) {
@@ -365,14 +371,15 @@ export async function limparVisita(ctx: Ctx) {
   await ctx.tx.delete(t.visitaAcao).where(and(eq(t.visitaAcao.partidaId, ctx.e.partida.id), isNull(t.visitaAcao.mostradaEm)));
 }
 
-async function votar(ctx: Ctx, d: Detetive, assunto: string, quero: boolean) {
+export async function votar(ctx: Ctx, d: Detetive, assunto: string, quero: boolean) {
   const partidaId = ctx.e.partida.id;
   if (quero) await ctx.tx.insert(t.visitaVoto).values({ partidaId, detetiveId: d.id, assunto }).onConflictDoNothing();
   else
     await ctx.tx
       .delete(t.visitaVoto)
       .where(and(eq(t.visitaVoto.partidaId, partidaId), eq(t.visitaVoto.detetiveId, d.id), eq(t.visitaVoto.assunto, assunto)));
-  ctx.avisos.push({ tipo: "visita_votou", mesa: d.mesa, dados: { assunto: assunto.split(":")[0], quero } });
+  if (interrogatorioAtual(ctx.c.caso, ctx.e)) ctx.avisos.push({ tipo: "pergunta_votou", mesa: d.mesa, dados: { quero } });
+  else ctx.avisos.push({ tipo: "visita_votou", mesa: d.mesa, dados: { assunto: assunto.split(":")[0], quero } });
   await recarregar(ctx);
 }
 

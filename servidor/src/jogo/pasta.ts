@@ -12,7 +12,7 @@ import type { Detetive, RevisaoRegistro } from "../db/esquema.ts";
 import { podeVer } from "./acoes.ts";
 import { ErroJogo, quemAtivo, type Ctx } from "./contexto.ts";
 import { pistasGuardadas } from "./cuidador.ts";
-import { presentes, rodadaAtual, type Estado } from "./estado.ts";
+import { depoimentoFeito, presentes, rodadaAtual, type Estado } from "./estado.ts";
 import { proximaOrdem, type Registro } from "./promocao.ts";
 import { lembrancaDoCaso, lembrancasNoArquivo } from "./visita.ts";
 
@@ -45,13 +45,15 @@ function nova(c: CasoCarregado, e: Estado, item: string): boolean {
     const desde = entregue.compartilhadaEm ?? entregue.liberadaEm;
     return !desde || desde.getTime() >= inicio;
   }
+  const q = depoimentoFeito(e, item);
+  if (q) return q.rodada >= capitulo;
   const m = lembrancaDoCaso(c, item);
   return !!m && m.rodada >= capitulo;
 }
 
 /** Tudo o que esta mesa vê agora e ainda não vale na pasta. */
 function novas(c: CasoCarregado, e: Estado, d: Detetive, agora: number): string[] {
-  const ids = [...Object.keys(c.caso.evidencias), ...lembrancasNoArquivo(c, e).map((m) => m.id)];
+  const ids = [...Object.keys(c.caso.evidencias), ...lembrancasNoArquivo(c, e).map((m) => m.id), ...e.perguntasFeitas.map((p) => p.perguntaId)];
   return ids.filter((id) => podeVer(c, e, d, id, agora) && nova(c, e, id)).sort();
 }
 
@@ -86,7 +88,8 @@ export async function registrar(ctx: Ctx, detetiveId: string, respostas: Array<{
   for (const x of limpas) {
     if (x.provas.some((p) => !podeVer(c, e, d, p, agora))) throw new ErroJogo("item_indisponivel");
     if (x.provas.some((p) => nova(c, e, p))) throw new ErroJogo("prova_nova");
-    if (x.provas.every((p) => !!lembrancaDoCaso(c, p))) throw new ErroJogo("so_lembranca");
+    // Lembrança e depoimento são o que alguém disse: sozinhos, não sustentam uma resposta.
+    if (x.provas.every((p) => !!lembrancaDoCaso(c, p) || !!depoimentoFeito(e, p))) throw new ErroJogo("so_lembranca");
   }
   const ordem = await proximaOrdem(ctx);
   await ctx.tx.insert(t.revisaoRegistro).values({

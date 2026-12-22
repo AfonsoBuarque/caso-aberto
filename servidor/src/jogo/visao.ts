@@ -24,6 +24,7 @@ import { minhaPasta } from "./pasta.ts";
 import { trancada, visaoAparelho } from "./senha.ts";
 import { meuDestaque, visaoDestaque } from "./destaque.ts";
 import { lembrancaDoCaso, lembrancasNoArquivo, visaoVisita } from "./visita.ts";
+import { depoimentos, visaoInterrogatorio } from "./interrogatorio.ts";
 
 export function relogio(e: Estado, agora: number): Relogio {
   const r = rodadaAtual(e);
@@ -154,7 +155,8 @@ function comum(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao 
       como: f.comecouEm ? ("apareceu" as const) : ("arquivado" as const),
     }));
 
-  const tituloDe = (item: string) => caso.evidencias[item]?.titulo ?? lembrancaDoCaso(c, item)?.m.titulo ?? item;
+  const tituloDe = (item: string) =>
+    caso.evidencias[item]?.titulo ?? lembrancaDoCaso(c, item)?.m.titulo ?? caso.perguntas?.find((q) => q.id === item)?.pergunta ?? item;
 
   return {
     seq: p.seq,
@@ -184,7 +186,7 @@ function comum(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao 
     },
     mesas,
     comuns,
-    arquivo: { pistas: arquivoPistas, recados, lembrancas: lembrancasNoArquivo(c, e) },
+    arquivo: { pistas: arquivoPistas, recados, lembrancas: lembrancasNoArquivo(c, e), depoimentos: depoimentos(c, e, (rel) => midia(c, rel)) },
     mural: {
       cartoes: e.cartoes.map((k) => ({
         id: k.id,
@@ -207,6 +209,7 @@ function comum(c: CasoCarregado, e: Estado, agora: number, revelacao: Revelacao 
     },
     visita: visaoVisita(c, e, agora, (rel) => midia(c, rel)),
     aparelho: visaoAparelho(c, e, agora, (rel) => midia(c, rel)),
+    interrogatorio: visaoInterrogatorio(c, e, agora, (rel) => midia(c, rel)),
     delegado: delegadoNaTela(c, e, agora),
     revelacao: p.fase === "revelacao" || p.fase === "destaque" || p.fase === "encerrada" ? revelacao : null,
     destaque: visaoDestaque(e, agora),

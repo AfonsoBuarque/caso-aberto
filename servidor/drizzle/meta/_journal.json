@@ -50,6 +50,13 @@
       "when": 1797902638321,
       "tag": "0006_senha_aparelho",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797905640023,
+      "tag": "0007_interrogatorio",
+      "breakpoints": true
     }
   ]
 }

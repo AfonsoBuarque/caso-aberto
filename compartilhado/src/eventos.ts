@@ -83,6 +83,10 @@ export const pedidos = {
   "cuidador:votar": z.object({ ...base, ausente: z.number().int().min(1).max(8), quero: z.boolean().default(true) }),
   "senha:tentar": z.object({ ...base, palpite: z.string().trim().min(1).max(40) }),
   "senha:pedir_dica": z.object({ ...base, quero: z.boolean().default(true) }),
+  // Interrogatório (VisaoComum.interrogatorio). Quem está na vez escolhe uma pergunta; o suspeito responde na TV.
+  "pergunta:escolher": z.object({ ...base, perguntaId: id }),
+  // Igual à visita: quem está na vez passa na hora; dos outros, é voto (mais da metade dos outros presentes).
+  "pergunta:passar": z.object({ ...base, quero: z.boolean().default(true) }),
   // Destaque da equipe (fase "destaque"). `mesa` de quem recebe o voto; null = abster. Definitivo:
   // votar de novo dá "voto_registrado". O celular mostra "Voto registrado" igual nos dois casos.
   "destaque:votar": z.object({ ...base, mesa: z.number().int().min(1).nullable() }),
@@ -142,6 +146,8 @@ export interface EventosDoCliente {
   /** Resposta traz `certa`. */
   "senha:tentar": (d: Pedido<"senha:tentar">, ack: Ack<{ certa: boolean }>) => void;
   "senha:pedir_dica": (d: Pedido<"senha:pedir_dica">, ack: Ack) => void;
+  "pergunta:escolher": (d: Pedido<"pergunta:escolher">, ack: Ack) => void;
+  "pergunta:passar": (d: Pedido<"pergunta:passar">, ack: Ack) => void;
   "destaque:votar": (d: Pedido<"destaque:votar">, ack: Ack) => void;
   "anotacoes:salvar": (d: Pedido<"anotacoes:salvar">, ack: Ack) => void;
   "estado:pedir": (d: Pedido<"estado:pedir">, ack: Ack) => void;
@@ -182,7 +188,15 @@ export type TipoAviso =
   /** Saiu uma dica da senha. dados: { numero }. */
   | "senha_dica"
   /** dados: { como: "senha" | "dica" | "fim" }; mesa: quem acertou. */
-  | "aparelho_aberto";
+  | "aparelho_aberto"
+  /** mesa: quem escolheu. dados: { perguntaId }. O suspeito começa a responder. */
+  | "pergunta_escolhida"
+  /** dados: { perguntaId }. A resposta acabou; foi para o Arquivo. */
+  | "pergunta_respondida"
+  /** mesa: de quem é a vez de perguntar agora. */
+  | "pergunta_vez"
+  /** mesa: quem votou para passar a vez. dados: { quero }. */
+  | "pergunta_votou";
 
 export interface Aviso {
   seq: number;
@@ -270,9 +284,12 @@ export const ERROS = {
   acusacao_lacrada: "Sua acusação já está lacrada.",
   pasta_fechada: "A pasta de revisão não está aberta agora.",
   pergunta_desconhecida: "Pergunta desconhecida.",
+  pergunta_feita: "Essa pergunta já foi feita.",
+  perguntas_acabaram: "As perguntas deste caso já acabaram.",
+  respondendo: "Espere: o suspeito está respondendo.",
   respostas_poucas: "Responda pelo menos as perguntas pedidas, cada uma uma vez.",
   prova_nova: "Essa prova é nova: espere o próximo capítulo para usá-la na pasta.",
-  so_lembranca: "Cada resposta precisa de uma prova além das lembranças.",
+  so_lembranca: "Cada resposta precisa de uma prova além das lembranças e dos depoimentos.",
   registro_feito: "Sua pasta já foi registrada.",
   nao_ausente: "Essa mesa não está ausente.",
   cuidador_invalido: "Essa pessoa não pode cuidar das pistas.",

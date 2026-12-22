@@ -52,6 +52,9 @@ export const VISITA = {
 } as const;
 
 // Capítulo do tipo "aparelho" (regras v3, seção 1, e revisão L1): a mesma regra da visita.
+/** Interrogatório: perguntas por caso, somando todos os capítulos do tipo "interrogatorio". */
+export const INTERROGATORIO = { total: 6 } as const;
+
 export const SENHA = {
   // Senhas erradas diferentes até aparecer "Pedir dica".
   erradasParaDica: 3,

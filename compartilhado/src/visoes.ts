@@ -279,6 +279,37 @@ export interface VisaoAparelho {
   dica: Votos & { liberada: boolean; textos: string[]; abreNaProxima: boolean };
 }
 
+/**
+ * Capítulo do tipo "interrogatorio". Igual na TV e nos celulares. As respostas das perguntas
+ * que ninguém escolheu nunca saem do servidor.
+ */
+export interface VisaoInterrogatorio {
+  /** Perguntas por caso (INTERROGATORIO.total) e quantas já foram feitas, somando todos os capítulos. */
+  total: number;
+  feitas: number;
+  vezMesa: number;
+  /** Como na visita: celular da vez sem sinal. */
+  vezSemSinal?: { desde: number | null; passaEm: number | null } | null;
+  /** Votos dos outros para passar a vez. */
+  passar: Votos;
+  /** As deste capítulo, na ordem do caso. `suspeito`: id em caso.suspeitos. */
+  perguntas: Array<{ id: string; suspeito: string; pergunta: string; feita: boolean }>;
+  /** O suspeito está respondendo até `ate` (hora do servidor, ms). Nada novo é aceito até lá. `audio`: /midia/<id>. */
+  respondendo: { perguntaId: string; suspeito: string; pergunta: string; resposta: string; porMesa: number; ate: number; audio?: string } | null;
+}
+
+/** Pergunta já respondida: fica no Arquivo. `ordem`: 1, 2, 3… na partida. */
+export interface Depoimento {
+  perguntaId: string;
+  ordem: number;
+  capitulo: number;
+  suspeito: string;
+  pergunta: string;
+  resposta: string;
+  porMesa: number;
+  audio?: string;
+}
+
 export interface VisaoComum {
   seq: number;
   partida: {
@@ -307,12 +338,14 @@ export interface VisaoComum {
   /** Pistas comuns já liberadas. */
   comuns: PistaPublica[];
   /** Arquivo do caso: pistas pessoais compartilhadas e recados do delegado. */
-  arquivo: { pistas: PistaPublica[]; recados: RecadoDelegado[]; lembrancas: LembrancaNoArquivo[] };
+  arquivo: { pistas: PistaPublica[]; recados: RecadoDelegado[]; lembrancas: LembrancaNoArquivo[]; depoimentos?: Depoimento[] };
   mural: { cartoes: CartaoMural[]; ligacoes: LigacaoMural[]; pedidos: PedidoDesfazer[]; travado: boolean };
   /** Só durante um capítulo do tipo "visita". */
   visita: VisaoVisita | null;
   /** Só durante um capítulo do tipo "aparelho" com bloco no caso. */
   aparelho: VisaoAparelho | null;
+  /** Só durante um capítulo do tipo "interrogatorio" com perguntas no caso. */
+  interrogatorio?: VisaoInterrogatorio | null;
   delegado: DelegadoNaTela | null;
   revelacao: Revelacao | null;
   destaque: VisaoDestaque | null;

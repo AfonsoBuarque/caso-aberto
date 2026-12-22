@@ -15,6 +15,7 @@ import { avancarFase, guardar, pausar, retomar } from "./fases.ts";
 import { semVotantes } from "./destaque.ts";
 import { montarRevelacao } from "./revelacao.ts";
 import { lembrandoAte, passarVez, resolver, vezEmperrada } from "./visita.ts";
+import { fecharResposta, respondendoAte } from "./interrogatorio.ts";
 import { iniciaisPorDetetive } from "./visao.ts";
 
 const TIQUE_MS = 200;
@@ -426,6 +427,12 @@ export class Motor {
     const lembra = lembrandoAte(s.e);
     if (lembra !== null && lembra <= agora) {
       await this.jogar(s, { tipo: "visita:resposta" }, resolver);
+      return;
+    }
+    // Interrogatório: acabou a resposta do suspeito; ela vai para o Arquivo e a vez segue.
+    const resposta = respondendoAte(s.e);
+    if (resposta !== null && resposta <= agora) {
+      await this.jogar(s, { tipo: "interrogatorio:respondeu" }, fecharResposta);
       return;
     }
     if (vezEmperrada(s.c, s.e, agora)) {

@@ -413,6 +413,30 @@ export const senhaAcao = pgTable(
   ],
 );
 
+// Interrogatório: cada pergunta escolhida, uma linha. A resposta toca até termina_em; respondida_em é quando
+// o relógio do servidor fechou a resposta (e passou a vez). `ordem` conta na partida: 1..INTERROGATORIO.total.
+export const perguntaFeita = pgTable(
+  "pergunta_feita",
+  {
+    id: chave(),
+    partidaId: uuid("partida_id").notNull().references(() => partida.id, { onDelete: "cascade" }),
+    perguntaId: text("pergunta_id").notNull(),
+    rodada: integer("rodada").notNull(),
+    ordem: smallint("ordem").notNull(),
+    detetiveId: uuid("detetive_id").references(() => detetive.id, { onDelete: "set null" }),
+    mesa: smallint("mesa").notNull(),
+    em: agora("em"),
+    terminaEm: quando("termina_em").notNull(),
+    respondidaEm: quando("respondida_em"),
+  },
+  (t) => [
+    uniqueIndex("pergunta_feita_pergunta").on(t.partidaId, t.perguntaId),
+    uniqueIndex("pergunta_feita_ordem").on(t.partidaId, t.ordem),
+    // Uma resposta tocando por vez.
+    uniqueIndex("pergunta_feita_respondendo").on(t.partidaId).where(sql`${t.respondidaEm} is null`),
+  ],
+);
+
 // Destaque da equipe: um voto por detetive, definitivo. alvo nulo = absteve. Nunca vai às telas;
 // só o resultado (quem chegou ao topo com DESTAQUE.minVotos), sem contagem.
 export const destaqueVoto = pgTable("destaque_voto", {
@@ -424,6 +448,7 @@ export const destaqueVoto = pgTable("destaque_voto", {
 
 export type Partida = typeof partida.$inferSelect;
 export type SenhaAcao = typeof senhaAcao.$inferSelect;
+export type PerguntaFeita = typeof perguntaFeita.$inferSelect;
 export type Detetive = typeof detetive.$inferSelect;
 export type Aparelho = typeof aparelho.$inferSelect;
 export type Rodada = typeof rodada.$inferSelect;

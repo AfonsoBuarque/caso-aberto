@@ -1,6 +1,6 @@
 // A partida inteira, lida do banco. É a mesma leitura depois de cada jogada e depois de um reinício.
 import { and, asc, eq, isNull } from "drizzle-orm";
-import { DURACOES_PADRAO_S, PRESENCA, type Caso, type Fase, type Visita } from "@caso-aberto/compartilhado";
+import { DURACOES_PADRAO_S, PRESENCA, type Caso, type Fase, type PerguntaInterrogatorio, type Visita } from "@caso-aberto/compartilhado";
 import { esquema as t, type Exec } from "../db/index.ts";
 import type * as E from "../db/esquema.ts";
 
@@ -20,6 +20,7 @@ export interface Estado {
   visitaAcoes: E.VisitaAcao[];
   visitaVotos: E.VisitaVoto[];
   senhas: E.SenhaAcao[];
+  perguntasFeitas: E.PerguntaFeita[];
   destaqueVotos: E.DestaqueVoto[];
   revisoes: E.RevisaoRegistro[];
   cuidados: E.Cuidado[];
@@ -68,7 +69,11 @@ export async function carregar(db: Exec, partidaId: string, travar = false): Pro
   const revisoes = await db.select().from(t.revisaoRegistro).where(eq(t.revisaoRegistro.partidaId, id)).orderBy(asc(t.revisaoRegistro.ordem));
   const cuidados = await db.select().from(t.cuidado).where(eq(t.cuidado.partidaId, id));
   const senhas = await db.select().from(t.senhaAcao).where(eq(t.senhaAcao.partidaId, id)).orderBy(asc(t.senhaAcao.em), asc(t.senhaAcao.id));
-  return { partida, detetives, rodadas, prontos, votosPausa, entregues, cartoes, ligacoes, pedidos, acusacoes, pontuacoes, falas, visitaAcoes, visitaVotos, destaqueVotos, revisoes, cuidados, senhas };
+  const perguntasFeitas = await db.select().from(t.perguntaFeita).where(eq(t.perguntaFeita.partidaId, id)).orderBy(asc(t.perguntaFeita.ordem));
+  return {
+    partida, detetives, rodadas, prontos, votosPausa, entregues, cartoes, ligacoes, pedidos, acusacoes, pontuacoes, falas,
+    visitaAcoes, visitaVotos, destaqueVotos, revisoes, cuidados, senhas, perguntasFeitas,
+  };
 }
 
 // ---------- Ajudantes de leitura ----------
@@ -97,6 +102,23 @@ export function proximaFase(p: Pick<E.Partida, "fase" | "rodada">, totalRodadas:
 
 /** O bloco da visita, quando o capítulo de agora é uma. */
 export const visitaAtual = (caso: Caso, e: Estado): Visita | undefined => (e.partida.rodada ? caso.rodadas[e.partida.rodada - 1]?.visita : undefined);
+
+/** As perguntas do interrogatório deste capítulo; undefined fora de um capítulo "interrogatorio" com perguntas. */
+export function interrogatorioAtual(caso: Caso, e: Estado): PerguntaInterrogatorio[] | undefined {
+  const n = e.partida.fase === "rodada" ? e.partida.rodada : null;
+  if (!n || caso.rodadas[n - 1]?.tipo !== "interrogatorio") return undefined;
+  const lista = (caso.perguntas ?? []).filter((q) => q.rodada === n);
+  return lista.length ? lista : undefined;
+}
+
+/** Depoimento no Arquivo: pergunta do interrogatório já respondida. Vai ao mural como a lembrança; nunca é prova sozinho. */
+export const depoimentoFeito = (e: Estado, id: string) => e.perguntasFeitas.find((p) => p.perguntaId === id && !!p.respondidaEm);
+
+/** A pergunta cuja resposta está tocando (o relógio ainda não fechou). */
+export const respondendo = (e: Estado) => e.perguntasFeitas.find((p) => !p.respondidaEm);
+
+/** Capítulo em que a vez roda pelas mesas: visita ou interrogatório. */
+export const capituloDeVez = (caso: Caso, e: Estado) => e.partida.fase === "rodada" && (!!visitaAtual(caso, e) || !!interrogatorioAtual(caso, e));
 
 /** null = sem limite. */
 export function duracaoMs(caso: Caso, f: Fase, rodada: number | null, escala: number): number | null {
@@ -127,6 +149,7 @@ export function todosDecidiram(e: Estado, agora: number): boolean {
   const r = rodadaAtual(e);
   if (!r) return false;
   if (e.visitaAcoes.some((a) => a.mostradaEm && !a.resolvidaEm)) return false; // a visita espera a resposta
+  if (e.perguntasFeitas.some((p) => !p.respondidaEm)) return false; // e o interrogatório também
   if (r.fase === "destaque") {
     const votaram = new Set(e.destaqueVotos.map((v) => v.eleitorId));
     const contam = presentes(e, agora);

@@ -213,10 +213,10 @@ Chave: `(partida_id, seq)`. Índice único `(aparelho_id, id_cliente)`: o mesmo 
 
 Colunas: `id`, `partida_id`, `alvo_tipo` (`cartao` ou `ligacao`), `alvo_id`, `pedido_por_id`, `pedido_em`, `confirmado_por_id`, `confirmado_em`, `cancelado_em`. Regra no banco: `confirmado_por_id <> pedido_por_id`.
 
-**`pergunta_escolhida`**
+**`pergunta_feita`** (interrogatório; feita em 21/12/2026, migração `0007`)
 
-Colunas: `id`, `partida_id`, `ordem` (1 a 6), `pergunta_id` (do caso), `escolhida_por_id`, `escolhida_em`, `tocou_em`, `terminou_em`.
-Índices únicos: `(partida_id, ordem)` e `(partida_id, pergunta_id)`. De quem é a vez fica num `prazo` do tipo `vez_pergunta`.
+Colunas: `id`, `partida_id`, `pergunta_id` (do caso), `rodada`, `ordem` (1 a 6 na partida), `detetive_id`, `mesa`, `em`, `termina_em` (fim da resposta), `respondida_em` (quando o relógio fechou a resposta).
+Índices únicos: `(partida_id, ordem)`, `(partida_id, pergunta_id)` e uma resposta tocando por vez (`respondida_em` nulo). De quem é a vez fica em `partida.vez_mesa`, a mesma da visita.
 
 **`pedido_tv`** (fila do "Mostrar na TV")
 
@@ -268,7 +268,7 @@ Colunas: `detetive_id` (chave), `partida_id`, `pts_suspeito`, `pts_arma`, `pts_l
 | jogada | (partida, seq) | (aparelho, id_cliente) |
 | mural_cartao | id | item preso uma vez |
 | mural_ligacao | id | mesma linha uma vez |
-| pergunta_escolhida | id | (partida, ordem), (partida, pergunta) |
+| pergunta_feita | id | (partida, ordem), (partida, pergunta), uma com `respondida_em` nulo |
 | pedido_tv | id | um pedido aberto por detetive |
 | voto | (votacao, eleitor) | |
 | acusacao | detetive | |
@@ -322,6 +322,17 @@ Regras em `docs/REGRAS-v3-proposta.md`, seção 4. Constantes em `compartilhado/
 6. Tabela `senha_acao` (`rodada`, `tipo` tentar/dica/fim, `detetive_id`, `palpite`, `normal`, `certa`, `em`; único `(partida, rodada, normal)`). Votos da dica em `visita_voto` (assunto `senha_dica:N`).
 7. Visão igual na TV e no celular: `aparelho { nome, imagem?, tela?, aberto, abriu { como, mesa }, erradas [{ palpite, mesa }], dica { liberada, textos, abreNaProxima, mesas, precisa } }`, só no capítulo do aparelho. Avisos `senha_errada`, `senha_votou`, `senha_dica`, `aparelho_aberto`.
 
+**Interrogatório** (`servidor/src/jogo/interrogatorio.ts`, migração `0007`; regras v3, linhas 34 e 42):
+1. Formato no caso: `caso.json` `perguntas [{ id "Q..", suspeito, rodada, pergunta, resposta, duracao_s, audio? }]`. `rodada` precisa ser um capítulo de `tipo: "interrogatorio"`; o suspeito precisa existir. Capítulo "interrogatorio" sem perguntas segue como investigação.
+2. A vez roda pelas mesas, como na visita (mesma `partida.vez_mesa`, os mesmos votos de passar, a mesma passagem sozinha de quem sumiu). `INTERROGATORIO.total` (6) perguntas por caso, somando todos os capítulos.
+3. `pergunta:escolher { perguntaId }`: só na vez. Recusas: `fase_errada`, `respondendo`, `nao_e_sua_vez`, `pergunta_desconhecida`, `pergunta_feita`, `perguntas_acabaram`. O suspeito responde por `duracao_s`; depois o relógio do servidor fecha a resposta, ela vai para o Arquivo e a vez segue.
+4. `pergunta:passar { quero }`: quem está na vez passa na hora; dos outros, mais da metade dos outros presentes.
+5. "Pronto" vale a qualquer hora; com todos prontos, o capítulo espera a resposta que está tocando acabar. Perguntas não escolhidas ficam sem resposta: a resposta delas nunca sai do servidor.
+6. Visão igual na TV e no celular, só no capítulo: `interrogatorio { total, feitas, vezMesa, vezSemSinal, passar, perguntas [{ id, suspeito, pergunta, feita }], respondendo { perguntaId, suspeito, pergunta, resposta, porMesa, ate, audio? } }`. No Arquivo, para sempre: `arquivo.depoimentos [{ perguntaId, ordem, capitulo, suspeito, pergunta, resposta, porMesa, audio? }]`. `audio` é `/midia/<id>`.
+7. Depoimento (pergunta já respondida, id `Q..`): vai ao mural com `mural:prender` (título = a pergunta) e pode ser anexado, mas, como a lembrança, não sustenta sozinho uma resposta da pasta (`so_lembranca`) e nunca conta como prova da acusação (só pistas E/P contam). Decisão da Sherlock, 21/12/2026.
+8. Avisos: `pergunta_escolhida` (mesa, `{ perguntaId }`), `pergunta_respondida` (`{ perguntaId }`), `pergunta_vez` (mesa), `pergunta_votou` (mesa, `{ quero }`).
+9. Caso de ensaio sem spoiler: `casos/teste-interrogatorio` (`./jogo.sh iniciar teste-interrogatorio`).
+
 **Cuidador** (`servidor/src/jogo/cuidador.ts`): mesa ativa sem sinal há mais de `PRESENCA.esperaSemSinalS` é ausente. Na rodada e na acusação, `cuidador:propor { ausente, cuidador }` e `cuidador:votar { ausente, quero }`; mais da metade dos presentes decide. Quem cuida vê as pistas do ausente em `eu.cuido [{ mesa, pistas }]` e pode compartilhá-las; elas contam como guardadas dele (trava 3). Quem volta retoma tudo, o cuidado some e `eu.pistas[].compartilhadaPor` mostra a mesa de quem compartilhou. Tabela `cuidado` (PK `partida_id, ausente_id`). Visão igual para todos: `cuidados [{ ausente, cuidador, proposta { cuidador, mesas, precisa } }]`; aviso `cuidado_mudou`.
 
 **Visita, vez sem sinal:** `visita.vezSemSinal { desde, passaEm }` quando o celular da vez está sem sinal (null com sinal). `passaEm` é quando a vez passa sozinha (`PRESENCA.esperaSemSinalS`); null se a pessoa não apareceu desde o "Continuar". A TV mostra "sem sinal" com a contagem.
@@ -359,7 +370,8 @@ Ainda falta: a **pasta coletiva na TV** e a revisão no cálculo de `final` (`re
 | `evidencia:lembrete_responder` | sim ou não | v2, nos 2 minutos finais |
 | `senha:tentar` | palpite | capítulo "aparelho" fechado; resposta `{ certa }` |
 | `senha:pedir_dica` | quero | capítulo "aparelho", depois de 3 senhas erradas |
-| `pergunta:escolher` | pergunta | rodada 3, na vez da mesa |
+| `pergunta:escolher` | perguntaId | capítulo "interrogatorio", na vez da mesa, sem resposta tocando |
+| `pergunta:passar` | quero | capítulo "interrogatorio"; da vez passa na hora, dos outros é voto |
 | `tv:mostrar` | item do Arquivo | rodadas |
 | `mural:prender` | item | rodadas |
 | `mural:ligar` | cartão A, cartão B, etiqueta | rodadas |
@@ -388,7 +400,7 @@ Ainda falta: a **pasta coletiva na TV** e a revisão no cálculo de `final` (`re
 | `partida:apagar` | partidaId, código da sala | manda para a lixeira; recusa se o código não confere ou se a partida está aberta em uma TV |
 | `partida:restaurar` | partidaId | tira da lixeira; resposta `{ codigo }` |
 | `tv:som_ligado` | | botão "Ligar o som" |
-| `tv:audio_terminou` | pergunta ou narração | libera a próxima pergunta; se não chegar, o servidor usa a duração do áudio no caso |
+| `tv:audio_terminou` | pergunta ou narração | não feito: o servidor usa `duracao_s` da pergunta |
 | `mural:posicoes` | lista de cartões com x, y | só a TV manda; gravado no máximo 1 vez por segundo; não conta como jogada |
 | `estado:pedir` | | |
 

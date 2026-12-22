@@ -9,7 +9,7 @@ import { codigoDeVolta, tokenDeAparelho } from "./codigos.ts";
 import { ErroJogo, quem, quemAtivo, recarregar, type Ctx } from "./contexto.ts";
 import { comentarPista } from "./delegado.ts";
 import { cuidaDe, pistasGuardadas, voltou } from "./cuidador.ts";
-import { anfitriaoId, ativos, presentes, rodadaAtual, rodadasLiberadas, tentativaAtual, todosDecidiram, votosNecessarios, type Estado } from "./estado.ts";
+import { anfitriaoId, ativos, depoimentoFeito, presentes, rodadaAtual, rodadasLiberadas, tentativaAtual, todosDecidiram, votosNecessarios, type Estado } from "./estado.ts";
 import { aparelhoFechado, trancada } from "./senha.ts";
 import { avancarFase, guardar, retomar } from "./fases.ts";
 import { proximaOrdem } from "./promocao.ts";
@@ -169,7 +169,7 @@ function noMural(ctx: Ctx, detetiveId: string) {
 
 /**
  * O detetive pode ver este item: comum já liberada, pessoal dele (ou de quem ele cuida), compartilhada,
- * ou lembrança que já voltou.
+ * lembrança que já voltou ou depoimento do interrogatório já respondido.
  */
 export function podeVer(c: CasoCarregado, e: Estado, d: Detetive, item: string, agora: number): boolean {
   const ev = Object.hasOwn(c.caso.evidencias, item) ? c.caso.evidencias[item] : undefined;
@@ -177,6 +177,7 @@ export function podeVer(c: CasoCarregado, e: Estado, d: Detetive, item: string, 
   const minha = (dono: string) => dono === d.id || cuidaDe(e, d.id, agora).includes(dono);
   return (
     versoesDe(c, e, item).length > 0 ||
+    !!depoimentoFeito(e, item) ||
     (ev?.tipo === "comum"
       ? ev.rodada <= rodadasLiberadas(e.partida, c.caso.rodadas.length) && !trancada(c, e, item)
       : !!entregue && (!!entregue.compartilhadaEm || (minha(entregue.detentorId) && !!entregue.liberadaEm)))

@@ -10,6 +10,7 @@ import { abreDestaque } from "./destaque.ts";
 import { gravarPontos } from "./revelacao.ts";
 import { aoEntrarNaVisita, limparVisita } from "./visita.ts";
 import { abrirNoFim, conteudoTrancado } from "./senha.ts";
+import { fecharNoFim } from "./interrogatorio.ts";
 
 export type MotivoFim = "tempo" | "todos_prontos" | "todos_acusaram" | "todos_votaram" | "sem_votantes" | "comecou";
 
@@ -74,6 +75,7 @@ export async function avancarFase(ctx: Ctx, motivo: MotivoFim, casosDir: string)
   }
   await limparVotos(ctx);
   await limparVisita(ctx);
+  await fecharNoFim(ctx);
   await recarregar(ctx);
   ctx.avisos.push({ tipo: "fase_mudou", dados: { fase, rodada: n, motivo } });
   await aoEntrarNaVisita(ctx);
