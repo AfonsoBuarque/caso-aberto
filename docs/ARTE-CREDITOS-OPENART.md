@@ -73,3 +73,21 @@ Cobrado nesta leva: **138** (48 imagens + 90 checagens), teto 140. Total desde o
 Substituídas (não usar): `a-tv-quadro-rodinhas-v2*.png`, `delegado-retrato-tv.png`, `delegado-verde-desconfiada.png`.
 
 **Aprovadas pelo Afonso (21/12):** as 3 refeitas acima.
+
+## Arte do caso 1, bloco (a): 6 suspeitos nas duas idades + Josué (orçamento aprovado pelo Afonso em 21/12, teto 1.277)
+
+Fichas novas (sem custo): `arte/personagens/{breno-salgueiro,caio-fontoura,ivone-tavares,livia-quintela,norma-lacerda,raul-pimenta}/FICHA.md`. Roupas são proposta do Pixel; a Sherlock confere.
+
+| Personagem | Hoje (texto, 10) | 1998 (a partir de hoje, 16) | Checagem de IP (30 cada) |
+|---|---|---|---|
+| Breno Salgueiro (62/34) | `breno-2026-base.png` | `breno-1998-base.png` (v2) | hoje: undetected; 1998 v1: **detected** (personagem de filme e ator real, 0,95), refeita uma vez; v2: undetected |
+| Caio Fontoura (50/22) | `caio-2026-base.png` | `caio-1998-base.png` | undetected / undetected |
+| Ivone Tavares (64/36) | `ivone-2026-base.png` | `ivone-1998-base.png` | undetected / undetected |
+| Lívia Quintela (54/26) | `livia-2026-base.png` | `livia-1998-base.png` | undetected / undetected |
+| Norma Lacerda (63/35) | `norma-2026-base.png` | `norma-1998-base.png` | undetected / undetected |
+| Raul Pimenta (61/33) | `raul-2026-base.png` | `raul-1998-base.png` | undetected / undetected |
+| Josué Damasceno (62/34) | `josue-hoje-base.png` | `josue-1998-base.png` | undetected / undetected |
+
+Cobrado no bloco (a): **648** = 182 imagens (7 × 10 + 7 × 16) + 420 checagens (14 × 30) + 46 refazer Breno 1998 (16 + 30). Saldo: 3.518 → **2.870**. Restam **629** do teto de 1.277 para os blocos (b) e (c) (previstos ~530 + folga). Piso de 2.241 respeitado.
+
+Observações para a aprovação: Lívia (26) e Breno (34) em 1998 parecem um pouco mais velhos; a cicatriz de Josué na sobrancelha quase não aparece. A checagem relata semelhanças; não é liberação jurídica.
