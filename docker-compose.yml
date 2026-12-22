@@ -35,7 +35,7 @@ services:
       DATABASE_URL: postgres://${PG_USUARIO:-caso}:${PG_SENHA:-caso}@postgres:5432/${PG_BANCO:-caso_aberto}
       PORTA: "3000"
       PORTA_PUBLICA: ${PORTA_JOGO:-8080}
-      CASO_PADRAO: ${CASO_PADRAO:-teste-00}
+      CASO_PADRAO: ${CASO_PADRAO:-caso-01}
       ESCALA_TEMPO: ${ESCALA_TEMPO:-1}
       CASOS_DIR: /app/casos
       ENDERECO_ARQUIVO: /app/runtime/endereco.txt

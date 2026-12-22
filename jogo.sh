@@ -48,9 +48,15 @@ backup() {
 
 case "${1:-ajuda}" in
   iniciar)
+    # Caso das partidas novas: ./jogo.sh iniciar teste-00 (padrão: CASO_PADRAO do .env, senão caso-01).
+    [ -n "${2:-}" ] && export CASO_PADRAO="$2"
+    CASO_PADRAO="${CASO_PADRAO:-caso-01}"
+    [ -f "casos/$CASO_PADRAO/jogo/caso.json" ] || { echo "Não achei casos/$CASO_PADRAO/jogo/caso.json." >&2; exit 1; }
+    export CASO_PADRAO
     ip="$(gravar_ip)" || ip="localhost"
     "${DC[@]}" up -d --build --wait
     echo
+    echo "Caso das partidas novas: $CASO_PADRAO (as salvas continuam no caso delas)"
     echo "TV:       http://localhost:$PORTA/tv/"
     echo "Celulares: http://$ip:$PORTA/m/ (ou o QR code da TV)"
     echo "Teste no celular: http://$ip:$PORTA/saude"
@@ -78,7 +84,7 @@ case "${1:-ajuda}" in
   registros) "${DC[@]}" logs -f --tail 100 "${2:-servidor}" ;;
   *)
     cat <<'AJUDA'
-./jogo.sh iniciar              descobre o IP, monta e liga tudo
+./jogo.sh iniciar [caso]       descobre o IP, monta e liga tudo (caso padrão: caso-01)
 ./jogo.sh ip                   o IP da máquina mudou: atualiza o QR sem desligar
 ./jogo.sh parar                faz um backup e desliga (os dados ficam)
 ./jogo.sh backup               só o backup, em backups/

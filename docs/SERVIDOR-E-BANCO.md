@@ -523,7 +523,7 @@ Os apelidos só somem quando o caso é **encerrado** ou **apagado**: 1 hora depo
 O contêiner não enxerga o IP da casa: dentro do Kiri, ele só vê a rede interna da máquina virtual. Por isso o IP é descoberto **fora** do contêiner:
 
 1. Um script `jogo.sh` na raiz do projeto descobre o IP da máquina na hora (interface da rota padrão do macOS) e grava em `runtime/endereco.txt`, montado no servidor.
-2. `./jogo.sh iniciar` faz isso e sobe o Compose. `./jogo.sh ip` atualiza o endereço sem derrubar nada; a TV gera o QR de novo na hora.
+2. `./jogo.sh iniciar [caso]` faz isso e sobe o Compose, montando as imagens com o código de agora. O caso das partidas novas é `caso-01` por padrão; `./jogo.sh iniciar teste-00` (ou `CASO_PADRAO` no `.env`) troca. Partidas salvas continuam no caso delas. `./jogo.sh ip` atualiza o endereço sem derrubar nada; a TV gera o QR de novo na hora.
 3. Reserva: se a TV foi aberta pelo IP da rede (e não por `localhost`), o servidor usa o endereço que a própria TV usou. Se não souber o IP, a TV avisa em vez de mostrar um QR errado.
 4. A etapa 2 testa também o nome Bonjour da máquina (ex.: `mac-mini.local`). Se iPhone e Android encontrarem esse nome, o QR pode usá-lo, e a troca de IP deixa de afetar quem já está no jogo.
 
