@@ -339,6 +339,8 @@ export interface VisaoCelular extends VisaoComum {
       aberto: boolean;
       faltam: number[];
       novas: string[];
+      /** Capítulo em que o registro abre (a pasta aparece antes, em `capitulo` do caso). */
+      registroDesde: number;
       feito: boolean;
     } | null;
     /** Pistas de quem esta mesa cuida, enquanto a pessoa está ausente. */

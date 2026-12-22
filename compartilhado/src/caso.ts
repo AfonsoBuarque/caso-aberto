@@ -110,6 +110,8 @@ export const rodadaSchema = z
 export const idPergunta = z.string().regex(/^[a-z0-9_-]+$/).max(24);
 export const revisaoSchema = z.object({
   capitulo: numeroRodada,
+  /** O registro individual só abre neste capítulo (padrão: `capitulo`). Impede fechar a pasta cedo demais. */
+  registro_desde: numeroRodada.optional(),
   perguntas: z.array(z.object({ id: idPergunta, pergunta: texto })).min(2).max(5),
 });
 
@@ -134,6 +136,8 @@ export const casoSchema = z
     const erro = (message: string) => ctx.addIssue({ code: "custom", message });
     const n = c.rodadas.length;
     if (c.revisao && c.revisao.capitulo > n) erro(`revisao: capítulo ${c.revisao.capitulo} não existe neste caso`);
+    const desde = c.revisao?.registro_desde;
+    if (desde !== undefined && (desde > n || desde < c.revisao!.capitulo)) erro(`revisao.registro_desde: precisa estar entre ${c.revisao!.capitulo} e ${n}`);
     if (c.revisao && new Set(c.revisao.perguntas.map((q) => q.id)).size !== c.revisao.perguntas.length) erro("revisao: pergunta repetida");
     c.rodadas.forEach((r, i) => r.numero !== i + 1 && erro(`rodada ${i + 1} fora de ordem`));
     if (c.duracoes_s && c.duracoes_s.rodadas.length !== n) erro("duracoes_s.rodadas precisa de um tempo por rodada");

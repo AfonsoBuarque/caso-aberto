@@ -303,7 +303,8 @@ Regras em `docs/REGRAS-v3-proposta.md`, seção 4. Constantes em `compartilhado/
 2. Pedido `revisao:registrar { respostas [{ pergunta, provas }] }`: pelo menos n−1 perguntas, sem repetir; um registro por detetive, definitivo. Tabela `revisao_registro` (`detetive_id` PK, `respostas jsonb`, `ordem` do contador `ordem_registros`, `registrada_em`, `pistas_guardadas`).
 3. Recusas, nesta ordem: `pasta_fechada`, `registro_feito`, `pergunta_desconhecida`, `respostas_poucas`, `item_indisponivel`, `prova_nova`, `so_lembranca`.
 4. **Trava 5, por prova:** o capítulo acaba no instante em que o último toca em "Pronto", então ninguém consegue registrar "depois de todos os Prontos". Em vez disso, o que chegou no capítulo atual (comum do capítulo, pista compartilhada ou liberada nele, lembrança dele) não pode ser prova ainda: `prova_nova`. Na acusação, tudo o que veio antes vale.
-5. Visão no celular: `eu.revisao { perguntas, aberto, faltam (mesas presentes sem Pronto), novas (ids que ainda não valem), feito }`, null antes do capítulo da pasta. `aberto` = dá para registrar agora (rodada ou acusação, partida andando, ainda sem registro).
+5. Visão no celular: `eu.revisao { perguntas, aberto, faltam (mesas presentes sem Pronto), novas (ids que ainda não valem), registroDesde, feito }`, null antes do capítulo da pasta. `aberto` = dá para registrar agora (rodada a partir de `registroDesde`, ou acusação; partida andando; ainda sem registro).
+7. **Fechar cedo demais:** `revisao.registro_desde` (opcional, entre `capitulo` e o último) faz a pasta aparecer em `capitulo` mas só aceitar registro a partir dele; antes, `pasta_fechada`. Sem o campo, vale `capitulo`. Para o caso-01, a sugestão é 6 (antes do capítulo 6 ninguém fecha a pasta).
 6. Promoção: objetivo `revisao`, concorre quem acertou `basta` com no máximo `PROMOCAO.errosPasta` (1) erro e sem pista guardada; janela de 12 s, igual à da acusação.
 
 **2ª chance da acusação** (`fases.ts`, `estado.ts`):
@@ -354,7 +355,7 @@ Ainda falta: a **pasta coletiva na TV** e a revisão no cálculo de `final` (`re
 | `mural:confirmar` | pedido | rodadas |
 | `anotacoes:salvar` | texto | qualquer; não vai para ninguém |
 | `saida:transferir` | quem recebe, levar anotações | até a acusação |
-| `revisao:registrar` | respostas `[{ pergunta, provas }]` | rodada a partir do capítulo da pasta, e acusação; uma vez |
+| `revisao:registrar` | respostas `[{ pergunta, provas }]` | rodada a partir de `registro_desde` (ou do capítulo da pasta), e acusação; uma vez |
 | `cuidador:propor` | mesa ausente, mesa que cuida | rodadas e acusação |
 | `cuidador:votar` | mesa ausente, quero | rodadas e acusação |
 | `saida:voltar` | | até a acusação começar |

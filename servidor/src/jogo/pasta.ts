@@ -24,8 +24,13 @@ function visivel(c: CasoCarregado, e: Estado): boolean {
   return (f === "rodada" && (e.partida.rodada ?? 0) >= r.capitulo) || f === "acusacao" || f === "revelacao" || f === "destaque" || f === "encerrada";
 }
 
+const registroDesde = (c: CasoCarregado) => c.caso.revisao?.registro_desde ?? c.caso.revisao?.capitulo ?? 1;
+
+/** Dá para registrar agora: do capítulo `registro_desde` em diante, ou na acusação, com a partida andando. */
 const aberta = (c: CasoCarregado, e: Estado) =>
-  visivel(c, e) && (e.partida.fase === "rodada" || e.partida.fase === "acusacao") && e.partida.pausa === "nao";
+  visivel(c, e) &&
+  ((e.partida.fase === "rodada" && (e.partida.rodada ?? 0) >= registroDesde(c)) || e.partida.fase === "acusacao") &&
+  e.partida.pausa === "nao";
 
 /** Chegou no capítulo (ou na tentativa de acusação) de agora: ainda não vale na pasta. */
 function nova(c: CasoCarregado, e: Estado, item: string): boolean {
@@ -62,6 +67,7 @@ export function minhaPasta(c: CasoCarregado, e: Estado, d: Detetive, agora: numb
     aberto: abre,
     faltam: e.partida.fase === "rodada" ? presentes(e, agora).filter((x) => !prontos.has(x.id)).map((x) => x.mesa) : [],
     novas: abre ? novas(c, e, d, agora) : [],
+    registroDesde: registroDesde(c),
     feito,
   };
 }

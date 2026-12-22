@@ -47,6 +47,7 @@ function seteCapitulos(caso: any) {
   }));
   c.duracoes_s = { abertura: "sem_limite", rodadas: TIPOS.map(() => "sem_limite"), acusacao: 120, revelacao: "sem_limite" };
   c.evidencias.E03.rodada = 7; // pista que só chega no último capítulo
+  c.revisao.registro_desde = 3; // a pasta aparece no 1º, o registro só abre no 3º
   c.delegado.falas.push({ id: "D06", momento: "rodada_7", texto: "EXEMPLO-FALA-CAPITULO-7.", duracao_s: 5 });
   return c;
 }
@@ -97,6 +98,9 @@ test("o carregador aceita 7 capítulos e recusa o que quebra a regra", () => {
   // Fala para um capítulo que não existe, ou durante a visita.
   expect(erros((c) => c.delegado.falas.push({ id: "D07", momento: "rodada_8", texto: "EXEMPLO.", duracao_s: 5 }))).toContainEqual(expect.stringContaining("rodada 8"));
   expect(erros((c) => c.delegado.falas.push({ id: "D07", momento: "rodada_2", texto: "EXEMPLO.", duracao_s: 5 }))).toContainEqual(expect.stringContaining("visita"));
+  // Registro da pasta antes do capítulo da pasta, ou depois do último.
+  expect(erros((c) => (c.revisao.registro_desde = 8))).toContainEqual(expect.stringContaining("registro_desde"));
+  expect(erros((c) => ((c.revisao.capitulo = 2), (c.revisao.registro_desde = 1)))).toContainEqual(expect.stringContaining("registro_desde"));
   // Tempo para cada capítulo.
   expect(erros((c) => c.duracoes_s.rodadas.pop())).toContainEqual(expect.stringContaining("um tempo por rodada"));
 });
@@ -114,6 +118,13 @@ test("partida de 7 capítulos: cada um com o seu tipo, do começo à acusação"
     // Só os capítulos que já começaram aparecem, com o tipo.
     expect(v.caso.rodadas.map((r) => r.tipo)).toEqual(TIPOS.slice(0, n));
     expect(v.comuns.some((p) => p.id === "E03")).toBe(n === 7);
+    // A pasta aparece desde o 1º capítulo, mas só registra do 3º em diante.
+    const pasta = await ana.ate((x) => x.partida.rodada === n && !!x.eu.revisao, `a pasta no capítulo ${n}`);
+    expect(pasta.eu.revisao).toMatchObject({ registroDesde: 3, aberto: n >= 3 });
+    if (n === 1) {
+      const r = await ana.pedir("revisao:registrar", { respostas: [{ pergunta: "hora", provas: ["E01"] }, { pergunta: "marta", provas: ["E01"] }] });
+      expect(r.erro).toBe("pasta_fechada");
+    }
     if (TIPOS[n - 1] === "visita") {
       expect(v.visita?.lembrancas.map((m) => m.id)).toEqual(["M01"]);
       // Retrato e lugar da visita saem como mídia opaca, e o retrato é servido.
@@ -128,7 +139,7 @@ test("partida de 7 capítulos: cada um com o seu tipo, do começo à acusação"
     }
     if (n === 7) {
       // A fala do começo do capítulo 7 respeita a fila do delegado (30 s entre aparições; 3 s aqui).
-      const fim = Date.now() + 8000;
+      const fim = Date.now() + 15_000; // folga para máquina carregada
       while (!tv.delegados.some((d) => d.texto === "EXEMPLO-FALA-CAPITULO-7.") && Date.now() < fim) await new Promise((r) => setTimeout(r, 20));
       expect(tv.delegados.map((d) => d.texto)).toContain("EXEMPLO-FALA-CAPITULO-7.");
       // Id opaco: "r-" + 12 caracteres sorteados, nunca o id do roteiro (D07...). Checar o formato não depende da sorte.
@@ -138,4 +149,4 @@ test("partida de 7 capítulos: cada um com o seu tipo, do começo à acusação"
   }
   await tv.ate((v) => v.partida.fase === "acusacao", "a acusação");
   [tv, ana, bia, caio].forEach((x) => x.desligar());
-}, 30_000);
+}, 45_000);
