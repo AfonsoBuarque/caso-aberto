@@ -86,4 +86,4 @@ body { color: #eef5fb; font-family: var(--txt); }
 .visita-epoca { background: #101a24; color: #fff; font-size: 44px; padding: 5px 16px 0; }
 .visita-conta { margin: 10px 0 0; background: rgb(12 22 34 / 0.94); font-size: 34px; padding: 8px 18px 3px; text-align: center; }
 .visita-dica { margin: 12px 0 0; background: rgb(12 22 34 / 0.94); border: 3px solid #ffd166; font-size: 30px; font-weight: 700; padding: 10px 18px; text-align: center; }
-.visita-legenda { position: absolute; left: 96px; right: 96px; top: 832px; height: 151px; box-sizing: border-box; padding: 10px 32px; background: rgb(12 22 34 / 0.94); }
+.visita-legenda { position: absolute; left: 96px; right: 96px; bottom: 97px; min-height: 151px; max-height: 196px; overflow: hidden; box-sizing: border-box; padding: 10px 32px; background: rgb(12 22 34 / 0.94); }

@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { PistaPublica, VisaoVisita } from "@caso-aberto/compartilhado";
 import { usePalco } from "./App";
+import { useCaber } from "./caber";
 import { A, corMesa, textoSobre } from "../../comum/visual";
 import { CAPITULO, DETETIVES, PROVAS, useEsbocoVisita } from "../../comum/esboco-visita";
 import { DesenhoProva, NOME_FORMATO, NOME_MOTIVO, epocaDe, useExpressao, type Expressao, type Lembranca } from "../../comum/visita";
@@ -84,7 +85,7 @@ function Prova({ p, legenda, vez }: { p?: PistaPublica; legenda: string; vez?: n
 interface Props {
   visita: VisaoVisita;
   capitulo: { numero: number; total: number; titulo: string };
-  mesas: Array<{ mesa: number; apelido: string; iniciais: string }>;
+  mesas: Array<{ mesa: number; apelido: string; iniciais: string; comSinal?: boolean }>;
   provas: PistaPublica[];
   exemplo: boolean;
   /** Votação de pausa, quando houver. */
@@ -102,20 +103,26 @@ export function Visita({ visita: q, capitulo, mesas, provas, exemplo, aviso }: P
   const m = q.mostrada, proposta = q.contestacao.proposta;
   const legenda = !m ? "" : m.motivo ? `${apelido(m.porMesa)} mostrou para a lembrança ${numero(m.lembrancaId)}. Motivo: ${NOME_MOTIVO[m.motivo].toLowerCase()}` : `O grupo contestou a lembrança ${numero(m.lembrancaId)}`;
   const pedindo = q.lembrancas.find((l) => l.dica.mesas.length > 0) ?? q.lembrancas.find((l) => l.dica.liberada);
+  // Quem está na vez caiu: a TV avisa e lembra a saída (os outros passam a vez pelo celular).
+  const vezSemSinal = vez?.comSinal === false && !lembrando && !q.despedida;
   const recado = aviso ?? (proposta
     ? `Contestar a lembrança ${numero(proposta.lembrancaId)} com “${provas.find((x) => x.id === proposta.item)?.titulo}”? ${proposta.mesas.length} de ${proposta.precisa} aceitaram`
     : q.passar.mesas.length
       ? `Passar a vez de ${vez?.apelido}? ${q.passar.mesas.length} de ${q.passar.precisa} aceitaram`
+      : vezSemSinal
+        ? `${vez?.apelido} está sem sinal. Dá para passar a vez pelo celular.`
       : pedindo
         ? pedindo.dica.mesas.length ? `Dica da lembrança ${pedindo.numero}? ${pedindo.dica.mesas.length} de ${pedindo.dica.precisa} aceitaram` : `Lembrança ${pedindo.numero}: dá para pedir dica no celular`
         : null);
+  // Fala longa (lembranças chegam a ~300 letras): a caixa cresce para cima até um teto e a letra diminui até caber.
+  const caber = useCaber<HTMLDivElement>(texto.length > 160 ? 34 : 42, 26, `${lembrando}|${texto}`);
   return (
     <>
       <Sala expressao={expressao} comRetrato={!!q.pessoa.imagem} />
       {q.pessoa.imagem && (
         <img src={q.pessoa.imagem} alt="" width={510} height={680} style={{ position: "absolute", left: 245, top: 100, objectFit: "cover", objectPosition: "top", background: "#fff", border: "10px solid #f1ece4", boxShadow: "0 18px 40px rgb(0 0 0 / 0.45)" }} />
       )}
-      <span className="provisoria" style={{ left: 56, right: "auto", bottom: "auto", top: 252, width: 170 }}>imagem provisória</span>
+      {!q.pessoa.imagem && <span className="provisoria" style={{ left: 56, right: "auto", bottom: "auto", top: 252, width: 170 }}>imagem provisória</span>}
       <header className="visita-topo">
         <span className="din" style={{ fontSize: 44 }}>Capítulo {capitulo.numero} de {capitulo.total}: {capitulo.titulo}</span>
         {exemplo && <span className="din" style={{ fontSize: 32, background: A.tag, color: A.tinta, padding: "2px 14px" }}>EXEMPLO</span>}
@@ -127,10 +134,10 @@ export function Visita({ visita: q, capitulo, mesas, provas, exemplo, aviso }: P
         <p className="din visita-conta">Contestações: restam {q.contestacao.restam}</p>
         {recado && !lembrando && <p className="visita-dica">{recado}</p>}
       </div>
-      <div className="visita-legenda" aria-live="polite">
+      <div ref={caber.ref} className="visita-legenda" aria-live="polite">
         <p className="din" style={{ fontSize: 34, margin: 0, color: A.acento }}>{q.pessoa.nome}</p>
         <AnimatePresence mode="wait">
-          <motion.p key={lembrando ? "pausa" : q.fala?.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} style={{ fontSize: texto.length > 160 ? 34 : 42, lineHeight: 1.2, margin: "2px 0 0" }}>
+          <motion.p key={lembrando ? "pausa" : q.fala?.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} style={{ fontSize: caber.tam, lineHeight: 1.2, margin: "2px 0 0" }}>
             {lembrando ? "…" : `“${texto}”`}
           </motion.p>
         </AnimatePresence>
@@ -141,7 +148,7 @@ export function Visita({ visita: q, capitulo, mesas, provas, exemplo, aviso }: P
           <div key={m.mesa} className="caixa plaquinha" style={{ left: x, top: 996, borderColor: naVez ? A.acento : undefined, boxShadow: naVez ? `0 0 0 4px ${A.acento}` : undefined }}>
             <span className="plaquinha-barra" style={{ background: corMesa(m.mesa), color: textoSobre(corMesa(m.mesa)) }}>{m.iniciais}</span>
             <span className="din plaquinha-nome">{m.apelido}</span>
-            <span className="din plaquinha-sit" style={{ color: naVez ? A.acento : A.sub }}>{naVez ? "na vez" : "dá palpite"}</span>
+            <span className="din plaquinha-sit" style={{ color: m.comSinal === false ? A.aviso : naVez ? A.acento : A.sub }}>{m.comSinal === false ? "sem sinal" : naVez ? "na vez" : "dá palpite"}</span>
           </div>
         );
       })}
@@ -149,15 +156,22 @@ export function Visita({ visita: q, capitulo, mesas, provas, exemplo, aviso }: P
   );
 }
 
+/** Fala inventada, do tamanho das lembranças mais longas de um caso (300 letras). */
+const FALA_LONGA = "Exemplo. Eu lembro do corredor comprido e da luz que piscava em cima da porta. Alguém passou por mim com pressa, carregando uma caixa, e não pediu licença. Depois disso eu fiquei sentado no banco de madeira, contando os azulejos, esperando alguém dizer que já podia ir embora para casa, de uma vez.";
+
 export function EsbocoVisita() {
   const k = usePalco();
   const { visita } = useEsbocoVisita();
-  // ?retrato=<url>: ver um retrato no lugar da pessoa desenhada.
-  const retrato = new URLSearchParams(location.search).get("retrato");
+  // ?retrato=<url>: retrato no lugar da pessoa desenhada. ?fala=longa: fala de 300 letras. ?semsinal=<mesa>: celular caído.
+  const q = new URLSearchParams(location.search);
+  const retrato = q.get("retrato");
+  const semSinal = Number(q.get("semsinal")) || 0;
+  let v = retrato ? { ...visita, pessoa: { ...visita.pessoa, imagem: retrato } } : visita;
+  if (q.get("fala") === "longa") v = { ...v, fala: { ...(v.fala ?? { id: "f-longa" }), id: "f-longa", texto: FALA_LONGA } as NonNullable<VisaoVisita["fala"]> };
   return (
     <div className="moldura">
       <div className="palco" style={{ transform: `translate(-50%,-50%) scale(${k})` }}>
-        <Visita visita={retrato ? { ...visita, pessoa: { ...visita.pessoa, imagem: retrato } } : visita} capitulo={CAPITULO} mesas={DETETIVES} provas={PROVAS} exemplo />
+        <Visita visita={v} capitulo={CAPITULO} mesas={DETETIVES.map((m) => ({ ...m, comSinal: m.mesa !== semSinal }))} provas={PROVAS} exemplo />
       </div>
     </div>
   );

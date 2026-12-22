@@ -8,6 +8,7 @@ import { motion } from "motion/react";
 import { OBJETIVOS, PROMOCAO, type FinalCaso, type Objetivo, type Revelacao } from "@caso-aberto/compartilhado";
 import { A, corMesa, textoSobre } from "../../comum/visual";
 import { usePalco } from "./App";
+import { useCaber, useRolarDevagar } from "./caber";
 
 type Detetive = { mesa: number; apelido: string; iniciais: string };
 
@@ -96,10 +97,13 @@ export function TelaRevelacaoV3({ r, mesas, nome = (x) => x, retrato = () => und
   const de = (mesa: number): Detetive => mesas.find((m) => m.mesa === mesa) ?? { mesa, apelido: `Mesa ${mesa}`, iniciais: "?" };
   const certas = r.revisao?.perguntas.filter((p) => p.certa).length ?? 0;
   const resolvido = r.final === "resolvido";
+  // O texto final é a parte mais importante: cabe inteiro na caixa (fonte de 28 até 22 px); se nem assim, rola devagar.
+  const caber = useCaber<HTMLDivElement>(28, 22, `${r.texto}|${r.revisao?.perguntas.length ?? 0}|${r.acertaram.length}|${resolvido}|${!!rodape}`);
+  useRolarDevagar(caber.ref, caber.sobra);
   const objetivos = OBJETIVOS.filter((o) => o === "acusacao" || r.revisao);
   return (
     <>
-      <div className="caixa" style={{ left: 48, top: 48, width: 1100, height: 984, padding: "36px 44px", overflow: "hidden" }}>
+      <div ref={caber.ref} className="caixa" style={{ left: 48, top: 48, width: 1100, height: 984, padding: "36px 44px", overflow: "hidden" }}>
         <p style={{ fontSize: 28, margin: 0, color: A.sub }}>Revelação{exemplo ? " · EXEMPLO" : ""}</p>
         <h1 className="din" style={{ fontSize: 80, margin: "4px 0 0", color: t.cor }}>{t.t}</h1>
         <p style={{ fontSize: 32, margin: "6px 0 22px" }}>{!r.revisao && resolvido ? "O culpado foi achado. Todos ganham." : t.s}</p>
@@ -139,7 +143,7 @@ export function TelaRevelacaoV3({ r, mesas, nome = (x) => x, retrato = () => und
             ))}
           </>
         )}
-        <p style={{ fontSize: 27, lineHeight: 1.35, margin: "18px 0 0", color: A.sub }}>{r.texto}</p>
+        <p style={{ fontSize: caber.tam, lineHeight: 1.35, margin: "18px 0 0", color: A.sub }}>{r.texto}</p>
         {rodape && <div style={{ marginTop: 22 }}>{rodape}</div>}
       </div>
 
@@ -210,12 +214,16 @@ const base = (final: FinalCaso, varios: boolean, destaque: Destaque | null): Rev
   };
 };
 
+/** Texto inventado, do tamanho de uma revelação longa (cerca de 1100 letras). */
+const TEXTO_LONGO = "Exemplo. " + "Na noite do jantar, a pessoa que todos viram na cozinha saiu pelos fundos às nove e meia, deu a volta pelo jardim e entrou de novo pela garagem, onde ninguém olhava. O recibo do posto mostra o carro abastecido antes das dez, e o vizinho ouviu o portão bater duas vezes. ".repeat(4).trim();
+
 export function EsbocoRevelacao() {
   const k = usePalco();
   const q = new URLSearchParams(location.search);
   const f = q.get("final") ?? "resolvido";
   const um = f === "um_objetivo";
   const r = base(um ? "resolvido" : f in TITULO ? (f as FinalCaso) : "resolvido", q.get("promovidos") === "varios", DESTAQUE[q.get("destaque") ?? ""] ?? null);
+  if (q.get("texto") === "longo") r.texto = TEXTO_LONGO;
   if (um) {
     r.revisao = null;
     r.promovidos = r.promovidos.filter((p) => p.objetivo === "acusacao");

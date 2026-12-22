@@ -9,6 +9,7 @@ import { Anel, Mural } from "./mural/Mural";
 import { Delegado } from "./Delegado";
 import { Visita } from "./Visita";
 import { TelaRevelacaoV3 } from "./Revelacao";
+import { useCaber } from "./caber";
 
 const CHAVE = "caso-aberto:tv";
 type Guardado = { token: string; codigo: string; partidaId?: string };
@@ -412,6 +413,9 @@ function Relogio({ v, restante }: { v: VisaoTv; restante: number | null }) {
   const titulo = rodada ? v.caso.rodadas.find((r) => r.numero === rodada)?.titulo : null;
   const pausa = AVISO_PAUSA[v.relogio.pausa];
   const ultimoMinuto = restante !== null && restante <= 60000 && v.relogio.pausa === "nao";
+  const nome = titulo ? semExemplo(titulo) : fase === "acusacao" ? "Decidam" : "";
+  // Uma linha só: título comprido diminui a letra em vez de quebrar e invadir o Mural.
+  const caber = useCaber<HTMLParagraphElement>(38, 22, nome);
   return (
     <div className="caixa" style={{ left: 48, top: 54, width: 232, height: 286, textAlign: "center" }}>
       <p className="din" style={{ fontSize: 103, margin: "24px 0 0", lineHeight: 1, color: ultimoMinuto ? A.aviso : A.hora }}>{v.relogio.semLimite ? "livre" : mmss(restante)}</p>
@@ -420,7 +424,7 @@ function Relogio({ v, restante }: { v: VisaoTv; restante: number | null }) {
       <p className="din" style={{ fontSize: 34, margin: 0, color: A.sub }}>
         {rodada ? `Capítulo ${rodada} de ${v.partida.totalRodadas}` : nomeFase(v.partida)}
       </p>
-      <p className="din" style={{ fontSize: 38, margin: "6px 12px 0", lineHeight: 1.05 }}>{titulo ? semExemplo(titulo) : fase === "acusacao" ? "Decidam" : ""}</p>
+      <p ref={caber.ref} className="din" style={{ fontSize: caber.tam, margin: "6px 12px 0", lineHeight: 1.05, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nome}</p>
       {pausa && <p className="aviso-relogio">{pausa}</p>}
     </div>
   );
