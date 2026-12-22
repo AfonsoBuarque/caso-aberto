@@ -582,6 +582,9 @@ function Revelacao({ v, letras, agora, novaPartida }: { v: VisaoTv; letras: Map<
   const nome = (id: string) => semExemplo(listas.find((o) => o.id === id)?.nome ?? id);
   const retrato = (id: string) => v.caso.suspeitos.find((o) => o.id === id)?.imagem;
   const mesas = v.mesas.map((m) => ({ mesa: m.mesa, apelido: m.apelido, iniciais: letras.get(m.mesa) ?? m.apelido[0] ?? "?" }));
+  const fase = v.partida.fase;
+  // Quem conta para o "Já vi": ativo e com sinal (quem está sem sinal não trava o "Pronto").
+  const presentes = v.mesas.filter((m) => m.situacao === "ativa" && m.comSinal);
   return (
     <TelaRevelacaoV3
       r={{ ...r, texto: semExemplo(r.texto), destaque: v.destaque }}
@@ -590,7 +593,9 @@ function Revelacao({ v, letras, agora, novaPartida }: { v: VisaoTv; letras: Map<
       retrato={retrato}
       exemplo={v.partida.exemplo}
       agora={agora}
-      rodape={v.partida.fase === "encerrada" ? <button className="botao-tv menor" onClick={novaPartida}>Nova partida</button> : null}
+      rodape={fase === "encerrada" ? <button className="botao-tv menor" onClick={novaPartida}>Nova partida</button> : null}
+      etapa={fase === "destaque" ? "destaque" : fase === "encerrada" ? "encerrada" : "revelacao"}
+      viram={fase === "revelacao" && v.relogio.semLimite ? { feitos: presentes.filter((m) => m.pronto).length, total: presentes.length } : null}
     />
   );
 }

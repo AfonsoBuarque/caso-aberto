@@ -60,10 +60,10 @@ const Visto = () => (
 );
 
 /** Destaque da equipe: enquanto votam, só quem já registrou (voto ou abstenção, igual); no fim, só nomes. */
-function BlocoDestaque({ d, de, agora }: { d: Destaque; de: (m: number) => Detetive; agora: number }) {
+function BlocoDestaque({ d, de, agora, ativo }: { d: Destaque; de: (m: number) => Detetive; agora: number; ativo?: boolean }) {
   const s = d.fechaEm === null ? null : Math.max(0, Math.ceil((d.fechaEm - agora) / 1000));
   return (
-    <div style={{ marginTop: "auto", paddingTop: 18, borderTop: "2px solid #2f4357" }}>
+    <div style={{ marginTop: "auto", paddingTop: 18, borderTop: `${ativo ? 4 : 2}px solid ${ativo ? A.acento : "#2f4357"}` }}>
       <h2 className="din" style={{ fontSize: 44, margin: "0 0 10px", color: A.acento }}>Destaque da equipe</h2>
       {d.estado === "votando" ? (
         <>
@@ -92,7 +92,10 @@ function BlocoDestaque({ d, de, agora }: { d: Destaque; de: (m: number) => Detet
   );
 }
 
-export function TelaRevelacaoV3({ r, mesas, nome = (x) => x, retrato = () => undefined, exemplo, agora, rodape }: { r: RevelacaoV3; mesas: Detetive[]; nome?: (id: string) => string; retrato?: (id: string) => string | undefined; exemplo?: boolean; agora: number; rodape?: ReactNode }) {
+/** Em que ponto do fim a partida está, para a TV acompanhar o celular (revelação, voto do destaque, fim). */
+export type EtapaFim = "revelacao" | "destaque" | "encerrada";
+
+export function TelaRevelacaoV3({ r, mesas, nome = (x) => x, retrato = () => undefined, exemplo, agora, rodape, etapa = "revelacao", viram }: { r: RevelacaoV3; mesas: Detetive[]; nome?: (id: string) => string; retrato?: (id: string) => string | undefined; exemplo?: boolean; agora: number; rodape?: ReactNode; etapa?: EtapaFim; viram?: { feitos: number; total: number } | null }) {
   const t = TITULO[r.final];
   const de = (mesa: number): Detetive => mesas.find((m) => m.mesa === mesa) ?? { mesa, apelido: `Mesa ${mesa}`, iniciais: "?" };
   const certas = r.revisao?.perguntas.filter((p) => p.certa).length ?? 0;
@@ -104,7 +107,15 @@ export function TelaRevelacaoV3({ r, mesas, nome = (x) => x, retrato = () => und
   return (
     <>
       <div ref={caber.ref} className="caixa" style={{ left: 48, top: 48, width: 1100, height: 984, padding: "36px 44px", overflow: "hidden" }}>
-        <p style={{ fontSize: 28, margin: 0, color: A.sub }}>Revelação{exemplo ? " · EXEMPLO" : ""}</p>
+        <p style={{ fontSize: 28, margin: 0, color: etapa === "revelacao" ? A.sub : A.acento }}>
+          {etapa === "revelacao" ? "Revelação" : (
+            <span className="din" style={{ fontSize: 34, background: A.acento, color: A.tinta, padding: "2px 14px", marginRight: 4 }}>
+              {etapa === "destaque" ? "Agora: votem no destaque da equipe, no celular" : "Fim da partida"}
+            </span>
+          )}
+          {exemplo ? " · EXEMPLO" : ""}
+          {etapa === "revelacao" && viram && <span style={{ color: A.hora }}> · no celular, toquem em “Já vi”: {viram.feitos} de {viram.total}</span>}
+        </p>
         <h1 className="din" style={{ fontSize: 80, margin: "4px 0 0", color: t.cor }}>{t.t}</h1>
         <p style={{ fontSize: 32, margin: "6px 0 22px" }}>{!r.revisao && resolvido ? "O culpado foi achado. Todos ganham." : t.s}</p>
 
@@ -171,7 +182,7 @@ export function TelaRevelacaoV3({ r, mesas, nome = (x) => x, retrato = () => und
                 </motion.div>
               );
             })}
-            {r.destaque && <BlocoDestaque d={r.destaque} de={de} agora={agora} />}
+            {r.destaque && <BlocoDestaque d={r.destaque} de={de} agora={agora} ativo={etapa === "destaque"} />}
           </>
         ) : (
           <>
@@ -232,7 +243,10 @@ export function EsbocoRevelacao() {
     <div className="moldura">
       <div className="palco" style={{ transform: `translate(-50%,-50%) scale(${k})` }}>
         <img className="fundo" src={`${import.meta.env.BASE_URL}fundo-quadro-tv.webp`} alt="" />
-        <TelaRevelacaoV3 r={r} mesas={MESAS} exemplo agora={0} retrato={() => q.get("retrato") ?? undefined} />
+        <TelaRevelacaoV3 r={r} mesas={MESAS} exemplo agora={0} retrato={() => q.get("retrato") ?? undefined}
+          etapa={(["destaque", "encerrada"].includes(q.get("etapa") ?? "") ? q.get("etapa") : "revelacao") as EtapaFim}
+          viram={q.get("etapa") ? null : { feitos: 2, total: 6 }}
+          rodape={q.get("etapa") === "encerrada" ? <button className="botao-tv menor">Nova partida</button> : null} />
       </div>
     </div>
   );
