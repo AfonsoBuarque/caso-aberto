@@ -44,25 +44,40 @@ Rodei numa instância isolada (servidor do código-fonte atual na porta 3100, ba
 | **Visita, celular cai na vez** | recarregar a página na vez restaura sessão e vez. Com o celular da vez derrubado: a TV continua "na vez" sem "sem sinal" e **não pula sozinha** (≥20 s); os outros ganham "Emperrou? Passar"; 1 voto não passa, 2 votos (mais da metade dos outros presentes) passam a vez; ao religar, estado correto |
 | Celulares caem juntos na acusação e voltam (`sala:recuperar`) | cap. acusação e as 12 pistas de cada um de volta |
 
+## Rodada 2 no navegador (instância isolada nova)
+Servidor do código atual na porta 3100, banco vazio próprio (`caso_aberto_glados`), TV e celular no Vite. Banco real e servidor docker intocados (backup feito antes). 1 celular de verdade + 3 virtuais por Socket.IO, partida de 4 do começo ao fim.
+
+| O que foi conferido | Resultado |
+|---|---|
+| Visita: celular da vez cai, 2 vezes seguidas (4527df4) | a TV mostra "está sem sinal, a vez passa sozinha em" com contagem de ~2 min e a plaquinha "sem sinal"; a vez passa sozinha; a 2ª queda seguida repete; a vez pula quem está sem sinal há mais de 2 min; ao religar, estado correto. **C8 corrigido** |
+| TV cai no cap. 3 (visita) | o celular mostra "Relógio parado: a TV saiu do ar" em ~6 s; ao voltar, a TV recupera capítulo, vez e placar, e o aviso some |
+| Fala longa da lembrança (3 linhas, 294 caracteres) | a caixa cresce para cima, sem tocar nas plaquinhas (fbdbff6). **C9 corrigido** |
+| Selo "imagem provisória" | sumiu onde há retrato (visita e prova mostrada); documento com ícone ok |
+| Título "Os interrogatórios" | 1 linha, sem invadir o Mural. **C10 corrigido** |
+| Revelação (1030 caracteres) | termina antes do fim da caixa (antes passava 57 px). **C11 corrigido** |
+| TV na revelação, destaque e fim (cc289df) | "no celular, toquem em Já vi: X de Y", depois "votem no destaque, no celular"; no fim, "Fim da partida" na TV e no celular, com o resultado de cada um |
+| Aparelho do cap. 4 pelo protocolo (virtuais) | começa fechado; 3 palpites errados diferentes liberam a dica; 1 voto não abre, 2 votos dão a 1ª dica; mais 2 votos (2ª dica) abrem o aparelho; pistas de cada mesa de 6 para 8, comuns de 14 para 25 |
+| Aparelho do cap. 4 pela tela | **não dá para testar: a tela não existe (C12)** |
+
 ## Achados
 - **C1 (média): as 11 fotos não existem.** Todas as 11 imagens que o caso usa respondem 404 (`/midia/...`). Confirmado no celular: ícone de imagem quebrada nas provas e em "Fotos da cena". Pixel precisa entregar `ft01` a `ft11`.
 - **C2 (baixa): sem áudio.** `casos/caso-01/audios` está vazio; as 23 falas do Delegado só aparecem em texto.
-- **C3 (aparelho e pasta: CORRIGIDO; interrogatório segue aberto):** o capítulo 4 agora tem aparelho trancado. Teste com 3, 6 e 8 detetives: começa fechado, "Pronto" é recusado (`aparelho_fechado`), senha errada diz não, repetida é recusada, dica cedo é recusada, a certa abre e libera as pistas do capítulo. Pasta com `registro_desde` 6 (Sherlock/Cortana). Ainda aberto: as 18 perguntas do interrogatório estão num campo que o servidor ignora (mecânica ainda não existe). Não testei no navegador a tela do aparelho nem o caminho "3 erradas + dica abre".
+- **C3 (aparelho e pasta: CORRIGIDO; interrogatório segue aberto):** o capítulo 4 agora tem aparelho trancado. Teste com 3, 6 e 8 detetives: começa fechado, "Pronto" é recusado (`aparelho_fechado`), senha errada diz não, repetida é recusada, dica cedo é recusada, a certa abre e libera as pistas do capítulo. Pasta com `registro_desde` 6 (Sherlock/Cortana). Ainda aberto: as 18 perguntas do interrogatório estão num campo que o servidor ignora (mecânica ainda não existe). Pelo navegador, ver C12 (a tela do aparelho não existe).
 - **C4: não é achado.** Visita abre sempre (3 provas erradas + 2 dicas abrem a versão curta): intenção confirmada pela Zelda.
 - **C5 (baixa): aspas.** Os 36 textos com citação usam aspas retas (`"`), nenhuma curva.
 - **C6 (baixa): suíte do servidor oscila sob carga.** Com a máquina em load 13 a 17, 10 de 54 testes falharam por tempo; os mesmos arquivos passam um a um. Não é bug de jogo.
 - **C7: G1 e G2 do destaque estão corrigidos** (eram os mesmos que a Cortana corrigiu). `glados-destaque-e2e.test.ts`: 12 de 12 passam, o teste 10 já sem `.fails`. G1 também confirmado no navegador (TV sem pista de quem lacrou primeiro).
-- **C8 (baixa/média): na visita, celular da vez caiu e a TV não avisa nem pula.** A TV da visita (`apps/tv/src/Visita.tsx`) só mostra "na vez"/"dá palpite"; o "sem sinal" existe só nas plaquinhas dos capítulos normais. A saída existe e funciona (voto de passar dos outros). Sugestão (Link): mostrar "sem sinal" na vez também; se quiser, pular sozinho depois de uns 30 s.
-- **C9 (média): TV da visita, fala longa estoura a caixa de fala do personagem visitado.** As lembranças têm 238 a 302 caracteres (~3 linhas); a terceira linha passa por baixo das plaquinhas dos jogadores. As respostas curtas cabem. Sugestão (Link): fonte menor, caixa maior ou limite de linhas.
-- **C10 (baixa): título de capítulo longo na TV.** Com 18 caracteres o título quebra em 2 linhas e invade o painel do Mural (até 16 cabe em 1 linha). O mais longo do caso 1 é "Os interrogatórios" (18).
-- **C11 (média): TV da revelação corta o fim do texto.** O texto final da revelação (1030 caracteres) passa 57 px do fim da caixa (a caixa tem `overflow: hidden`; medi o parágrafo indo até y=1017 e a caixa até y=960, com a tela em 1005). As últimas 2 linhas, onde fica o fecho da história, ficam cortadas. É a tela mais importante do caso. Sugestão (Link): fonte menor/rolagem automática/dividir em dois quadros.
-- **Outros (baixa):** o retrato do personagem visitado mostra o selo "imagem provisória"; a TV continua na tela da revelação durante o destaque e depois do fim (o celular já mostra "Fim da partida").
+- **C8 (CORRIGIDO e verificado no navegador, rodada 2): na visita, celular da vez caiu e a TV não avisa nem pula.** A TV da visita (`apps/tv/src/Visita.tsx`) só mostra "na vez"/"dá palpite"; o "sem sinal" existe só nas plaquinhas dos capítulos normais. A saída existe e funciona (voto de passar dos outros). Sugestão (Link): mostrar "sem sinal" na vez também; se quiser, pular sozinho depois de uns 30 s.
+- **C9 (CORRIGIDO e verificado, rodada 2): TV da visita, fala longa estoura a caixa de fala do personagem visitado.** As lembranças têm 238 a 302 caracteres (~3 linhas); a terceira linha passa por baixo das plaquinhas dos jogadores. As respostas curtas cabem. Sugestão (Link): fonte menor, caixa maior ou limite de linhas.
+- **C10 (CORRIGIDO e verificado, rodada 2): título de capítulo longo na TV.** Com 18 caracteres o título quebra em 2 linhas e invade o painel do Mural (até 16 cabe em 1 linha). O mais longo do caso 1 é "Os interrogatórios" (18).
+- **C11 (CORRIGIDO e verificado, rodada 2): TV da revelação corta o fim do texto.** O texto final da revelação (1030 caracteres) passa 57 px do fim da caixa (a caixa tem `overflow: hidden`; medi o parágrafo indo até y=1017 e a caixa até y=960, com a tela em 1005). As últimas 2 linhas, onde fica o fecho da história, ficam cortadas. É a tela mais importante do caso. Sugestão (Link): fonte menor/rolagem automática/dividir em dois quadros.
+- **C12 (média/alta, aberto, Link): a tela do aparelho (capítulo 4) não existe no celular nem na TV.** O servidor já manda `aparelho` e aceita `senha:tentar` e `senha:pedir_dica`, mas nenhum arquivo de `apps/tv`, `apps/celular` ou `apps/comum` fala em aparelho. No celular o capítulo 4 mostra só as pistas: sem campo de senha, sem botão de dica, sem aviso de "tela bloqueada" nem de "abriu". A TV mostra só o recado do Delegado e os contadores (pistas de todos 14 antes, 25 depois de abrir), sem aviso de abertura. Como "Pronto" é recusado com o aparelho fechado e a sala está sem relógio, **jogadores humanos não têm como abrir o aparelho e a partida fica presa no capítulo 4.** Preciso de: tela com tentativa de senha, lista de erradas, botão de dica e voto (`precisa`), aviso de "aparelho aberto" na TV, e o "Pronto" explicando por que está recusado.
+- **Outros:** o selo "imagem provisória" some quando há retrato (verificado). A TV da revelação e do destaque agora acompanha o celular (verificado, ver tabela da rodada 2).
 
 ## Ainda não testado
 - 189 textos e regras seguem sem leitura humana (aviso do verificador).
-- TV caindo no cap. 3 (visita) e celular com a vez caindo na visita no 2º jogador seguido.
-- Tela do aparelho (cap. 4) no celular e na TV, e o caminho "3 senhas erradas, dica, 2ª dica abre"; aparelho aberto pelo fim do capítulo.
-- Visita: o texto de abertura do cap. 3 mudou (fala D03 virou abertura, sem voz); não reli no navegador.
-- Campo `visita.vezSemSinal` da Cortana (C8): só o servidor foi feito; a TV ainda precisa mostrar.
-- Fotos reais e áudio (C1, C2).
-- Servidor docker antigo (build antigo, porta 3000): a rodada foi no código atual, numa cópia; ele só roda o caso novo depois de reconstruir (`./jogo.sh`).
+- Tela do aparelho (cap. 4) no celular e na TV, e o caminho "3 senhas erradas, dica, 2ª dica abre" pela tela: bloqueado por C12. Só o servidor foi testado.
+- Visita: o texto de abertura do cap. 3 (D03 virou abertura, sem voz): visto no navegador, sem checagem de conteúdo aqui.
+- Fotos reais e áudio (C1, C2): o personagem visitado já tem retrato; falta conferir as 11 fotos de cena.
+- Servidor docker (porta 3000/8080) e `./jogo.sh iniciar`: reconstruir é com a Cortana; testar depois com ela.
+- Ferramenta: o daemon temporário de jogadores virtuais (`/tmp/glados-real`) não faz parte do repositório.
