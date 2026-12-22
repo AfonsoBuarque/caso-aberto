@@ -2,6 +2,7 @@
 // Uso: node casos/verificador/verificar.mjs casos/caso-01 [--estragar NOME]
 // Imprime só OK ou FALHA. Nunca mostra a combinação. Só o teste de leitura cita ids, para dizer o que reler.
 import * as L from "./logica.mjs";
+import { testeJogo } from "./jogo.mjs";
 
 const [pasta = "casos/caso-01", ...resto] = process.argv.slice(2);
 const iEstragar = resto.indexOf("--estragar");
@@ -156,6 +157,7 @@ const ESTRAGOS = {
   "titulo longo no mural": (c) => { c.material = c.material.replace(/^(### E\d+ · )(.+)$/m, "$1$2, com mais palavras do que cabe"); },
   "lembranca com titulo longo": (c) => { c.material = c.material.replace(/^(### M\d+ · )(.+)$/m, "$1$2 e o resto daquela noite inteira"); },
   "epoca fora do padrao": (c) => { c.material = c.material.replace(/^\*2026 · /m, "*agosto de 2026 · "); },
+  "jogo desatualizado": (c) => { c.material = c.material.replace(/^(### E02 · .+\n\n?[^\n]*\n)/m, "$1\nLinha nova que a pasta jogo/ ainda não tem.\n"); },
 };
 
 // Troca o texto da n-ésima fala do delegado e acerta a contagem de palavras na tabela.
@@ -183,6 +185,7 @@ const PERCEBE = {
   "revisao some": "revisao",
   "visita sem dica comum": "visita",
   "titulo longo no mural": "mural", "lembranca com titulo longo": "mural", "epoca fora do padrao": "mural",
+  "jogo desatualizado": "jogo",
 };
 for (const k of Object.keys(ESTRAGOS)) if (k.startsWith("delegado") && !PERCEBE[k]) PERCEBE[k] = "delegado";
 
@@ -194,6 +197,7 @@ const extras = {
   falas: L.testeFalas, historia: L.testeHistoria, estragos: L.testeEstragos,
   delegado: L.testeDelegado, visita: L.testeVisita, revisao: L.testeRevisao,
   mural: L.testeMural,
+  jogo: (c) => testeJogo(c, pasta),
 };
 const nomes = {
   a: "a) todas as evidências, sem interrogatório",
@@ -217,6 +221,7 @@ const nomes = {
   delegado: "falas do delegado: tamanho, tipos na proporção do caso (até 15 pontos), mesma receita, perguntas só com suspeitos em aberto",
   visita: "visita: cada lembrança abre com prova comum, a primeira dica aponta para ela, há versão curta, e o que ele conta não é prova única",
   mural: "mural da TV: título de pista e lembrança até 28 caracteres, época só 1998 ou 2026",
+  jogo: "pasta jogo/ (caso, segredo, distribuição) igual ao que o roteiro gera hoje",
   revisao: "pasta de revisão: duas de três, cada pergunta lista os caminhos mínimos, com uma comum, e lembrança não entra",
 };
 

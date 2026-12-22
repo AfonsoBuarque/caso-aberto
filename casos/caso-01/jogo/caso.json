@@ -1,0 +1,1312 @@
+{
+ "id": "caso-01",
+ "titulo": "A Última Frequência",
+ "exemplo": false,
+ "abertura": {
+  "texto": "Alto da Neblina, serra. Catorze de agosto de 1998. O radialista Anselmo Quintela promete dizer no ar quem ficou com o dinheiro da enchente. Às onze da noite, a cidade ouve a voz dele. À meia-noite e cinco, ele é encontrado morto no saguão da rádio. O porteiro, Josué Damasceno, é condenado.\n\nCatorze de agosto de 2026. No mesmo casarão, o jornalista Téo Vilar promete contar quem matou Anselmo. Às onze, a cidade ouve a voz de Téo. À meia-noite e cinco, ele está morto no mesmo saguão, ao pé da mesma escada. Só que Josué estava preso.\n\nSão duas perguntas. Josué é inocente? E quem matou Téo, com que objeto e em que lugar?\n\nO que a polícia já confirmou sobre a noite de 2026\n\n• Só as seis pessoas da lista têm a chave do portão dos fundos, onde não há porteiro nem câmera. São as mesmas seis de 1998. Nenhuma chave foi perdida, copiada ou emprestada.\n• O porteiro Adauto e a zeladora Dirce não têm essa chave. Ficaram juntos na guarita das 22h à 0h05 e estão fora da lista.\n• Parecia uma queda da escada. Não foi. Téo recebeu um golpe em outro lugar do casarão e foi levado até o saguão. Quem atacou agiu sozinho.\n• Os seis frequentam o casarão. Digitais e DNA não separam ninguém.\n\nO casarão tem dois andares e duas escadas: a principal, que termina no saguão, e a de serviço, que termina na porta lateral. A redação e a oficina ficam no térreo. O saguão, a redação, a oficina e os corredores têm piso de madeira."
+ },
+ "vitima": {
+  "nome": "Téo Vilar e Anselmo Quintela",
+  "texto": "Téo Vilar, 36 anos. Jornalista. Em junho de 2026, estreou um podcast sobre a morte de Anselmo. A Rádio Neblina passou a transmitir os episódios, às sextas, às 23h. Estava hospedado no quarto 4 da Pousada das Araucárias. Usava óculos de aro fino e anotava tudo no celular.\n\nAnselmo Quintela, 61 anos em 1998. Radialista e dono do casarão da Rádio Neblina. Apresentava o Última Frequência, às 23h. Em 1997, comandou a campanha Mãos na Água, que juntou dinheiro para proteger a cidade depois da enchente. As sirenes compradas nunca chegaram.\n\nO condenado: Josué Damasceno. Porteiro da rádio, 34 anos em 1998 e 62 hoje."
+ },
+ "suspeitos": [
+  {
+   "id": "S1",
+   "nome": "Breno Salgueiro",
+   "descricao": "62 anos, chefe técnico da rádio. Em 1998 era o técnico, e tinha uma conversa pendente com Anselmo sobre a campanha. Cuida da repetidora do Morro do Sino, a antena que leva o sinal mais longe. Téo pediu a ele papéis antigos. Tem a chave do portão dos fundos.",
+   "imagem": "imagens/retratos/breno-2026.webp"
+  },
+  {
+   "id": "S2",
+   "nome": "Caio Fontoura",
+   "descricao": "50 anos, a voz mais conhecida da rádio. Em 1998 era um locutor de 22 anos que sonhava com o horário de Anselmo. Ficou com ele. Uma semana antes do crime, discutiu com Téo no corredor. Tem a chave do portão dos fundos.",
+   "imagem": "imagens/retratos/caio-2026.webp"
+  },
+  {
+   "id": "S3",
+   "nome": "Ivone Tavares",
+   "descricao": "64 anos, diretora da rádio desde antes de 1998. Naquele ano, quis adiar a denúncia de Anselmo. Hoje negocia a renovação da concessão, que vence em um mês, e pediu a Téo que esperasse. Tem a chave do portão dos fundos.",
+   "imagem": "imagens/retratos/ivone-2026.webp"
+  },
+  {
+   "id": "S4",
+   "nome": "Lívia Quintela",
+   "descricao": "54 anos, sobrinha e herdeira de Anselmo. Em 1998 queria que o tio vendesse o casarão. Hoje é dona dele e da Pousada das Araucárias. A venda do casarão parou por causa do podcast. Tem a chave do portão dos fundos.",
+   "imagem": "imagens/retratos/livia-2026.webp"
+  },
+  {
+   "id": "S5",
+   "nome": "Norma Lacerda",
+   "descricao": "63 anos, cuida do acervo de discos e fitas. Em 1998 foi acusada de sumir com uma fita da campanha. Ajudou Téo no começo e se arrependeu. Tem a chave do portão dos fundos.",
+   "imagem": "imagens/retratos/norma-2026.webp"
+  },
+  {
+   "id": "S6",
+   "nome": "Raul Pimenta",
+   "descricao": "61 anos, comerciante e patrocinador da rádio. A loja dele participou das compras da campanha. Ameaçou processar Téo. Tem a chave do portão dos fundos.",
+   "imagem": "imagens/retratos/raul-2026.webp"
+  }
+ ],
+ "armas": [
+  {
+   "id": "A1",
+   "nome": "Chave de grifo",
+   "descricao": "Ferro sem pintura, 2,5 kg. Boca com dentes e cabo reto, de quinas vivas. Não tem nenhuma parte lisa e larga. No cabo, a gravação \"Rádio Neblina\". É a única da casa e costuma ficar na oficina."
+  },
+  {
+   "id": "A2",
+   "nome": "Extintor",
+   "descricao": "Aço pintado de vermelho, 4 kg. Cilindro liso. A pintura velha solta lascas ao menor toque. Costuma ficar no suporte do saguão."
+  },
+  {
+   "id": "A3",
+   "nome": "Pedestal de microfone",
+   "descricao": "Ferro pintado de preto, 2 kg. Haste fina presa a uma base chata, de borda fina. A pintura velha solta lascas ao menor toque. Costuma ficar na redação. Um igual a este foi apontado como a arma de 1998."
+  },
+  {
+   "id": "A4",
+   "nome": "Peso de porta",
+   "descricao": "Pedra-sabão, 3 kg. Redondo e liso. Solta um pó claro em tudo o que encosta. Costuma ficar na copa."
+  },
+  {
+   "id": "A5",
+   "nome": "Sino de mesa",
+   "descricao": "Bronze sem pintura, 2,5 kg. Em forma de cúpula, sem quinas. Era de Anselmo. Lívia emprestou a Téo, que o tocava na abertura dos episódios e o carregava na maleta."
+  },
+  {
+   "id": "A6",
+   "nome": "Troféu Voz da Serra",
+   "descricao": "Bronze sem pintura, 3 kg. Estatueta fina sobre uma base quadrada, toda de quinas vivas. Costuma ficar na vitrine do saguão."
+  }
+ ],
+ "locais": [
+  {
+   "id": "L1",
+   "nome": "Copa",
+   "descricao": "Térreo. Piso de ladrilho. Uma porta só."
+  },
+  {
+   "id": "L2",
+   "nome": "Discoteca",
+   "descricao": "Térreo. Guarda os discos e as fitas da rádio. Piso de carpete antigo."
+  },
+  {
+   "id": "L3",
+   "nome": "Estúdio principal",
+   "descricao": "Andar de cima. Todos os programas saem dele. Piso de carpete antigo."
+  },
+  {
+   "id": "L4",
+   "nome": "Garagem",
+   "descricao": "Anexo do térreo. Guarda a unidade móvel. Piso de cimento."
+  },
+  {
+   "id": "L5",
+   "nome": "Sala de transmissão",
+   "descricao": "Térreo. Guarda os equipamentos que põem a rádio no ar. Piso de borracha."
+  },
+  {
+   "id": "L6",
+   "nome": "Terraço da antena",
+   "descricao": "Último andar. Piso de cimento, todo aberto, sem cobertura nenhuma."
+  }
+ ],
+ "rodadas": [
+  {
+   "numero": 1,
+   "titulo": "A mesma cena",
+   "tipo": "investigacao"
+  },
+  {
+   "numero": 2,
+   "titulo": "A caixa de 1998",
+   "anterior": "A equipe assumiu a morte de Téo Vilar e leu o material da cena. Falta saber se Josué Damasceno é inocente e quem matou Téo. As pistas, o mural e as anotações estão como vocês deixaram. Agora, a caixa de 1998 chega do arquivo.",
+   "tipo": "investigacao"
+  },
+  {
+   "numero": 3,
+   "titulo": "A visita a Josué",
+   "anterior": "A equipe abriu a caixa de 1998 e leu o material daquele ano. Josué Damasceno continua preso, e a morte de Téo Vilar continua sem resposta. As pistas, o mural e as anotações estão como vocês deixaram. Agora, Josué aceitou receber vocês.",
+   "tipo": "visita",
+   "visita": {
+    "pessoa": {
+     "nome": "Josué Damasceno",
+     "papel": "Porteiro da rádio em 1998. Condenado pela morte de Anselmo.",
+     "imagem": "imagens/retratos/josue-2026.webp"
+    },
+    "lugar": {
+     "nome": "Sala de visitas do presídio"
+    },
+    "selo": "contada em 2026 sobre 1998",
+    "chegada": "Podem sentar. Faz tempo que não vem tanta gente. Eu vou contar o que lembro, mas a memória tem buraco. Se trouxeram coisa daquele tempo, me mostrem. Às vezes ajuda.",
+    "despedida": "Vocês não me perguntaram quem foi. Obrigado. Eu não sei, e não vou chutar. Eu sei o que é ser acusado sem prova. Não faço isso com ninguém.",
+    "nao_ajuda": [
+     "Isso não me traz nada dessa noite.",
+     "Olhei bem. Não me volta nada com isso.",
+     "Pode deixar aí na mesa. Por enquanto, nada.",
+     "Não, isso não me puxa lembrança nenhuma."
+    ],
+    "nao_desmente": [
+     "É assim que eu lembro.",
+     "Eu ouvi vocês. Mas é assim que eu lembro."
+    ],
+    "lembrancas": [
+     {
+      "id": "M01",
+      "titulo": "A enchente",
+      "epoca": "1998",
+      "comeco": "Tinha água na escada. Isso eu vejo como se fosse hoje. As pessoas é que me fogem.",
+      "completa": "Foi em 97, um ano antes. A água subiu dois degraus do casarão. O Breno salvou os aparelhos, a Norma tirou as fitas no colo, a Ivone abriu a cozinha. O Raul trouxe cobertor, a Lívia serviu sopa, e o Caio lia no ar os nomes de quem estava perdido. Naquela semana, ninguém era patrão de ninguém.",
+      "abre": [
+       "E21",
+       "P33"
+      ],
+      "dicas": [
+       "Saiu uma foto disso no jornal, um ano depois.",
+       "Foi a enchente de 97. Breno, Norma, Ivone, Raul, Lívia e Caio ajudaram, todos juntos."
+      ]
+     },
+     {
+      "id": "M02",
+      "titulo": "A coisa pesada",
+      "epoca": "1998",
+      "comeco": "Eu lembro de uma coisa fria e pesada nos braços. Só não sei dizer que dia foi.",
+      "completa": "Era o pedestal do microfone. Toda sexta, às cinco da tarde, eu levava do auditório para a redação. Naquela sexta também levei. A tinta soltava e sujou a minha camisa. A minha digital estava nele porque era o meu serviço. Só que ninguém me perguntou quando foi a última vez que eu peguei naquilo.",
+      "abre": [
+       "E23",
+       "P31"
+      ],
+      "dicas": [
+       "Era tarefa minha. A diretoria deixava tudo escrito.",
+       "Era o pedestal. Eu levava toda sexta, às cinco da tarde, e naquela sexta também. A digital ficou nele por causa disso."
+      ]
+     },
+     {
+      "id": "M03",
+      "titulo": "Os gritos",
+      "epoca": "1998",
+      "comeco": "O Anselmo levantou a voz comigo naquela semana. O motivo me escapa.",
+      "completa": "Era o portão dos fundos. Três manhãs seguidas eu achei aberto e contei a ele. Ele ficou bravo com quem esquecia, não comigo. Gritava com as paredes, coitado. Mas o papel da advertência veio no meu nome, e quem passou no saguão só ouviu o grito.",
+      "abre": [
+       "E18",
+       "P32"
+      ],
+      "dicas": [
+       "Usaram isso na minha condenação. Está no resumo.",
+       "Era por causa do portão dos fundos, que amanhecia aberto. A bronca não era comigo."
+      ]
+     },
+     {
+      "id": "M04",
+      "titulo": "A janela acesa",
+      "epoca": "1998",
+      "comeco": "A última vez que soube do Anselmo vivo, foi por uma luz. Que luz era essa?",
+      "completa": "A janela do estúdio. O trem apitou na curva e, na mesma hora, a luz acendeu lá em cima. Eram umas dez da noite. Pensei: ele já subiu para o programa. O apito sempre me dava saudade de casa, e fiquei olhando aquela janela até o trem sumir.",
+      "abre": [
+       "E19"
+      ],
+      "dicas": [
+       "Era uma luz do casarão. Acho que a polícia fotografou a frente dele.",
+       "A janela do estúdio acendeu junto com o apito do trem. Eram umas dez da noite."
+      ],
+      "correcao": {
+       "com": [
+        "E22"
+       ],
+       "texto": "Oito e dez? O último era às oito e dez? Então fui eu que troquei. Se o trem estava passando, ele subiu às oito e dez. Muito antes do que eu disse a vida inteira."
+      }
+     },
+     {
+      "id": "M05",
+      "titulo": "O cheiro da guarita",
+      "epoca": "1998",
+      "comeco": "A guarita tinha um cheiro bom. Doce, ou de remédio, não sei.",
+      "completa": "Bala de hortelã. O Anselmo comprava um saquinho toda segunda e deixava a metade comigo. Dizia que era o meu adicional noturno. Naquela noite eu ainda tinha três no bolso. Tomaram de mim na delegacia, e foi disso que eu reclamei. Olha que bobagem.",
+      "abre": [
+       "E25"
+      ],
+      "dicas": [
+       "Está escrito no meu interrogatório, junto com o que eu levava no bolso.",
+       "Bala de hortelã. O Anselmo dividia o saquinho comigo."
+      ]
+     },
+     {
+      "id": "M06",
+      "titulo": "Quem estava na guarita",
+      "epoca": "1998",
+      "comeco": "Depois das dez, eu estava na guarita. Sempre falei que estava sozinho. Falei isso muitas vezes.",
+      "completa": "Eu não estava sozinho. A Dirce ficou comigo das dez às onze e dez. A luz estava fraca, liguei para a companhia, e ela ria de mim no telefone. A gente se gostava, e ela era casada. Ela contou a verdade, e eu chamei de engano, para ninguém falar dela na rua. Até hoje ela me manda dizer que eu fui burro.",
+      "abre": [
+       "E20",
+       "P37"
+      ],
+      "dicas": [
+       "Teve uma pessoa que contou diferente de mim, em 1998.",
+       "A Dirce estava comigo, das dez às onze e dez. Eu neguei para proteger o nome dela."
+      ]
+     },
+     {
+      "id": "M07",
+      "titulo": "O que ele contou a Téo",
+      "epoca": "1998",
+      "comeco": "Tem uma coisa daquela noite que eu guardei. Contei uma vez só, faz pouco tempo.",
+      "completa": "Foi para o Téo, nesta mesa. Uma coisa do saguão, que eu vi quando achei o Anselmo e que nunca saiu no jornal. Ele anotou no celular, na minha frente. Uma semana depois, estava morto. Eu não sei quem ouviu. Não sei quem está ouvindo agora. Diante de um juiz, eu repito. Aqui, procurem a anotação dele.",
+      "abre": [
+       "E24",
+       "P38"
+      ],
+      "dicas": [
+       "Ele veio me ver duas vezes. Deve estar no livro daqui.",
+       "Contei ao Téo uma coisa do saguão, que nunca saiu no jornal. Ele anotou no celular e morreu uma semana depois. Aqui eu não repito."
+      ]
+     }
+    ]
+   },
+   "texto": "Josué pediu esta conversa, e a memória dele falha. Ele fala do que lembra, sem apontar ninguém. Mostrem o que tiverem e deixem ele terminar. O que voltar entra no Arquivo."
+  },
+  {
+   "numero": 4,
+   "titulo": "O celular de Téo",
+   "anterior": "A equipe visitou Josué Damasceno e guardou no Arquivo o que ele contou. O pedido de revisão continua aberto, e a morte de Téo Vilar continua sem resposta. As pistas, o mural e as anotações estão como vocês deixaram. Agora, o celular de Téo chegou da perícia.",
+   "tipo": "aparelho",
+   "aparelho": {
+    "nome": "Celular de Téo",
+    "tela": "Tela bloqueada. Senha de quatro números. Dica gravada pelo dono: \"O dia em que a Frequência nasceu. Dia e mês.\"",
+    "dicas": [
+     "A data em que o programa estreou está escrita numa placa da rádio e também saiu no jornal de 1998. Quatro números: dia e mês."
+    ],
+    "conteudo": [
+     "E01",
+     "E03",
+     "E06",
+     "E08",
+     "E10",
+     "E12",
+     "E13",
+     "E14",
+     "E15",
+     "E16",
+     "E17",
+     "P01",
+     "P03",
+     "P07",
+     "P10",
+     "P12",
+     "P16",
+     "P24",
+     "P45"
+    ]
+   }
+  },
+  {
+   "numero": 5,
+   "titulo": "As câmeras",
+   "anterior": "A equipe leu o celular de Téo Vilar. O pedido de revisão de Josué Damasceno continua aberto, e falta saber quem matou Téo. As pistas, o mural e as anotações estão como vocês deixaram. Agora, chegam as imagens das câmeras.",
+   "tipo": "investigacao"
+  },
+  {
+   "numero": 6,
+   "titulo": "Os interrogatórios",
+   "anterior": "A equipe viu as imagens das câmeras e os registros do casarão. O pedido de revisão de Josué Damasceno continua aberto, e falta saber quem matou Téo Vilar. As pistas, o mural e as anotações estão como vocês deixaram. Agora, os seis da lista vão depor.",
+   "tipo": "interrogatorio"
+  },
+  {
+   "numero": 7,
+   "titulo": "A decisão",
+   "texto": "Este capítulo não traz pista nova. O grupo fecha a pasta de Josué e depois faz a acusação sobre a morte de Téo.\n\nPrimeiro, o pedido de revisão. Depois, a acusação: quem matou Téo Vilar, com que objeto e em que lugar.",
+   "anterior": "A equipe ouviu os depoimentos e recebeu os últimos exames. Todo o material do caso está na mesa. As pistas, o mural e as anotações estão como vocês deixaram. Agora, o Tribunal espera uma resposta sobre Josué Damasceno, e a cidade, sobre Téo Vilar.",
+   "tipo": "decisao"
+  }
+ ],
+ "duracoes_s": {
+  "abertura": "sem_limite",
+  "rodadas": [
+   "sem_limite",
+   "sem_limite",
+   "sem_limite",
+   "sem_limite",
+   "sem_limite",
+   "sem_limite",
+   "sem_limite"
+  ],
+  "acusacao": 300,
+  "revelacao": "sem_limite"
+ },
+ "evidencias": {
+  "E02": {
+   "tipo": "comum",
+   "rodada": 1,
+   "titulo": "Portaria e depoimento",
+   "texto": "Portão da frente, sexta-feira, 14 de agosto:\n\nNome · Entrou · Saiu · Disse que ia para\nIvone Tavares · 9h02 · 21h05 · Jantar no centro\nNorma Lacerda · 13h00 · 21h40 · Rodoviária\nBreno Salgueiro · 14h10 · 22h04 · Morro do Sino\nTéo Vilar · 16h10 · não saiu\nLívia Quintela · 18h40 · 19h25 · Pousada\nRaul Pimenta · 19h30 · 20h00 · Loja\nCaio Fontoura · 20h50 · 23h04 · Casa\n\nDepoimento de Adauto, porteiro:\n\nEu só vejo o portão da frente. Quem tem a chave dos fundos entra e sai sem passar por mim. Do centro até aqui são vinte minutos de serra, no mínimo, e atalho não existe. Ouvi o episódio do Téo até o fim, dez para a meia-noite. Na guarita só tem o telefone da rua, ramal interno não tem. Às 23h55, o Breno me ligou do telefone fixo da repetidora, querendo saber do sinal. À 0h05, entrei para trancar o saguão. Aí encontrei o rapaz.",
+   "formato": "registro",
+   "epoca": "2026"
+  },
+  "E04": {
+   "tipo": "comum",
+   "rodada": 1,
+   "titulo": "Laudo inicial",
+   "texto": "• Hora estimada da morte: entre 22h e 0h.\n• Um único golpe na cabeça, com uma superfície lisa e abaulada. Não há marca de quina, de dente nem de borda fina.\n• O corpo foi levado para o saguão depois do golpe. A queda da escada foi encenada.\n• Roupa, cabelo e sapatos completamente secos, sem nenhuma marca de água.\n• Objetos com a vítima: celular bloqueado, pulseira de atividade no pulso esquerdo e óculos no bolso do casaco.",
+   "formato": "laudo",
+   "epoca": "2026"
+  },
+  "E05": {
+   "tipo": "comum",
+   "rodada": 1,
+   "titulo": "Programação de sexta",
+   "texto": "• 21h00: Caio Fontoura começa o programa da noite, no estúdio principal.\n• 21h58: a repetidora do Morro do Sino sai do ar. O centro continua ouvindo pela antena principal.\n• 22h10 às 22h46: quadro Linha Aberta, no estúdio principal. Caio conversa com três ouvintes, um atrás do outro, com o microfone aberto o tempo todo.\n• 22h46 às 23h00: só música, sem locução.\n• 22h59: o sinal da repetidora volta.\n• 23h00: entra o último episódio do podcast de Téo Vilar.\n• 23h50: fim do episódio. Entra música.\n\nTrecho que foi ao ar às 22h26:\n\nOuvinte: Caio, aqui na minha rua começou a chover faz uns vinte minutos.\n\nCaio: Aqui também, seu Nelson. Estou ouvindo a chuva bater na janela do estúdio.",
+   "formato": "registro",
+   "epoca": "2026"
+  },
+  "E07": {
+   "tipo": "comum",
+   "rodada": 1,
+   "titulo": "Boletim do tempo",
+   "texto": "Estação meteorológica de Alto da Neblina, sexta-feira, 14 de agosto. Vinte e um dias sem chuva até a noite de hoje. Chuva forte e contínua sobre toda a cidade e a serra das 22h05 às 23h40.",
+   "formato": "boletim",
+   "epoca": "2026"
+  },
+  "E09": {
+   "tipo": "comum",
+   "rodada": 1,
+   "titulo": "Fotos da cena",
+   "texto": "1. Saguão: o pé da escada, uma mesinha virada, a vitrine do troféu vazia e o suporte do extintor vazio.\n2. Balcão do saguão: um vaso, o livro de visitas e um rádio antigo de madeira, com a luz do painel acesa e o ponteiro encostado no fim da faixa.\n3. Embaixo da escada: um carrinho baixo de metal, usado para levar discos, caixas e equipamentos pelo térreo.\n4. Corredor do térreo: o quadro de chaves, com todas as cópias penduradas, e uma placa de latão: \"Última Frequência, no ar desde 03/09/1991\". O chão está molhado, com pegadas misturadas, sem valor para identificar ninguém.\n5. Oficina: o painel de ferramentas e um ramal na parede. Falta uma ferramenta, no contorno pintado da chave de grifo.\n6. Redação: um pedestal caído no chão. Na mesa, a maleta de Téo aberta, com um fone e um caderno em branco.\n7. Porta da copa: trancada, sem o peso de porta que costuma segurá-la.",
+   "imagem": "imagens/ft01.jpg",
+   "formato": "foto",
+   "epoca": "2026"
+  },
+  "E11": {
+   "tipo": "comum",
+   "rodada": 1,
+   "titulo": "Mapa da região",
+   "texto": "Caminho · Tempo de carro ou moto\nRádio até o centro · 20 minutos\nRádio até o Morro do Sino · 12 minutos\nCentro até o Morro do Sino · 32 minutos, passando em frente à rádio\nRádio até o presídio · 70 minutos\n\nFicam no centro: o Clube Recreativo, a rodoviária, o pronto-socorro e a Pousada das Araucárias. Existe uma estrada só. Não há atalho. Em menos tempo, ninguém faz. Com chuva forte, cada caminho leva até 2 minutos a mais.",
+   "formato": "mapa",
+   "epoca": "2026"
+  },
+  "P14": {
+   "tipo": "pessoal",
+   "rodada": 1,
+   "titulo": "Recibo de manutenção",
+   "texto": "\"Recebemos o extintor do saguão da Rádio Neblina para recarga. Retirada: quinta-feira, 13 de agosto. Devolução prevista: segunda-feira, 17 de agosto.\" A empresa confirma: o extintor passou a sexta-feira inteira na oficina dela, no centro.",
+   "formato": "recibo",
+   "epoca": "2026"
+  },
+  "P17": {
+   "tipo": "pessoal",
+   "rodada": 1,
+   "titulo": "Fibras na roupa",
+   "texto": "Há fibras de carpete no cabelo, junto ao ferimento, e nas costas do casaco. Pela posição, elas grudaram quando Téo caiu, logo depois do golpe. Estão cobertas de poeira, e a cor não pôde ser definida.",
+   "formato": "laudo",
+   "epoca": "2026"
+  },
+  "P21": {
+   "tipo": "pessoal",
+   "rodada": 1,
+   "titulo": "Relato da zeladora",
+   "texto": "Dirce conta: \"Encerei o chão da copa e deixei o peso de porta lá dentro, em cima da pia. Às 22h10, tranquei a porta e levei comigo a única chave. Só abri à 23h05, para guardar um pano: a cera seguia lisa e o peso estava na pia. Deixei a porta encostada. À 0h40, com a polícia, estava tudo igual.\" A janela da copa tem grade.",
+   "formato": "depoimento",
+   "epoca": "2026"
+  },
+  "P23": {
+   "tipo": "pessoal",
+   "rodada": 1,
+   "titulo": "Crachá no saguão",
+   "texto": "Um crachá da rádio, com a presilha quebrada, no chão do saguão, a dois metros do corpo. O nome é o de Norma Lacerda.",
+   "imagem": "imagens/ft02.jpg",
+   "formato": "objeto",
+   "epoca": "2026"
+  },
+  "P25": {
+   "tipo": "pessoal",
+   "rodada": 1,
+   "titulo": "Coroa de flores",
+   "texto": "Entregue na portaria na sexta, às 15h. Encomendada por telefone, de um ramal da rádio, e paga em dinheiro. A floricultura não anotou o nome. Na faixa: \"Anselmo, vinte e oito anos. Me perdoe.\"",
+   "formato": "recibo",
+   "epoca": "2026"
+  },
+  "P26": {
+   "tipo": "pessoal",
+   "rodada": 1,
+   "titulo": "Ocorrências da portaria",
+   "texto": "Quarta-feira, 12 de agosto, 16h20: \"O senhor Raul Pimenta veio com um advogado procurar o jornalista. Falou alto no saguão. Disse que o podcast ia custar caro. Foi embora em cinco minutos.\"",
+   "formato": "registro",
+   "epoca": "2026"
+  },
+  "P27": {
+   "tipo": "pessoal",
+   "rodada": 1,
+   "titulo": "Bilhete sem assinatura",
+   "texto": "Achado na mochila de Téo, no quarto da pousada: \"Vá embora antes do último episódio. Isso não vai trazer ninguém de volta.\" O papel tem a marca do bloco de recados da Pousada das Araucárias.",
+   "formato": "bilhete",
+   "epoca": "2026"
+  },
+  "P28": {
+   "tipo": "pessoal",
+   "rodada": 1,
+   "titulo": "Ordem de serviço da oficina",
+   "texto": "Sexta-feira, 14 de agosto. Pedido por: Ivone Tavares. Responsável: Breno Salgueiro. \"Testar os ramais e revisar a fiação do térreo.\" Embaixo, à mão: \"Não dá para trabalhar com esse rapaz mexendo em tudo.\"",
+   "formato": "documento",
+   "epoca": "2026"
+  },
+  "E18": {
+   "tipo": "comum",
+   "rodada": 2,
+   "titulo": "Resumo da condenação",
+   "texto": "Josué Damasceno, porteiro da Rádio Neblina. Condenado em 2000 a trinta anos.\n\n• A hora: a cidade ouviu Anselmo no rádio até 23h50. O corpo foi achado à 0h05. Nesse intervalo, só Josué estava no casarão.\n• A digital: a digital dele estava num pedestal de microfone, achado perto do corpo.\n• O motivo: naquela semana, Anselmo gritou com ele no saguão, e Josué podia perder o emprego.\n• A defesa: ele disse que passou a noite sozinho na guarita e não apontou testemunha.\n\nFugiu em 2003. Foi recapturado em 2015 e continua preso.",
+   "formato": "documento",
+   "epoca": "1998"
+  },
+  "E19": {
+   "tipo": "comum",
+   "rodada": 2,
+   "titulo": "Laudo e fotos da cena",
+   "texto": "• Hora da morte: a linha datilografada está coberta de tinta. Por cima, à mão: \"entre 23h50 e 0h05, conforme o programa de rádio\".\n• Um único golpe na cabeça. A arma anotada é o pedestal, \"pela digital\".\n• Cacos finos de vidro na sobrancelha. Ao lado: \"origem não verificada\".\n\nFoto 1: o saguão, o pé da escada, uma mesinha virada. Foto 2: o pedestal de microfone, com uma etiqueta da polícia. Foto 3: a fachada do casarão de madrugada, com a janela do estúdio acesa.",
+   "imagem": "imagens/ft03.jpg",
+   "formato": "laudo",
+   "epoca": "1998"
+  },
+  "E20": {
+   "tipo": "comum",
+   "rodada": 2,
+   "titulo": "Depoimentos",
+   "texto": "Dirce, zeladora: \"Fiquei na guarita com o Josué, das 22h às 23h10. Levei um café e fomos conversando. Depois fui para casa.\"\n\nJosué, porteiro: \"É engano dela. Eu estava sozinho.\"\n\nOnde os outros disseram que estavam, das 23h à 0h05\n\nNome · Lugar\nBreno Salgueiro · Na festa da padroeira, no clube, transmitindo ao vivo\nCaio Fontoura · Na festa\nIvone Tavares · Jantando na casa do prefeito\nLívia Quintela · No balcão da pousada\nNorma Lacerda · Na festa\nRaul Pimenta · Na festa\n\nTudo confirmado por testemunhas. Ninguém foi perguntado sobre antes das 23h.",
+   "formato": "depoimento",
+   "epoca": "1998"
+  },
+  "E21": {
+   "tipo": "comum",
+   "rodada": 2,
+   "titulo": "Jornal do dia",
+   "texto": "Gazeta da Serra, sexta-feira, 14 de agosto de 1998, página 8.\n\n• No rádio: o Última Frequência, no ar desde três de setembro de 1991, promete para hoje, às 23h, o nome de quem desviou o dinheiro da campanha.\n• Futebol: o Neblina decide o campeonato da serra hoje, às 20h30, no estádio municipal.\n• Um ano da enchente: a foto dos voluntários da campanha Mãos na Água, na porta do casarão.\n• Tempo: noite fria, sem chuva.",
+   "formato": "jornal",
+   "epoca": "1998"
+  },
+  "E22": {
+   "tipo": "comum",
+   "rodada": 2,
+   "titulo": "Tabela da estação de trem",
+   "texto": "Estação de Alto da Neblina. Passagem dos trens, de segunda a sexta: 6h15, 12h40, 17h30 e 20h10. O das 20h10 é o último do dia. À noite não passa trem de carga.",
+   "formato": "documento",
+   "epoca": "1998"
+  },
+  "E23": {
+   "tipo": "comum",
+   "rodada": 2,
+   "titulo": "Escala da portaria",
+   "texto": "Agosto de 1998. Assinada pela diretoria.\n\n• Segunda: conferir as lâmpadas do corredor.\n• Quarta: receber as cartas dos ouvintes.\n• Sexta, 17h: levar o pedestal de microfone do auditório para a redação.\n\nResponsável: Josué. As sextas, 7 e 14 de agosto, estão marcadas como \"feito\".",
+   "formato": "documento",
+   "epoca": "1998"
+  },
+  "P29": {
+   "tipo": "pessoal",
+   "rodada": 2,
+   "titulo": "Lista dos bolsos",
+   "texto": "Folha escrita à mão, solta no fundo da caixa. No alto: \"não anexar ao processo\". Lista: uma caneta, um lenço, um molho de chaves. No bolso de dentro do paletó de Anselmo, um par de óculos, dobrado, com uma lente partida.",
+   "formato": "documento",
+   "epoca": "1998"
+  },
+  "P30": {
+   "tipo": "pessoal",
+   "rodada": 2,
+   "titulo": "Etiqueta do relógio",
+   "texto": "Relógio de pulso de Anselmo. Vidro partido. Ponteiros parados às 22h16. Na etiqueta, à mão: \"relógio com defeito, desconsiderar\".",
+   "formato": "objeto",
+   "epoca": "1998"
+  },
+  "P31": {
+   "tipo": "pessoal",
+   "rodada": 2,
+   "titulo": "Foto da tarde",
+   "texto": "Foto de um visitante da rádio. No verso: \"Auditório, 14/08/98, 17h05\". Josué passa ao fundo, de camisa azul-clara, com um pedestal de microfone nos braços.",
+   "formato": "foto",
+   "epoca": "1998"
+  },
+  "P32": {
+   "tipo": "pessoal",
+   "rodada": 2,
+   "titulo": "Advertência",
+   "texto": "Terça-feira, 11 de agosto de 1998. \"O portão dos fundos amanheceu aberto pela terceira vez. Na próxima, haverá demissão.\" Em nome de Josué Damasceno. Assinada pela diretoria.",
+   "formato": "documento",
+   "epoca": "1998"
+  },
+  "P33": {
+   "tipo": "pessoal",
+   "rodada": 2,
+   "titulo": "Foto da enchente",
+   "texto": "Uma foto de 1997, guardada na caixa em 1998. A água cobre o segundo degrau do casarão. Seis pessoas passam caixas de mão em mão. No verso, os nomes: Breno, Caio, Ivone, Lívia, Norma e Raul.",
+   "formato": "foto",
+   "epoca": "1998"
+  },
+  "P34": {
+   "tipo": "pessoal",
+   "rodada": 2,
+   "titulo": "Ficha da fita 14",
+   "texto": "Discoteca, controle de saída. Fita 14, \"Mãos na Água, último dia\". Retirada em 3 de agosto de 1998. A assinatura está borrada. Ao lado, com outra letra: \"Não fui eu. Norma.\"",
+   "formato": "documento",
+   "epoca": "1998"
+  },
+  "P35": {
+   "tipo": "pessoal",
+   "rodada": 2,
+   "titulo": "Carta de Lívia ao tio",
+   "texto": "Segunda-feira, 10 de agosto de 1998. \"Tio, venda a casa enquanto alguém quer comprar. O senhor fala de promessa, e eu falo de conta para pagar. Depois não diga que eu não avisei.\"",
+   "formato": "carta",
+   "epoca": "1998"
+  },
+  "P36": {
+   "tipo": "pessoal",
+   "rodada": 2,
+   "titulo": "Foto da festa",
+   "texto": "Festa da padroeira, no clube. O relógio da parede marca 23h20 de 14 de agosto. Breno segura um cabo ao lado do palco. Raul e Caio estão numa mesa do fundo. Norma espera na fila do quentão.",
+   "imagem": "imagens/ft04.jpg",
+   "formato": "foto",
+   "epoca": "1998"
+  },
+  "E24": {
+   "tipo": "comum",
+   "rodada": 3,
+   "titulo": "Livros do presídio",
+   "texto": "• Noite de 14 para 15 de agosto: conferência das 22h, Josué Damasceno presente na cela. Conferência da 0h, presente na cela.\n• Visitas neste ano: Téo Vilar, em 10 de julho e 7 de agosto.",
+   "formato": "registro",
+   "epoca": "2026"
+  },
+  "E25": {
+   "tipo": "comum",
+   "rodada": 3,
+   "titulo": "Interrogatório de Josué",
+   "texto": "Com o depoente: um lápis, três balas de hortelã e um bilhete de loteria.\n\n• Pergunta: Onde o senhor estava às 23h50? Resposta: Na guarita.\n• Pergunta: Quem mais estava no casarão? Resposta: Que eu visse, ninguém.\n• Pergunta: A que horas entrou no saguão? Resposta: À 0h05, para trancar.\n• Pergunta: Alguém pode confirmar? Resposta: Não, senhor.\n\nAnotação do delegado da época: \"Sobre o resto da noite, nada a perguntar.\"",
+   "formato": "depoimento",
+   "epoca": "1998"
+  },
+  "P37": {
+   "tipo": "pessoal",
+   "rodada": 3,
+   "titulo": "Livro da companhia de luz",
+   "texto": "Plantão de 14 de agosto de 1998, conseguido por Téo. \"22h12: liga o senhor Josué, da guarita da Rádio Neblina. A luz está fraca. Ficou na linha até 22h24, enquanto eu testava a rede. Uma mulher falava com ele o tempo todo.\"",
+   "formato": "registro",
+   "epoca": "1998"
+  },
+  "P38": {
+   "tipo": "pessoal",
+   "rodada": 3,
+   "titulo": "Carta de Josué a Téo",
+   "texto": "Junho de 2026. \"Moço, ouvi o seu primeiro episódio no rádio da biblioteca. O senhor disse o meu nome sem dizer assassino. Fazia tempo. Pode vir. Só não me peça para apontar ninguém.\"",
+   "formato": "carta",
+   "epoca": "2026"
+  },
+  "P39": {
+   "tipo": "pessoal",
+   "rodada": 3,
+   "titulo": "Bilhete no depoimento",
+   "texto": "Letra do delegado da época, preso ao depoimento da zeladora: \"Casada. Fala isso para proteger o porteiro. Ele mesmo desmente. Não usar.\"",
+   "formato": "bilhete",
+   "epoca": "1998"
+  },
+  "P40": {
+   "tipo": "pessoal",
+   "rodada": 3,
+   "titulo": "Trecho do podcast",
+   "texto": "Episódio 4. \"Josué ficou doze anos foragido. Em 2015, foi reconhecido no cemitério de Alto da Neblina. Levava flores. O túmulo era o de Anselmo Quintela.\"",
+   "formato": "transcricao",
+   "epoca": "2026"
+  },
+  "P41": {
+   "tipo": "pessoal",
+   "rodada": 3,
+   "titulo": "Jornal da segunda-feira",
+   "texto": "Gazeta da Serra, 17 de agosto de 1998. \"O jovem Caio Fontoura assume hoje o horário das 23h. A diretora Ivone Tavares diz que a rádio não pode parar. O porteiro continua preso.\"",
+   "formato": "jornal",
+   "epoca": "1998"
+  },
+  "P42": {
+   "tipo": "pessoal",
+   "rodada": 3,
+   "titulo": "Cartas devolvidas",
+   "texto": "Três envelopes guardados na ficha de Josué, enviados ao presídio em 2001 e devolvidos sem abrir. Remetente: Norma Lacerda.",
+   "formato": "carta",
+   "epoca": "2026"
+  },
+  "P43": {
+   "tipo": "pessoal",
+   "rodada": 3,
+   "titulo": "Câmera da galeria",
+   "texto": "Presídio, noite de 14 para 15 de agosto. A câmera mostra a porta da cela de Josué fechada das 21h às 6h, sem corte na imagem. Ele aparece na janelinha às 22h30 e às 23h10.",
+   "imagem": "imagens/ft05.jpg",
+   "formato": "video",
+   "epoca": "2026"
+  },
+  "P44": {
+   "tipo": "pessoal",
+   "rodada": 3,
+   "titulo": "Depósitos sem nome",
+   "texto": "Extrato da irmã de Josué. Todo mês, desde março de 2001, alguém deposita dinheiro na conta dela, sem se identificar, sempre na agência de Alto da Neblina. O último foi em 3 de agosto de 2026.",
+   "formato": "documento",
+   "epoca": "2026"
+  },
+  "E12": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "Galeria",
+   "texto": "1. Terça, 11/08, 15h20, saguão: a vitrine com o troféu Voz da Serra.\n2. Quarta, 12/08, 17h05, discoteca: uma prateleira de fitas numeradas. Entre a 13 e a 15 há um espaço vazio.\n3. Quinta, 13/08, 10h40, garagem: a unidade móvel com caixas velhas. Nas etiquetas, \"Mãos na Água\".\n4. Quinta, 13/08, 18h15, terraço: o pôr do sol atrás da antena.\n5. Sexta, 14/08, 16h30, redação: a mesa cheia de papéis, presos por um pedestal de microfone.\n6. Sexta, 14/08, 20h56, estúdio principal: a maleta aberta, com o sino, um fone e um caderno. Atrás, a janela e a rua seca.",
+   "formato": "foto",
+   "epoca": "2026"
+  },
+  "E03": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "Ligações de sexta",
+   "texto": "Hora · Tipo · Contato · Duração\n17h52 · Feita · Norma · 3 min\n19h05 · Recebida · Breno · 2 min\n21h15 · Recebida · Ivone · 6 min\n21h44 · Perdida · Raul\n22h14 · Recebida, atendida · Rádio, ramal interno · 48 s\n22h29 · Perdida · Número fixo sem nome\n23h58 · Perdida · Adauto, portaria",
+   "formato": "ligacoes",
+   "epoca": "2026"
+  },
+  "E16": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "Papo com Lívia",
+   "texto": "• Segunda, 10/08, 19h48, Lívia: (mensagem apagada por quem enviou)\n• Sexta, 18h10, Lívia: O cano do seu quarto está pingando. Vou à rádio buscar a chave de grifo.\n• 18h12, Téo: Está na oficina.\n• 22h19, Téo: mensagem de voz, gravada na hora.\n\nLívia, amanhã cedo eu te explico tudo. Dorme tranquila. Está quase no fim.",
+   "imagem": "imagens/ft06.jpg",
+   "formato": "mensagens",
+   "epoca": "2026"
+  },
+  "E08": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "SMS com Breno",
+   "texto": "• Quinta, 20h12, Breno: Você não me respondeu aquilo.\n• 20h15: (lida, sem resposta)\n• Sexta, 19h10, Breno: As caixas velhas da campanha estão na garagem, dentro da unidade móvel. Quer ver hoje?\n• 19h12, Téo: Depois do episódio.",
+   "formato": "sms",
+   "epoca": "2026"
+  },
+  "E17": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "Papo com Caio",
+   "texto": "• Sexta anterior, 23h58, Caio: Você disse no ar que eu fiquei com o lugar de um morto.\n• Sábado, 0h09, Téo: Eu disse o que aconteceu. Não disse que a culpa foi sua.\n• Sexta, 21h30, Caio: A Dirce passou café. Está na copa, se quiser.\n• 21h32, Téo: Daqui a pouco eu passo lá.",
+   "formato": "mensagens",
+   "epoca": "2026"
+  },
+  "E01": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "E-mail de Ivone",
+   "texto": "• Quinta, 11h03, Ivone: Amanhã tem o jantar da Associação Comercial. Vou levar o troféu que foi do Anselmo. Você devia ir.\n• 11h20, Téo: Sexta eu trabalho.\n• Sexta, 21h26, Ivone: Pense na concessão. Um mês, Téo. É só o que eu peço.\n• 21h29, Téo: Não é de mim que a senhora precisa ter medo.\n\nNa mesma noite, às 21h31, ela mandou uma mensagem pelo Papo e apagou em seguida.",
+   "formato": "email",
+   "epoca": "2026"
+  },
+  "E13": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "Papo com Norma",
+   "texto": "• Sexta, 21h36, Norma: Tranquei a discoteca. A cópia da chave está no quadro do corredor. Eu não devia ter lhe mostrado aquele catálogo.\n• 21h38, Téo: A fita 14 está na casa, eu sei. Desculpe por ontem. Boa viagem.\n• 22h32, Norma: (foto apagada por quem enviou)",
+   "formato": "mensagens",
+   "epoca": "2026"
+  },
+  "E06": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "SMS com Raul",
+   "texto": "• Sexta, 20h07, Raul: Me dê uma semana. É tudo o que eu peço.\n• 20h58, Téo: O senhor teve vinte e oito anos.\n• 22h27, Raul: (mensagem de voz apagada por quem enviou)",
+   "formato": "sms",
+   "epoca": "2026"
+  },
+  "E10": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "Papo, grupo Equipe Neblina",
+   "texto": "• Quarta, 9h14, Breno: A luz do saguão está com sensor novo. Acende sozinha, não precisa mexer.\n• Quinta, 10h02, Caio: Sexta tem Linha Aberta. Mandem perguntas.\n• Quinta, 16h45, Ivone: Reunião na segunda, às 9h, sobre a renovação da concessão.\n• Sexta, 12h30, Adauto: Quem usar o portão dos fundos, por favor, tranque.",
+   "formato": "mensagens",
+   "epoca": "2026"
+  },
+  "E15": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "Notas e agenda",
+   "texto": "Nota de 7 de agosto: \"J. me contou uma coisa do balcão do saguão, daquela noite. Nunca saiu em jornal nem no processo. Não vai ao ar. Quem souber disso estava lá em 98.\"\n\nNota de quinta-feira: \"Quanto entrou. Quanto saiu. O que nunca chegou. Só falta a fita.\"\n\nAgenda\n• Sexta, 14/08, 20h00: estúdio reservado.\n• Sábado, 15/08, 8h00: café com a Lívia.\n• Segunda, 17/08, 10h00: ouvir o outro lado. Depois, Justiça.",
+   "formato": "notas",
+   "epoca": "2026"
+  },
+  "E14": {
+   "tipo": "comum",
+   "rodada": 4,
+   "titulo": "Texto do último episódio",
+   "texto": "Episódio transmitido das 23h00 às 23h50.\n\nBoa noite, Neblina. Aqui é Téo Vilar, e este é o último episódio. A noite lá fora está seca, como nas últimas três semanas. Daqui da janela do estúdio eu vejo o céu limpo, cheio de estrelas.\n\nPrometi um nome. Ele existe, e está num papel assinado. Mas em 1998 condenaram um homem sem ouvir direito o que ele dizia. Eu não vou fazer igual. Na segunda-feira, vou escutar essa pessoa. Depois, o nome vai para a Justiça.\n\nSe é com você, ainda dá para fazer a coisa certa. Boa noite, Neblina.",
+   "formato": "transcricao",
+   "epoca": "2026"
+  },
+  "P01": {
+   "tipo": "pessoal",
+   "rodada": 4,
+   "titulo": "Mensagem apagada de Ivone",
+   "texto": "Papo, sexta, 21h31. Apagada um minuto depois: \"Se você disser um nome hoje, amanhã o seu podcast não existe mais.\"",
+   "formato": "mensagens",
+   "epoca": "2026"
+  },
+  "P03": {
+   "tipo": "pessoal",
+   "rodada": 4,
+   "titulo": "Comprovante recuperado",
+   "texto": "\"Programação automática da Rádio Neblina. Arquivo: Téo Vilar, último episódio, sexta, 14/08. Gravado das 20h04 às 20h54, no estúdio principal. Entrou na programação às 20h58. Tocar às 23h00.\"",
+   "formato": "documento",
+   "epoca": "2026"
+  },
+  "P07": {
+   "tipo": "pessoal",
+   "rodada": 4,
+   "titulo": "Voz apagada de Raul",
+   "texto": "Mensagem de voz gravada e enviada às 22h27 de sexta. Ao fundo, um alto-falante.\n\nRaul: Téo, atende. Cortei a mão feio, estou no pronto-socorro. A gente precisa resolver isso hoje.\n\nAlto-falante: Raul Pimenta, sala de curativos. Raul Pimenta.",
+   "formato": "audio",
+   "epoca": "2026"
+  },
+  "P10": {
+   "tipo": "pessoal",
+   "rodada": 4,
+   "titulo": "Foto apagada de uma nota",
+   "texto": "Nota da campanha Mãos na Água, de 1997: \"Sirenes e rádios de alerta, 14 volumes\". Três nomes. Autorizou: Ivone Tavares. Intermediou: Raul Pimenta. Recebeu: Breno Salgueiro. Na margem, com a letra de Anselmo: \"Um dos três sabe.\"",
+   "formato": "foto",
+   "epoca": "2026"
+  },
+  "P12": {
+   "tipo": "pessoal",
+   "rodada": 4,
+   "titulo": "Foto apagada de Norma",
+   "texto": "Autorretrato enviado às 22h32 de sexta. Norma está de casaco, com uma mala. Atrás dela, o painel da plataforma: \"Rodoviária de Alto da Neblina, 22h31\". Os dados do arquivo confirmam a hora e o lugar: 22h31, no centro.",
+   "imagem": "imagens/ft07.jpg",
+   "formato": "foto",
+   "epoca": "2026"
+  },
+  "P16": {
+   "tipo": "pessoal",
+   "rodada": 4,
+   "titulo": "Mensagem apagada de Lívia",
+   "texto": "Papo, segunda, 10/08, 19h48. Apagada no mesmo dia: \"Cada episódio seu espanta um comprador. Se o casarão não for vendido até dezembro, eu perco a pousada. Você sabe disso e não faz nada.\"",
+   "formato": "mensagens",
+   "epoca": "2026"
+  },
+  "P24": {
+   "tipo": "pessoal",
+   "rodada": 4,
+   "titulo": "Recado na caixa postal",
+   "texto": "Gravado às 22h29 de sexta. Origem: telefone fixo do balcão da Pousada das Araucárias, no centro.\n\nLívia: Téo, estourou o cano do seu quarto. Estou aqui na recepção com água no tornozelo. Me liga quando puder.",
+   "formato": "audio",
+   "epoca": "2026"
+  },
+  "P45": {
+   "tipo": "pessoal",
+   "rodada": 4,
+   "titulo": "SMS apagado de Caio",
+   "texto": "Quinta, 13/08, 23h12. Apagado na mesma hora: \"A Ivone quer te dar o meu horário. Se você aceitar, a gente deixa de ser colega.\"",
+   "formato": "sms",
+   "epoca": "2026"
+  },
+  "E26": {
+   "tipo": "comum",
+   "rodada": 5,
+   "titulo": "Planta das câmeras",
+   "texto": "O casarão tem quatro câmeras: portão da frente, garagem, corredor de cima e rua da frente. Não há câmera no portão dos fundos, no saguão, no corredor do térreo nem dentro das salas do térreo. Os seis da lista receberam esta planta em julho, quando as câmeras foram trocadas.",
+   "formato": "mapa",
+   "epoca": "2026"
+  },
+  "E27": {
+   "tipo": "comum",
+   "rodada": 5,
+   "titulo": "Câmera do portão da frente",
+   "texto": "Sexta-feira, 14 de agosto. Os horários de quem entrou e saiu são iguais aos do livro da portaria. Três quadros separados pela polícia:\n\n1. 19h25: Lívia sai de carro. No banco de trás, um embrulho comprido.\n2. 21h05: Ivone sai de vestido escuro, com uma caixa de papelão no colo.\n3. 22h04: Breno sai de carro, com uma capa de chuva no banco.",
+   "formato": "video",
+   "epoca": "2026"
+  },
+  "E28": {
+   "tipo": "comum",
+   "rodada": 5,
+   "titulo": "Câmera do corredor de cima",
+   "texto": "Mostra a porta do estúdio principal. O corredor não tem outra passagem para ele. A cópia enviada a todos traz só quatro trechos de sexta-feira:\n\n• 20h01: Téo entra com a maleta.\n• 20h57: Téo sai com a maleta e desce.\n• 20h58: Caio entra.\n• 23h01: Caio sai e desce pela escada de serviço.\n\nO intervalo entre um trecho e outro não está neste arquivo.",
+   "formato": "video",
+   "epoca": "2026"
+  },
+  "P02": {
+   "tipo": "pessoal",
+   "rodada": 5,
+   "titulo": "Fechaduras eletrônicas",
+   "texto": "Só duas portas do casarão têm fechadura eletrônica, e ela registra toda abertura. Sala de transmissão: aberta na sexta das 20h58 às 21h06. Terraço da antena: aberto na quinta das 18h11 às 18h24. Depois disso, as duas só foram abertas à 0h50, pela polícia.",
+   "formato": "registro",
+   "epoca": "2026"
+  },
+  "P06": {
+   "tipo": "pessoal",
+   "rodada": 5,
+   "titulo": "Foto oficial do jantar",
+   "texto": "Jantar da Associação Comercial, no Clube Recreativo, no centro. Ivone aparece no palco com o troféu Voz da Serra nas mãos. O relógio da parede e os dados da câmera marcam 22h28 de sexta.",
+   "formato": "foto",
+   "epoca": "2026"
+  },
+  "P09": {
+   "tipo": "pessoal",
+   "rodada": 5,
+   "titulo": "Foto de um hóspede",
+   "texto": "Pousada das Araucárias, no centro, sexta, 22h27, segundo os dados do arquivo. Lívia está ajoelhada no banheiro alagado do quarto 4 e fecha o registro com uma chave de grifo. No cabo dá para ler \"Rádio Neblina\".",
+   "imagem": "imagens/ft08.jpg",
+   "formato": "foto",
+   "epoca": "2026"
+  },
+  "P11": {
+   "tipo": "pessoal",
+   "rodada": 5,
+   "titulo": "Câmera da garagem",
+   "texto": "A câmera mostra a garagem inteira e grava sempre que algo se mexe. Na sexta, gravou Breno arrumando caixas na unidade móvel, das 19h02 às 19h09. O registro seguinte é da polícia, à 0h55. A câmera foi testada e não tem falhas.",
+   "formato": "video",
+   "epoca": "2026"
+  },
+  "P13": {
+   "tipo": "pessoal",
+   "rodada": 5,
+   "titulo": "Central telefônica",
+   "texto": "Linha do estúdio principal, sexta-feira: três chamadas seguidas, das 22h10 às 22h22, das 22h22 às 22h34 e das 22h34 às 22h46. Os três ouvintes confirmam: conversaram ao vivo com Caio, sem pausa e sem nenhum barulho estranho no estúdio.",
+   "formato": "registro",
+   "epoca": "2026"
+  },
+  "P15": {
+   "tipo": "pessoal",
+   "rodada": 5,
+   "titulo": "Câmera da rodoviária",
+   "texto": "Rodoviária, no centro, sexta-feira. Norma fica sentada no banco da plataforma 2 das 22h11 às 22h55, sem sair do quadro. Às 22h55, a viagem é cancelada por queda de barreira na estrada para a capital. Ela sai a pé.",
+   "formato": "video",
+   "epoca": "2026"
+  },
+  "P46": {
+   "tipo": "pessoal",
+   "rodada": 5,
+   "titulo": "Câmera do corredor, inteira",
+   "texto": "Cópia completa da câmera do corredor de cima, sexta-feira. Caio entra às 20h58. Entre 20h58 e 23h01, a porta do estúdio não se abriu, e não há outra passagem. Às 23h01 ele sai.",
+   "formato": "video",
+   "epoca": "2026"
+  },
+  "P47": {
+   "tipo": "pessoal",
+   "rodada": 5,
+   "titulo": "Câmera da rua da frente",
+   "texto": "Sexta-feira, 23h04. O carro de Caio sai do casarão e para dez metros adiante, com o farol apagado. Fica ali nove minutos, debaixo de chuva. Às 23h13, vai embora.",
+   "imagem": "imagens/ft09.jpg",
+   "formato": "video",
+   "epoca": "2026"
+  },
+  "E29": {
+   "tipo": "comum",
+   "rodada": 6,
+   "titulo": "Laudo antigo, reexaminado",
+   "texto": "O laboratório leu a linha que estava coberta de tinta no laudo de Anselmo. Embaixo da correção, está datilografado: \"Hora da morte: entre 22h e 23h.\" A correção à mão foi feita dois dias depois.\n\nNas fotos do ferimento, a marca é lisa e curva. O pedestal tem base chata e borda fina, e não deixa essa marca. A curva é parecida com a do ferimento de Téo. As fotos são antigas, e o laboratório não afirma mais do que isso.",
+   "formato": "laudo",
+   "epoca": "1998"
+  },
+  "E30": {
+   "tipo": "comum",
+   "rodada": 6,
+   "titulo": "Filme nunca revelado",
+   "texto": "Um rolo da perícia de 1998 estava lacrado no fundo da caixa, com a etiqueta \"sobra\". Foi revelado agora, pela primeira vez. Nenhuma foto do processo mostra o balcão do saguão. Esta mostra: um vaso, o livro de visitas e um rádio de madeira, com a luz do painel acesa e o ponteiro encostado no fim da faixa. Ali não há estação nenhuma, só chiado.",
+   "imagem": "imagens/ft10.jpg",
+   "formato": "foto",
+   "epoca": "1998"
+  },
+  "E31": {
+   "tipo": "comum",
+   "rodada": 6,
+   "titulo": "Cassete de uma ouvinte",
+   "texto": "Uma ouvinte gravou em casa o Última Frequência de 14 de agosto de 1998, transmitido das 23h00 às 23h50. O laboratório limpou o som. Antes da abertura, bem baixo, dá para ouvir o apito de um trem e a voz de Anselmo, longe do microfone:\n\nVamos logo, que o jogo começa daqui a pouco.\n\nEm seguida, a abertura que a cidade conhece:\n\nBoa noite, Neblina. Aqui é Anselmo Quintela. Prometi um nome para esta noite. Não vou dizer. Me pediram tempo, e eu dei. Até segunda-feira. Se você está me ouvindo e sabe que é com você, ainda dá para fazer a coisa certa.",
+   "formato": "audio",
+   "epoca": "1998"
+  },
+  "E32": {
+   "tipo": "comum",
+   "rodada": 6,
+   "titulo": "Exame dos óculos de Téo",
+   "texto": "Estavam dobrados, no bolso de dentro do casaco, com uma lente partida. Cacos dessa lente foram achados na sobrancelha e no ferimento. Eles quebraram no golpe. Depois, alguém recolheu os óculos do chão, dobrou e guardou no bolso da vítima. Esse detalhe não foi divulgado.",
+   "formato": "laudo",
+   "epoca": "2026"
+  },
+  "P04": {
+   "tipo": "pessoal",
+   "rodada": 6,
+   "titulo": "Painel da repetidora",
+   "texto": "Morro do Sino, sexta-feira. O painel registra tudo o que acontece na cabine. Sinal cortado às 21h58, por um comando enviado a distância, da rádio. Porta aberta às 22h57. Sinal religado às 22h59. Ligação do telefone fixo para a portaria da rádio às 23h55. Porta fechada à 0h18. Nenhuma outra abertura no dia.",
+   "formato": "registro",
+   "epoca": "2026"
+  },
+  "P05": {
+   "tipo": "pessoal",
+   "rodada": 6,
+   "titulo": "Exame do ferimento",
+   "texto": "No ferimento e no cabelo de Téo, foram achadas partículas de metal. O laboratório procurou também tinta e pó de pedra: não há nenhum traço de um nem de outro. O objeto não foi identificado.",
+   "formato": "laudo",
+   "epoca": "2026"
+  },
+  "P08": {
+   "tipo": "pessoal",
+   "rodada": 6,
+   "titulo": "Luz do saguão",
+   "texto": "O saguão fica escuro à noite e tem uma luz com sensor, que acende com qualquer movimento e grava o horário. O sensor foi testado e funciona. Entre 22h05 e 0h05, a luz acendeu uma única vez: das 22h39 às 22h42. Só voltou a acender quando o porteiro encontrou o corpo.",
+   "formato": "registro",
+   "epoca": "2026"
+  },
+  "P18": {
+   "tipo": "pessoal",
+   "rodada": 6,
+   "titulo": "Minuta de contrato",
+   "texto": "\"A partir de setembro, a faixa das 23h passa a ser do podcast de Téo Vilar.\" Assinada por Ivone Tavares. O espaço de Caio Fontoura está em branco, com um risco forte de caneta por cima.",
+   "formato": "documento",
+   "epoca": "2026"
+  },
+  "P19": {
+   "tipo": "pessoal",
+   "rodada": 6,
+   "titulo": "Dados da pulseira",
+   "texto": "Sexta-feira. Últimos passos: 22h28. Última leitura de batimentos: 22h31. Depois disso, nenhum batimento. A pulseira continuou ligada, com bateria, e não foi retirada do pulso até a chegada da perícia.",
+   "formato": "registro",
+   "epoca": "2026"
+  },
+  "P20": {
+   "tipo": "pessoal",
+   "rodada": 6,
+   "titulo": "Ata do jantar",
+   "texto": "Associação Comercial, Clube Recreativo, no centro, sexta-feira. \"Das 22h24 às 22h36, a senhora Ivone Tavares fez o discurso de homenagem, diante de oitenta convidados. Às 23h, a senhora Ivone se despediu e foi embora.\"",
+   "formato": "documento",
+   "epoca": "2026"
+  },
+  "P22": {
+   "tipo": "pessoal",
+   "rodada": 6,
+   "titulo": "Ficha do pronto-socorro",
+   "texto": "Pronto-socorro, no centro, sexta-feira. Paciente: Raul Pimenta. Entrada: 22h07. Corte na mão direita. Curativo e quatro pontos, das 22h28 às 22h40. Alta: 22h50. Saiu sozinho.",
+   "formato": "documento",
+   "epoca": "2026"
+  },
+  "P48": {
+   "tipo": "pessoal",
+   "rodada": 6,
+   "titulo": "Outra foto do mesmo filme",
+   "texto": "Estúdio da rádio, madrugada de 15 de agosto de 1998. Na mesa de som, um rolo de fita parado no fim. Ao lado, um temporizador ligado à mesa, com o ponteiro marcando 23h00. Na plaquinha dele: \"Toca a fita sozinho, na hora marcada.\"",
+   "imagem": "imagens/ft11.jpg",
+   "formato": "foto",
+   "epoca": "1998"
+  }
+ },
+ "delegado": {
+  "nome": "Delegado Chefe",
+  "falas": [
+   {
+    "id": "D01",
+    "momento": "abertura",
+    "texto": "A caixa chegou porque a mesma cena voltou. Josué está preso, Téo está morto, e a cidade quer as duas respostas. A pasta de revisão vem antes da acusação. Abram o que chegou e conversem.",
+    "duracao_s": 14
+   },
+   {
+    "id": "D02",
+    "momento": "rodada_2",
+    "texto": "O fórum guardou esta caixa por muitos anos. O que está aqui é de outra época, com a letra de gente que já saiu de cena. Abram com calma e comparem com a noite de agora.",
+    "duracao_s": 12
+   },
+   {
+    "id": "D04",
+    "momento": "rodada_4",
+    "texto": "A perícia mandou o aparelho com a tela bloqueada. A dica é do próprio dono. Quando abrirem, leiam sem pressa: tem mensagem apagada, foto e nota. O que importar, o grupo decide.",
+    "duracao_s": 13
+   },
+   {
+    "id": "D05",
+    "momento": "rodada_5",
+    "texto": "As câmeras da casa e da cidade mandaram estas imagens. A polícia separou os quadros e deixou o resto no Arquivo. Olhem a hora escrita em cada uma e vejam quem cruza com quem.",
+    "duracao_s": 13
+   },
+   {
+    "id": "D06",
+    "momento": "rodada_6",
+    "texto": "O laboratório e as cabines mandaram estes papéis, junto com o depoimento dos seis. Cada um fala de onde esteve. Comparem o que dizem com o que ficou registrado e fechem o que ainda oscila.",
+    "duracao_s": 14
+   },
+   {
+    "id": "D07",
+    "momento": "acusacao",
+    "texto": "Esta hora é a da decisão. Primeiro a pasta de Josué, com o que já está escolhido. Depois cada um marca três respostas.",
+    "duracao_s": 9
+   },
+   {
+    "id": "D08",
+    "momento": "pista",
+    "pista": "E04",
+    "texto": "Este laudo veio da perícia, na mesma madrugada. O papel passou por duas mesas antes de chegar aqui. Breno ou Caio combinam com o que está escrito?",
+    "duracao_s": 11
+   },
+   {
+    "id": "D09",
+    "momento": "pista",
+    "pista": "P17",
+    "texto": "Este exame veio do laboratório, grudado na roupa. A amostra ficou guardada sem ninguém pedir segunda leitura. Ivone ou Lívia explicam de onde isso saiu?",
+    "duracao_s": 11
+   },
+   {
+    "id": "D10",
+    "momento": "pista",
+    "pista": "P25",
+    "texto": "Este recibo veio da floricultura, pago em dinheiro. A faixa foi escrita no balcão, sem nota de quem ditou. Norma ou Raul reconhecem o pedido?",
+    "duracao_s": 11
+   },
+   {
+    "id": "D11",
+    "momento": "pista",
+    "pista": "E22",
+    "texto": "Esta tabela veio da estação, impressa naquele ano. O quadro da parede era igual ao do livro de ponto. Breno ou Ivone tomavam esse trem?",
+    "duracao_s": 10
+   },
+   {
+    "id": "D12",
+    "momento": "pista",
+    "pista": "P30",
+    "texto": "Este relógio veio do pulso, com a etiqueta ainda presa. Alguém escreveu na etiqueta e guardou junto da caixa. Caio ou Lívia já viram esta etiqueta?",
+    "duracao_s": 11
+   },
+   {
+    "id": "D13",
+    "momento": "pista",
+    "pista": "P35",
+    "texto": "Esta carta veio do fundo da caixa, sem envelope. A letra é firme e o papel amarelou nas bordas. Norma ou Raul viram esse aviso?",
+    "duracao_s": 10
+   },
+   {
+    "id": "D14",
+    "momento": "pista",
+    "pista": "E14",
+    "texto": "Esta transcrição veio da emissora, do arquivo da noite. O texto foi copiado do áudio, palavra por palavra. Breno ou Norma pediram para ouvir de novo?",
+    "duracao_s": 11
+   },
+   {
+    "id": "D15",
+    "momento": "pista",
+    "pista": "E12",
+    "texto": "Estas fotos vieram do aparelho, na ordem da galeria. O perito extraiu a cópia e não mexeu no resto. Caio ou Ivone reconhecem o lugar?",
+    "duracao_s": 10
+   },
+   {
+    "id": "D16",
+    "momento": "pista",
+    "pista": "E10",
+    "texto": "Estas mensagens vieram do grupo da casa, no aplicativo. O nome do grupo é antigo e a lista mudou pouco. Lívia ou Raul ainda leem isso?",
+    "duracao_s": 10
+   },
+   {
+    "id": "D17",
+    "momento": "pista",
+    "pista": "P02",
+    "texto": "Este registro veio da empresa que trocou as fechaduras. O sistema anota sozinho e a polícia pediu a cópia. Breno ou Lívia tinham a senha disso?",
+    "duracao_s": 11
+   },
+   {
+    "id": "D18",
+    "momento": "pista",
+    "pista": "P46",
+    "texto": "Este vídeo veio da câmera do corredor, do arquivo da empresa. A polícia pediu a cópia e guardou o original. Ivone ou Norma passaram por ali?",
+    "duracao_s": 10
+   },
+   {
+    "id": "D19",
+    "momento": "pista",
+    "pista": "E26",
+    "texto": "Esta planta veio da firma que instalou o sistema novo. Cada câmera tem número de série no canto da folha. Caio ou Raul guardaram a cópia?",
+    "duracao_s": 10
+   },
+   {
+    "id": "D20",
+    "momento": "pista",
+    "pista": "P05",
+    "texto": "Este exame veio do laboratório, feito no cabelo e na pele. Procuraram material de várias origens e anotaram o que acharam. Breno ou Raul constam na ficha?",
+    "duracao_s": 11
+   },
+   {
+    "id": "D21",
+    "momento": "pista",
+    "pista": "P08",
+    "texto": "Este registro veio do sensor, gravado na própria central. O aparelho foi testado de novo depois daquela noite fria. Caio ou Norma passaram pelo térreo?",
+    "duracao_s": 11
+   },
+   {
+    "id": "D22",
+    "momento": "pista",
+    "pista": "P19",
+    "texto": "Este arquivo veio da pulseira, lido na perícia. A bateria estava inteira e o aparelho não saiu do pulso. Ivone ou Lívia andam com uma?",
+    "duracao_s": 10
+   },
+   {
+    "id": "D23",
+    "momento": "pista",
+    "pista": "P18",
+    "texto": "Este papel veio de uma gaveta da rádio, sem data. A cópia ficou no processo e ninguém pediu a original. Lívia ou Norma viram este papel?",
+    "duracao_s": 10
+   },
+   {
+    "id": "D24",
+    "momento": "pista",
+    "pista": "E30",
+    "texto": "Esta foto veio da caixa lacrada, revelada só agora. O laboratório não tinha cópia no processo antigo. Caio ou Raul conhecem este balcão?",
+    "duracao_s": 10
+   }
+  ]
+ },
+ "revisao": {
+  "capitulo": 2,
+  "registro_desde": 6,
+  "perguntas": [
+   {
+    "id": "hora",
+    "pergunta": "A hora. Que evidência mostra que Anselmo não morreu depois das 23h50?"
+   },
+   {
+    "id": "digital",
+    "pergunta": "A digital. Que evidência mostra que a digital no pedestal não prova o crime?"
+   },
+   {
+    "id": "mesma",
+    "pergunta": "A mesma pessoa. Que evidência mostra um detalhe igual nas duas noites? Esta resposta reforça o pedido. Não é obrigatória."
+   }
+  ]
+ },
+ "perguntas": [
+  {
+   "id": "Q01",
+   "suspeito": "S2",
+   "rodada": 6,
+   "pergunta": "Por que você e Téo brigaram?",
+   "resposta": "Ele disse no ar que eu herdei o lugar de um morto. Doeu porque é verdade. Gritei com ele no corredor. Dois dias depois, ele me pagou um café e pediu que eu lesse um trecho do final. Eu não contei isso a ninguém.",
+   "duracao_s": 16
+  },
+  {
+   "id": "Q02",
+   "suspeito": "S4",
+   "rodada": 6,
+   "pergunta": "Por que você foi à rádio naquela tarde?",
+   "resposta": "Fui buscar a chave de grifo. O cano do quarto dele pingava desde cedo. Cheguei às 18h40, ele estava revisando um texto, e saí às 19h25. Foi a última vez que vi o Téo.",
+   "duracao_s": 12
+  },
+  {
+   "id": "Q03",
+   "suspeito": "S1",
+   "rodada": 6,
+   "pergunta": "Como era a sua relação com Anselmo?",
+   "resposta": "Sete anos juntos. Ele falava, e eu fazia a voz dele chegar. Anselmo era padrinho da minha filha. Ela guarda a foto dele na sala até hoje e ouviu o podcast inteiro. Eu ainda não sei o que dizer a ela.",
+   "duracao_s": 15
+  },
+  {
+   "id": "Q04",
+   "suspeito": "S6",
+   "rodada": 6,
+   "pergunta": "Como você cortou a mão?",
+   "resposta": "Descarregando vidro no meu depósito, lá pelas nove e meia. Enrolei um pano e fui para o pronto-socorro. Levei quatro pontos. Pode perguntar às enfermeiras, eu reclamei bastante.",
+   "duracao_s": 13
+  },
+  {
+   "id": "Q05",
+   "suspeito": "S3",
+   "rodada": 6,
+   "pergunta": "Para onde você foi depois do jantar?",
+   "resposta": "Para lugar nenhum. Fiquei no carro, parada na praça, com o rádio ligado. Eu queria saber se ele ia dizer o nome. Ninguém me viu. Eu sei como isso soa.",
+   "duracao_s": 11
+  },
+  {
+   "id": "Q06",
+   "suspeito": "S5",
+   "rodada": 6,
+   "pergunta": "Por que o seu crachá estava no saguão?",
+   "resposta": "A presilha quebrou na quinta-feira. A Dirce achou no corredor e deixou na mesinha do saguão para mim. Esqueci de pegar. Naquela idade de crachá, nem prestava mais.",
+   "duracao_s": 12
+  },
+  {
+   "id": "Q07",
+   "suspeito": "S1",
+   "rodada": 6,
+   "pergunta": "Onde você estava às 22h30?",
+   "resposta": "No Morro do Sino. Saí daqui às 22h04, são doze minutos de estrada. Às 22h20 eu já estava com a porta da cabine aberta, procurando o defeito. Fiquei por lá até depois da meia-noite, sozinho.",
+   "duracao_s": 14
+  },
+  {
+   "id": "Q08",
+   "suspeito": "S5",
+   "rodada": 6,
+   "pergunta": "Quem consegue entrar na discoteca?",
+   "resposta": "A minha chave fica comigo. A cópia fica no quadro do corredor, com etiqueta e tudo. Qualquer pessoa da casa pega, usa e devolve. Eu reclamo disso desde 1998.",
+   "duracao_s": 12
+  },
+  {
+   "id": "Q09",
+   "suspeito": "S3",
+   "rodada": 6,
+   "pergunta": "Quem autorizou as compras da campanha?",
+   "resposta": "Eu autorizei. Vi a nota, vi o carimbo, vi a assinatura de quem recebeu. Nunca desci para contar as caixas. Se quer saber do que eu me arrependo nestes anos todos, é disso.",
+   "duracao_s": 13
+  },
+  {
+   "id": "Q10",
+   "suspeito": "S2",
+   "rodada": 6,
+   "pergunta": "O que você ouviu depois das 22h?",
+   "resposta": "Do estúdio não se vê nem se ouve o resto da casa. Às 22h05, percebi a chuva na janela. Depois emendei a Linha Aberta, uma ligação atrás da outra, e só respirei perto das dez para as onze.",
+   "duracao_s": 14
+  },
+  {
+   "id": "Q11",
+   "suspeito": "S4",
+   "rodada": 6,
+   "pergunta": "Você queria que o podcast acabasse?",
+   "resposta": "No começo, queria. Cheguei a deixar um bilhete no quarto dele, sem assinar. Depois ele me mostrou uma gravação do meu tio falando de mim, e eu chorei uma hora inteira. Fui eu que emprestei o sino.",
+   "duracao_s": 14
+  },
+  {
+   "id": "Q12",
+   "suspeito": "S1",
+   "rodada": 6,
+   "pergunta": "O que Téo queria de você?",
+   "resposta": "Papel velho. Ele achou a minha assinatura num recebimento da campanha. Eu assinei, sim. Naquele tempo eu assinava tudo o que punham na minha frente. Pedi um tempo para procurar o resto. Ele não disse nem que sim nem que não.",
+   "duracao_s": 16
+  },
+  {
+   "id": "Q13",
+   "suspeito": "S6",
+   "rodada": 6,
+   "pergunta": "A sua loja entregou os equipamentos?",
+   "resposta": "A loja só intermediou. O dinheiro entrou, o fornecedor mandou a nota, e a entrega era direto na rádio. Alguém assinou lá. Para mim, estava entregue. Nunca vi uma caixa.",
+   "duracao_s": 12
+  },
+  {
+   "id": "Q14",
+   "suspeito": "S5",
+   "rodada": 6,
+   "pergunta": "O que havia na fita 14?",
+   "resposta": "O último dia da campanha. Anselmo leu no ar quanto entrou e tudo o que seria comprado. Sumiu em 1998, e ele achou que eu tinha escondido. Mostrei ao Téo um catálogo antigo, e ele cismou que a fita ainda estava na casa.",
+   "duracao_s": 16
+  },
+  {
+   "id": "Q15",
+   "suspeito": "S2",
+   "rodada": 6,
+   "pergunta": "Você viu Téo entrar no estúdio às 23h?",
+   "resposta": "Não vi. Às onze, a programação automática assume, eu tiro o fone, desço pela escada de serviço e saio pela porta lateral. Parei o carro ali na frente para ouvir se ele falava de mim. Não falou.",
+   "duracao_s": 14
+  },
+  {
+   "id": "Q16",
+   "suspeito": "S4",
+   "rodada": 6,
+   "pergunta": "O que ele quis dizer na última mensagem?",
+   "resposta": "Que me explicaria tudo no café de sábado. Eu só ouvi depois da meia-noite, com a pousada alagada. A voz dele estava tranquila. Parecia alguém que tinha acabado de tirar um peso das costas.",
+   "duracao_s": 14
+  },
+  {
+   "id": "Q17",
+   "suspeito": "S3",
+   "rodada": 6,
+   "pergunta": "Você ameaçou acabar com o podcast?",
+   "resposta": "Ameacei. A concessão vence em um mês. Uma acusação no ar, sem prova, podia fechar a rádio e deixar quinze famílias sem salário. Eu disse a mesma coisa ao Anselmo em 1998. Nenhum dos dois quis me dizer de quem estava falando.",
+   "duracao_s": 16
+  },
+  {
+   "id": "Q18",
+   "suspeito": "S6",
+   "rodada": 6,
+   "pergunta": "O que você foi fazer na rádio naquela noite?",
+   "resposta": "Fui pedir uma semana. Ele queria as notas antigas da loja, e eu só tinha caixa mofada. Ele disse que já tinha visto o suficiente. Saí às oito em ponto e mandei mensagem do caminho.",
+   "duracao_s": 13
+  }
+ ]
+}

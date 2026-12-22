@@ -1,41 +1,45 @@
-# SPOILER · Caso 1: evidências que ganham foto
+# SPOILER · Caso 1: fotos de evidência (lista final)
 
-> **PARE AQUI se você vai jogar.** A coluna "Pista em jogo" diz o que cada evidência resolve. O Afonso pode ler: ele é o testador.
+> **PARE AQUI se você vai jogar.** A coluna "Pista em jogo" diz o que cada evidência resolve. O Afonso pode ler, porque ele é o testador.
 
-Rascunho de seleção (21/12/2026), não é a descrição final para o Pixel. Nenhuma imagem foi gerada. O campo `imagem` ainda não entrou no `pistas.json` nem no `caso.json`.
+Lista final, fechada em 21/12/2026. São 11 fotos. Nenhuma imagem foi gerada até agora. As descrições para o Pixel, sem spoiler, estão em `docs/caso-01-fotos-pixel.md`. O Pixel usa só os IDs FT e não sabe qual evidência cada foto ilustra.
 
-## A lista (11 fotos)
+## A lista
 
-| Cap. | Evidência | O que a foto mostra (só o que o texto já diz) | Pista em jogo | Tipo |
-|---|---|---|---|---|
-| 1 | E09 · Fotos da cena | Foto 1 do saguão, sem corpo e sem contorno: pé da escada, mesinha virada, vitrine do troféu vazia, suporte do extintor vazio. Plaquinhas amarelas 1 a 4, iguais, na ordem do texto. | Troféu e extintor fora do lugar (abre a eliminação dos dois objetos). | ajuda |
-| 1 | P23 · Crachá no saguão | Close do crachá no chão, presilha quebrada, nome de Norma legível, uma plaquinha amarela "1". | Pista falsa contra Norma. | falsa |
-| 2 | E19 · Laudo e fotos da cena | Foto 1 de 1998, preto e branco: saguão, pé da escada, mesinha virada, cartões numerados da perícia da época. | "Mesma cena" nas duas noites. | ajuda |
-| 2 | P36 · Foto da festa | Festa da padroeira no clube; relógio de parede em 23h20; Breno com um cabo ao lado do palco, Raul e Caio numa mesa do fundo, Norma na fila do quentão. | Álibis depois das 23h, que não servem: o crime foi antes. | falsa |
-| 3 | P43 · Câmera da galeria | Quadro de câmera do presídio, baixa resolução: porta da cela fechada, rosto de Josué na janelinha, carimbo 22:30. | Josué na cela na noite de 2026. | ajuda |
-| 4 | E16 · Papo com Lívia | Print da conversa: a mensagem apagada, as quatro linhas do texto e a bolha de voz de Téo às 22h19. | Téo vivo e falando às 22h19. | ajuda |
-| 4 | P12 · Foto apagada de Norma | Autorretrato de casaco, com mala; atrás, o painel "Rodoviária de Alto da Neblina, 22h31". | Norma no centro na hora do crime. | ajuda |
-| 5 | P09 · Foto de um hóspede | Lívia ajoelhada no banheiro alagado do quarto 4, fechando o registro com uma chave de grifo; "Rádio Neblina" no cabo. | Chave de grifo e Lívia longe da rádio. | ajuda |
-| 5 | P47 · Câmera da rua da frente | Quadro noturno com chuva: carro de Caio parado dez metros depois do portão, farol apagado, carimbo 23:04. | Pista falsa contra Caio. | falsa |
-| 6 | E30 · Filme nunca revelado | Foto de 1998 com grão de filme: balcão do saguão, vaso, livro de visitas, rádio de madeira com a luz acesa e o ponteiro no fim da faixa. | O rádio do balcão não pegava estação. | ajuda |
-| 6 | P48 · Outra foto do mesmo filme | Mesa de som de 1998, rolo de fita parado no fim, temporizador com ponteiro em 23h00 e a plaquinha "Toca a fita sozinho, na hora marcada". | A voz de 1998 era gravada. | ajuda |
+Na coluna de checagem de IP, as marcas querem dizer:
+- **P:** prédio ou lugar reconhecível
+- **R:** rosto
+- **T:** tela de celular ou de aplicativo
+- **M:** marca, logotipo ou aparelho que lembre um produto real
 
-O capítulo 7 (a decisão) não tem evidência nova, então fica sem foto.
+| ID | Cap. | Evidência | O que mostra | Checagem de IP | Pista em jogo | Tipo |
+|---|---|---|---|---|---|---|
+| FT01 | 1 | E09 | Saguão sem corpo, com pé de escada, mesinha virada, vitrine vazia, suporte de extintor vazio e plaquinhas amarelas de 1 a 4. | P | Troféu e extintor fora do lugar | ajuda |
+| FT02 | 1 | P23 | Close de um crachá no chão, com a presilha quebrada, o nome legível e uma plaquinha amarela com o número 1. | M | Pista falsa contra Norma | falsa |
+| FT03 | 2 | E19 | Foto em preto e branco de 1998: saguão, pé de escada, mesinha virada e cartões numerados da perícia. | P | A mesma cena nas duas noites | ajuda |
+| FT04 | 2 | P36 | Festa no clube em 1998, relógio de parede em 23h20 e quatro pessoas em três pontos do salão. | P, R | Álibis depois das 23h | falsa |
+| FT05 | 3 | P43 | Quadro de câmera de presídio: porta de cela fechada, rosto na janelinha, horário 22:30. | P, R | Josué na cela em 2026 | ajuda |
+| FT06 | 4 | E16 | Print de uma conversa do aplicativo Papo, com uma mensagem apagada, quatro linhas e uma bolha de voz. | T, M | Téo vivo às 22h19 | ajuda |
+| FT07 | 4 | P12 | Selfie à noite numa plataforma de rodoviária, com mala e o painel marcando 22:31. | P, R | Norma no centro | ajuda |
+| FT08 | 5 | P09 | Mulher ajoelhada num banheiro alagado, fechando o registro com uma chave de grifo que tem um nome gravado. | R, M | Chave de grifo e Lívia fora da rádio | ajuda |
+| FT09 | 5 | P47 | Câmera de rua à noite, com chuva: um carro parado depois de um portão, farol apagado, horário 23:04. | P, M | Pista falsa contra Caio | falsa |
+| FT10 | 6 | E30 | Foto de filme de 1998: balcão com vaso, livro de visitas e rádio de madeira com o ponteiro no fim da faixa. | M | O rádio do balcão não pegava estação | ajuda |
+| FT11 | 6 | P48 | Foto de filme de 1998: mesa de som, rolo de fita parado no fim e temporizador em 23h00 com uma plaquinha escrita. | M | A voz de 1998 era gravada | ajuda |
 
-## Por que estas e não outras
+O capítulo 7 é só a decisão, sem evidência nova, por isso não tem foto.
 
-- **Proporção:** 8 das 11 ajudam (73%), e 4 são comuns (36%). No caso inteiro, ajudam 72,5% das pistas, e 40% são comuns. Ter foto não indica se a pista importa.
-- **Ficaram de fora de propósito:** E12 (galeria) mostra o sino e a discoteca, e uma foto daria destaque demais a eles. E27 (portão) mostraria Breno saindo, e quem visse a foto passaria a olhar só para ele. Já a foto 2 de E19 mostra o pedestal, e a base dele só pode aparecer no capítulo 6.
-- **Visita:** o cenário da sala de visitas é do Pixel e não conta como evidência.
+## Por que estas
 
-## Regras para quem for desenhar
+- **Proporção:** 8 das 11 fotos ajudam (73%), e 4 são de pistas comuns (36%). No caso inteiro, 72,5% das pistas ajudam e 40% são comuns. Por isso, ter foto não indica que a pista importa.
+- **Ficaram de fora:** E12 (galeria), porque a foto destacaria o sino e a discoteca. E27 (portão), porque o quadro de Breno chamaria atenção para ele. A foto 2 de E19, porque mostra a base do pedestal antes do capítulo 6.
 
-1. A foto não mostra nada além do texto da evidência: nenhum objeto, nenhum rosto e nenhuma hora a mais.
+## Regras de spoiler para a imagem
+
+1. A foto mostra só o que o texto da evidência diz, sem objeto, rosto ou horário a mais.
 2. Nenhuma foto mostra corpo, sangue ou ferimento.
-3. Não aparece carpete em nenhuma foto, porque P17 deixa a cor em aberto. Também não aparece chão molhado no saguão.
-4. Relógios, painéis e carimbos de câmera mostram só a hora que está no texto. Os prints de celular saem sem barra de status com hora, sem duração no áudio e sem sinal de lida.
-5. As plaquinhas são do mesmo tamanho, numeradas na ordem do texto, uma por item citado. Nenhuma pode ficar maior nem levar cor diferente.
-6. O sino, o troféu, o extintor, a chave de grifo, o peso de porta e o pedestal aparecem limpos e inteiros, sem marca.
-7. E09 e E30 mostram o mesmo saguão em ângulos diferentes. O texto já liga as duas noites, e a foto não deve reforçar essa ligação.
-8. E19 não mostra o balcão do saguão, porque E30 diz que nenhuma foto do processo mostra o balcão.
-9. Os rostos seguem as fichas do Pixel, com a idade certa para cada ano. Em P43, o rosto de Josué aparece pouco nítido.
+3. Nenhuma foto mostra carpete, e o chão do saguão aparece sem água.
+4. Relógios, painéis e horários de câmera mostram só a hora do texto. Os prints saem sem barra de status, sem duração no áudio e sem sinal de lida.
+5. As plaquinhas são todas do mesmo tamanho e da mesma cor, numeradas na ordem do texto.
+6. Os objetos aparecem limpos e inteiros, sem marca.
+7. FT01 não mostra o balcão, e FT03 também não.
+8. Os rostos seguem as fichas do Pixel, com a idade de cada ano. Em FT05, o rosto aparece pouco nítido.

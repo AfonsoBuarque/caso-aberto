@@ -1,0 +1,194 @@
+{
+ "caso": "caso-01",
+ "solucao": {
+  "suspeito": "S1",
+  "arma": "A5",
+  "local": "L2"
+ },
+ "revelacao": {
+  "texto": "A voz que a cidade ouviu às onze, nas duas noites, era uma gravação. Em 2026 chovia forte, e Téo falava de um céu cheio de estrelas. Quando o episódio começou, ele já estava morto. Em 1998, o programa falava de um jogo que ainda ia começar.\n\nÀs 22h04, Breno Salgueiro saiu pela frente. Poucos minutos depois, voltou pelos fundos. Do telefone da oficina, perguntou onde Téo estava. Téo procurava uma fita na discoteca. Breno já tinha ouvido a gravação: o nome só sairia na segunda, depois de uma conversa. Mesmo assim, pegou o sino que Anselmo usava havia anos, e que Téo levava na maleta.\n\nEle levou Téo até o saguão no carrinho dos discos, encenou uma queda e correu para o Morro do Sino. Às 22h59 religou o sinal, para parecer que tinha ido consertar a repetidora. Às 23h55 ligou para a portaria, do telefone da cabine, para que anotassem que ele estava lá.\n\nJosué não estava lá. Estava na cela, nas duas conferências da noite. Em 1998, a mesma mão já tinha feito a mesma cena, e a hora usada no processo era a hora de uma fita.",
+  "provas": [
+   {
+    "item": "suspeito",
+    "pistas": [
+     "E02",
+     "E03",
+     "E05",
+     "E07",
+     "E11",
+     "E14",
+     "E16",
+     "P03",
+     "P04",
+     "P06",
+     "P07",
+     "P08",
+     "P09",
+     "P12",
+     "P13",
+     "P15",
+     "P19",
+     "P20",
+     "P22",
+     "P24"
+    ],
+    "explicacao": "Téo morreu entre 22h28 e 22h31. Nessa hora, Caio estava no ar, ao vivo, no estúdio fechado. Ivone, Lívia, Norma e Raul estavam no centro, a 20 minutos da rádio. Breno disse que às 22h20 já estava na repetidora, mas o painel só registra a porta aberta às 22h57."
+   },
+   {
+    "item": "arma",
+    "pistas": [
+     "E02",
+     "E03",
+     "E04",
+     "E07",
+     "E11",
+     "E14",
+     "E16",
+     "P03",
+     "P05",
+     "P06",
+     "P08",
+     "P09",
+     "P14",
+     "P19",
+     "P21"
+    ],
+    "explicacao": "A marca é lisa e abaulada, sem tinta e sem pó de pedra. A chave de grifo e o troféu têm quinas e estavam no centro. O extintor estava na recarga. O pedestal solta tinta. O peso de porta solta pó e ficou trancado na copa. Sobra o sino."
+   },
+   {
+    "item": "local",
+    "pistas": [
+     "E03",
+     "E04",
+     "E05",
+     "E07",
+     "E14",
+     "E16",
+     "P02",
+     "P03",
+     "P08",
+     "P11",
+     "P13",
+     "P17",
+     "P19",
+     "P21",
+     "P46"
+    ],
+    "explicacao": "Havia carpete no cabelo e no casaco. A copa, a garagem, a sala de transmissão e o terraço não têm carpete, e o estúdio ficou fechado com Caio no ar. Sobra a discoteca."
+   }
+  ],
+  "pistas_falsas": [
+   {
+    "pista": "P23",
+    "explicacao": "O crachá no saguão. A presilha quebrou na quinta. A zeladora deixou na mesinha, que virou quando a queda foi encenada."
+   },
+   {
+    "pista": "P34",
+    "explicacao": "A fita 14. Não foi Norma. Breno a tirou da prateleira um mês antes, porque nela Anselmo lia a lista das compras."
+   },
+   {
+    "pista": "P01",
+    "explicacao": "A mensagem apagada. Quem mandou tinha medo de perder a concessão. O nome não seria dito naquela noite."
+   },
+   {
+    "pista": "P16",
+    "explicacao": "A mensagem sobre a venda. Desabafo de quem estava sem dinheiro. O café de sábado era para conversar, não para calar ninguém."
+   },
+   {
+    "pista": "P18",
+    "explicacao": "A minuta da faixa das onze. A ideia era passar o horário ao podcast. Só faltava a outra assinatura."
+   },
+   {
+    "pista": "E05",
+    "explicacao": "O silêncio depois das dez para as onze. Tocou só música, mas o crime já tinha acontecido."
+   },
+   {
+    "pista": "P07",
+    "explicacao": "A mão cortada. O corte foi no depósito, e o curativo levou a hora do crime. O recado foi apagado por vergonha de insistir."
+   },
+   {
+    "pista": "P22",
+    "explicacao": "A mão cortada. O corte foi no depósito, e o curativo levou a hora do crime. O recado foi apagado por vergonha de insistir."
+   },
+   {
+    "pista": "P10",
+    "explicacao": "A nota com três nomes. Dois assinaram de boa-fé. Só quem recebeu sabia que as caixas nunca chegaram."
+   },
+   {
+    "pista": "P25",
+    "explicacao": "A coroa de flores. Dirce encomendou, do ramal da casa, e pagou em dinheiro. A faixa é o pesar dela. Não aponta quem matou."
+   },
+   {
+    "pista": "P32",
+    "explicacao": "A advertência. O portão dos fundos amanhecia aberto. A bronca no saguão não era com quem recebeu o papel."
+   },
+   {
+    "pista": "P44",
+    "explicacao": "Os depósitos sem nome. Todo mês, desde 2001, na agência da cidade. Nenhuma outra prova casa com o valor ou com a data. O remetente fica anônimo, e isso não aponta uma mão."
+   }
+  ]
+ },
+ "aparelhos": [
+  {
+   "capitulo": 4,
+   "senhas": [
+    "0309"
+   ]
+  }
+ ],
+ "revisao": {
+  "basta": 2,
+  "perguntas": [
+   {
+    "id": "hora",
+    "aceita": [
+     [
+      "E29"
+     ],
+     [
+      "E21",
+      "E31",
+      "P30"
+     ],
+     [
+      "E22",
+      "E31",
+      "P30"
+     ],
+     [
+      "P30",
+      "P48"
+     ]
+    ]
+   },
+   {
+    "id": "digital",
+    "aceita": [
+     [
+      "E23"
+     ],
+     [
+      "P31"
+     ],
+     [
+      "E19",
+      "E29"
+     ]
+    ]
+   },
+   {
+    "id": "mesma",
+    "aceita": [
+     [
+      "E09",
+      "E30"
+     ],
+     [
+      "E32",
+      "P29"
+     ]
+    ]
+   }
+  ]
+ }
+}
