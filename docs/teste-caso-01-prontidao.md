@@ -47,7 +47,7 @@ Rodei numa instância isolada (servidor do código-fonte atual na porta 3100, ba
 ## Achados
 - **C1 (média): as 11 fotos não existem.** Todas as 11 imagens que o caso usa respondem 404 (`/midia/...`). Confirmado no celular: ícone de imagem quebrada nas provas e em "Fotos da cena". Pixel precisa entregar `ft01` a `ft11`.
 - **C2 (baixa): sem áudio.** `casos/caso-01/audios` está vazio; as 23 falas do Delegado só aparecem em texto.
-- **C3 (baixa, já avisada pelo Sherlock; Cortana implementando):** capítulo "aparelho" roda como investigação (sem a trava da senha); a regra "fechar a revisão antes do capítulo 6" não é aplicada; as 18 perguntas do interrogatório estão num campo que o servidor ignora.
+- **C3 (aparelho e pasta: CORRIGIDO; interrogatório segue aberto):** o capítulo 4 agora tem aparelho trancado. Teste com 3, 6 e 8 detetives: começa fechado, "Pronto" é recusado (`aparelho_fechado`), senha errada diz não, repetida é recusada, dica cedo é recusada, a certa abre e libera as pistas do capítulo. Pasta com `registro_desde` 6 (Sherlock/Cortana). Ainda aberto: as 18 perguntas do interrogatório estão num campo que o servidor ignora (mecânica ainda não existe). Não testei no navegador a tela do aparelho nem o caminho "3 erradas + dica abre".
 - **C4: não é achado.** Visita abre sempre (3 provas erradas + 2 dicas abrem a versão curta): intenção confirmada pela Zelda.
 - **C5 (baixa): aspas.** Os 36 textos com citação usam aspas retas (`"`), nenhuma curva.
 - **C6 (baixa): suíte do servidor oscila sob carga.** Com a máquina em load 13 a 17, 10 de 54 testes falharam por tempo; os mesmos arquivos passam um a um. Não é bug de jogo.
@@ -61,6 +61,8 @@ Rodei numa instância isolada (servidor do código-fonte atual na porta 3100, ba
 ## Ainda não testado
 - 189 textos e regras seguem sem leitura humana (aviso do verificador).
 - TV caindo no cap. 3 (visita) e celular com a vez caindo na visita no 2º jogador seguido.
-- Aparelho (cap. 4) com trava de senha: depende de C3.
+- Tela do aparelho (cap. 4) no celular e na TV, e o caminho "3 senhas erradas, dica, 2ª dica abre"; aparelho aberto pelo fim do capítulo.
+- Visita: o texto de abertura do cap. 3 mudou (fala D03 virou abertura, sem voz); não reli no navegador.
+- Campo `visita.vezSemSinal` da Cortana (C8): só o servidor foi feito; a TV ainda precisa mostrar.
 - Fotos reais e áudio (C1, C2).
 - Servidor docker antigo (build antigo, porta 3000): a rodada foi no código atual, numa cópia; ele só roda o caso novo depois de reconstruir (`./jogo.sh`).

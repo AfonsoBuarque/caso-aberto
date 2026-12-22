@@ -181,6 +181,29 @@ async function jogarCaso01(apelidos: string[], modo: "cego" | "abre" = "cego", e
       resumo.quedas.pausaSaiuDepoisDaTv = await tv.ate((v) => v.relogio.pausa === "nao", "o relógio andar", 4000).then(() => true, () => false);
       resumo.quedas.celularVeRetomada = await cel[0]!.ate((v) => v.relogio.pausa === "nao", "retomada no celular", 4000).then(() => true, () => false);
     }
+    if (cap.tipo === "aparelho") {
+      // Capítulo do aparelho (cap. 4): trancado até abrir. A senha vem do segredo na hora; não é escrita em lugar nenhum.
+      const ap: any = (cel[0]!.v as any).aparelho;
+      const senhaCerta: string = segredo.aparelhos.find((a: any) => a.capitulo === n)?.senhas?.[0];
+      resumo.aparelho = { bloco: !!ap, fechadoNoInicio: ap ? ap.aberto === false : null };
+      if (ap && senhaCerta) {
+        const pistasAntes = cel[0]!.v.comuns.length;
+        const recusaPronto = await cel[0]!.pedir("rodada:pronto");
+        resumo.aparelho.prontoFechadoRecusado = !recusaPronto.ok && recusaPronto.erro === "aparelho_fechado";
+        const errada = senhaCerta === "1111" ? "2222" : "1111";
+        const rErrada = await cel[0]!.pedir("senha:tentar", { palpite: errada });
+        resumo.aparelho.erradaRecusada = rErrada.ok && rErrada.certa === false;
+        const repetida = await cel[0]!.pedir("senha:tentar", { palpite: errada });
+        resumo.aparelho.repetidaRecusada = !repetida.ok && repetida.erro === "senha_repetida";
+        const dicaCedo = await cel[0]!.pedir("senha:pedir_dica", { quero: true });
+        resumo.aparelho.dicaCedoRecusada = !dicaCedo.ok && dicaCedo.erro === "dica_senha_fechada";
+        const rCerta = await cel[0]!.pedir("senha:tentar", { palpite: senhaCerta });
+        resumo.aparelho.certaAbre = rCerta.ok && rCerta.certa === true;
+        await Promise.all(cel.map((c) => c.ate((v) => (v as any).aparelho?.aberto === true, "o aparelho aberto", 4000).catch(() => resumo.textosRuins.push("aparelho_nao_abriu"))));
+        resumo.aparelho.comunsLiberados = cel[0]!.v.comuns.length - pistasAntes;
+        for (const c of cel) await compartilharTudo(c);
+      }
+    }
     if (cap.tipo === "visita") await jogarVisita(cel, resumo, modo, n);
     if (n === caso.revisao.capitulo) cap.pastaVista = cel.every((c) => !!c.v.eu.revisao);
 
@@ -298,6 +321,10 @@ for (const n of [6, 3, 8]) {
     expect(r.vazamentos).toEqual([]);
     expect(r.visita.abertas).toBe(r.visita.total);
     expect(r.final).toBeTruthy();
+    // Aparelho (cap. 4): fechado no início, "Pronto" recusado, senha errada/repetida/dica cedo recusadas, a certa abre e libera pistas.
+    console.log(`n=${n} aparelho`, JSON.stringify(r.aparelho));
+    expect(r.aparelho).toMatchObject({ bloco: true, fechadoNoInicio: true, prontoFechadoRecusado: true, erradaRecusada: true, repetidaRecusada: true, dicaCedoRecusada: true, certaAbre: true });
+    expect(r.aparelho.comunsLiberados).toBeGreaterThan(0);
   }, 180_000);
 }
 
