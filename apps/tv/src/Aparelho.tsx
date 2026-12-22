@@ -46,6 +46,34 @@ export function PainelAparelho({ a, apelidos, semLimite }: { a: VisaoAparelho; a
   const faltam = Math.max(0, SENHA.erradasParaDica - a.erradas.length);
   const ultima = a.dica.textos.at(-1);
   const ultimas = a.erradas.slice(-4).map((e) => e.palpite);
+  const riscadas = ultimas.map((p, i) => (
+    <span key={i} style={{ textDecoration: "line-through", marginRight: 18, color: A.fg }}>{p}</span>
+  ));
+  // Com a dica liberada, pedido e erradas dividem uma linha: o quadro não pode subir além de 704 px,
+  // onde começa o painel "Cor e letra do anel" (caixa da direita, 474 a 694 px). Cabem 3 linhas de dica.
+  if (a.dica.liberada) {
+    const pedido = a.dica.mesas.length ? `${a.dica.mesas.length} de ${a.dica.precisa} pediram` : `peçam no celular (${a.dica.precisa} precisam)`;
+    return (
+      <div className="aparelho-tv">
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <Cadeado aberto={false} cor={A.fg} />
+          <p className="din" style={{ fontSize: 44, margin: 0, flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nome} trancado</p>
+          <p style={{ fontSize: 28, margin: 0, flex: "none", maxWidth: 400, whiteSpace: "nowrap", overflow: "hidden", color: A.sub }}>
+            Erradas: {riscadas.slice(-3)}
+          </p>
+        </div>
+        <p style={{ fontSize: 29, margin: "6px 0 0", whiteSpace: "nowrap" }}>{semLimite ? "Tentem a senha no celular. O capítulo acaba quando ele abrir." : "Tentem a senha no celular. O Pronto só vale depois de abrir."}</p>
+        {ultima && (
+          <p style={{ fontSize: 30, margin: "8px 0 0", color: A.acento }}>
+            <b>Dica {a.dica.textos.length}:</b> {semExemplo(ultima)}
+          </p>
+        )}
+        <p style={{ fontSize: 28, margin: "8px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {a.dica.abreNaProxima ? "Mais uma dica abre o aparelho" : ultima ? "Outra dica" : "Dica liberada"}: {pedido}.
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="aparelho-tv">
       <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -53,23 +81,13 @@ export function PainelAparelho({ a, apelidos, semLimite }: { a: VisaoAparelho; a
         <p className="din" style={{ fontSize: 44, margin: 0, flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nome} trancado</p>
       </div>
       <p style={{ fontSize: 29, margin: "6px 0 0", whiteSpace: "nowrap" }}>{semLimite ? "Tentem a senha no celular. O capítulo acaba quando ele abrir." : "Tentem a senha no celular. O Pronto só vale depois de abrir."}</p>
-      {ultima && (
-        <p style={{ fontSize: 30, margin: "8px 0 0", color: A.acento }}>
-          <b>Dica {a.dica.textos.length}:</b> {semExemplo(ultima)}
-        </p>
-      )}
       {a.erradas.length > 0 && (
         <p style={{ fontSize: 28, margin: "8px 0 0", color: A.sub, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {a.erradas.length} errada{a.erradas.length > 1 ? "s" : ""}:{" "}
-          {ultimas.map((p, i) => (
-            <span key={i} style={{ textDecoration: "line-through", marginRight: 18, color: A.fg }}>{p}</span>
-          ))}
+          {a.erradas.length} errada{a.erradas.length > 1 ? "s" : ""}: {riscadas}
         </p>
       )}
-      <p style={{ fontSize: 28, margin: "8px 0 0", color: a.dica.liberada ? A.fg : A.sub }}>
-        {a.dica.liberada
-          ? `${a.dica.abreNaProxima ? "Mais uma dica abre o aparelho" : "Dica liberada"}: ${a.dica.mesas.length ? `${a.dica.mesas.length} de ${a.dica.precisa} pediram` : `peçam no celular (${a.dica.precisa} precisam)`}.`
-          : `Dica depois de ${SENHA.erradasParaDica} senhas erradas diferentes. Falta${faltam > 1 ? "m" : ""} ${faltam}.`}
+      <p style={{ fontSize: 28, margin: "8px 0 0", color: A.sub }}>
+        Dica depois de {SENHA.erradasParaDica} senhas erradas diferentes. Falta{faltam > 1 ? "m" : ""} {faltam}.
       </p>
     </div>
   );
