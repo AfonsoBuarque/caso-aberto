@@ -1,10 +1,11 @@
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { EsbocoVisita } from "./Visita";
+import { EsbocoInterrogatorio } from "./Interrogatorio";
 import { EsbocoRevelacao } from "./Revelacao";
 import { EsbocoMural } from "./mural/EsbocoMural";
 import "./estilo.css";
 
 const esboco = new URLSearchParams(location.search).get("esboco");
 
-createRoot(document.getElementById("raiz")!).render(esboco === "visita" ? <EsbocoVisita /> : esboco === "revelacao" ? <EsbocoRevelacao /> : esboco === "mural" ? <EsbocoMural /> : <App />);
+createRoot(document.getElementById("raiz")!).render(esboco === "visita" ? <EsbocoVisita /> : esboco === "interrogatorio" ? <EsbocoInterrogatorio /> : esboco === "revelacao" ? <EsbocoRevelacao /> : esboco === "mural" ? <EsbocoMural /> : <App />);

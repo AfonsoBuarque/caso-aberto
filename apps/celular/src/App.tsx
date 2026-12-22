@@ -9,6 +9,7 @@ import { vigiarToques } from "./acordado";
 import { Entrada } from "./Entrada";
 import { Mural } from "./Mural";
 import { Visita } from "./Visita";
+import { CartaoDepoimento, Interrogatorio } from "./Interrogatorio";
 import { Folha, Imagem, LinhaPista, Secao, comEnsaio, comoPista, conexao, gravarSessao, guardadasTodas, lerSessao, pistasVisiveis, usarToken, type Fazer, type PropsTela, type Sessao } from "./pecas";
 
 const salaDaUrl = new URLSearchParams(location.search).get("sala")?.toUpperCase();
@@ -90,8 +91,8 @@ function Recado({ titulo, texto, botao, acao }: { titulo: string; texto: string;
   );
 }
 
-type Aba = "visita" | "acusar" | "pasta" | "pistas" | "mural" | "arquivo" | "caderno";
-const NOME_ABA: Record<Aba, string> = { visita: "Visita", acusar: "Acusar", pasta: "Pasta", pistas: "Pistas", mural: "Mural", arquivo: "Arquivo", caderno: "Caderno" };
+type Aba = "visita" | "perguntas" | "acusar" | "pasta" | "pistas" | "mural" | "arquivo" | "caderno";
+const NOME_ABA: Record<Aba, string> = { visita: "Visita", perguntas: "Perguntas", acusar: "Acusar", pasta: "Pasta", pistas: "Pistas", mural: "Mural", arquivo: "Arquivo", caderno: "Caderno" };
 
 function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) {
   const { fase } = v.partida;
@@ -103,6 +104,7 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
   const [noAr, setNoAr] = useState(0);
   const caderno = useCaderno(v);
   const emVisita = v.visita !== null;
+  const emInterrogatorio = !!v.interrogatorio;
 
   useEffect(() => {
     if (!toast) return;
@@ -111,8 +113,8 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
   }, [toast]);
   useEffect(() => {
     setSel([]);
-    setAba(fase === "acusacao" ? "acusar" : emVisita ? "visita" : "pistas");
-  }, [fase, v.partida.rodada, emVisita]);
+    setAba(fase === "acusacao" ? "acusar" : emVisita ? "visita" : emInterrogatorio ? "perguntas" : "pistas");
+  }, [fase, v.partida.rodada, emVisita, emInterrogatorio]);
 
   const avisar = useCallback((t: string, ruim = false) => setToast((x) => ({ t, ruim, n: (x?.n ?? 0) + 1 })), []);
   const fazer: Fazer = useCallback(async (nome, dados) => {
@@ -128,7 +130,7 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
   const parado = v.relogio.pausa === "guardada";
   const jogando = !parado && (v.partida.rodada !== null || fase === "acusacao");
   const pasta = v.eu.revisao ? (["pasta"] as const) : [];
-  const abas: Aba[] = fase === "acusacao" ? ["acusar", ...pasta, "pistas", "mural", "arquivo", "caderno"] : [...(emVisita ? (["visita"] as const) : []), ...pasta, "pistas", "mural", "arquivo", "caderno"];
+  const abas: Aba[] = fase === "acusacao" ? ["acusar", ...pasta, "pistas", "mural", "arquivo", "caderno"] : [...(emVisita ? (["visita"] as const) : []), ...(emInterrogatorio ? (["perguntas"] as const) : []), ...pasta, "pistas", "mural", "arquivo", "caderno"];
   const pedidosDeOutros = v.mural.pedidos.filter((p) => p.pedidoPorMesa !== v.eu.mesa).length;
   const ligando = aba === "mural" && sel.filter((id) => v.mural.cartoes.some((c) => c.id === id)).length === 2;
 
@@ -152,6 +154,18 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
           mesas={v.mesas}
           provas={[...v.arquivo.pistas, ...v.comuns]}
           minhaMesa={v.eu.mesa}
+          pedir={(nome, dados) => void fazer(nome, dados)}
+          pronto={<Pronto {...props} guardadas={guardadasTodas(v).length} fala="Pronto, por mim pode seguir" />}
+        />
+      )}
+      {jogando && aba === "perguntas" && v.interrogatorio && (
+        <Interrogatorio
+          interrogatorio={v.interrogatorio}
+          suspeitos={v.caso.suspeitos}
+          mesas={v.mesas}
+          minhaMesa={v.eu.mesa}
+          jogo={v.eu.situacao === "ativa"}
+          desvio={e.desvio}
           pedir={(nome, dados) => void fazer(nome, dados)}
           pronto={<Pronto {...props} guardadas={guardadasTodas(v).length} fala="Pronto, por mim pode seguir" />}
         />
@@ -319,7 +333,7 @@ function Pistas({ abrir, ...props }: PropsTela & { abrir: (id: string) => void }
       <Secao titulo="De todos" vazio={v.comuns.length ? undefined : "Nada por enquanto."}>
         {recentes(v.comuns).map((p) => <LinhaPista key={p.id} p={p} estado={{ t: "Comum" }} nota={noMural(p.id)} abrir={() => abrir(p.id)} />)}
       </Secao>
-      {rodada && !v.visita && <Pronto {...props} guardadas={guardadasTodas(v).length} fala="Pronto, por mim pode seguir" />}
+      {rodada && !v.visita && !v.interrogatorio && <Pronto {...props} guardadas={guardadasTodas(v).length} fala="Pronto, por mim pode seguir" />}
     </div>
   );
 }
@@ -485,7 +499,8 @@ function Arquivo({ v, abrir }: { v: VisaoCelular; abrir: (id: string) => void })
   const apelido = (mesa?: number) => v.mesas.find((m) => m.mesa === mesa)?.apelido;
   // Os filtros saem das próprias pistas: capítulo que ainda não entregou nada não aparece.
   const [cap, setCap] = useState<number | null>(null);
-  const capitulos = [...new Set([...v.arquivo.pistas, ...v.comuns, ...v.arquivo.lembrancas].map((p) => p.rodada))].sort((a, b) => a - b);
+  const capitulos = [...new Set([...v.arquivo.pistas, ...v.comuns, ...v.arquivo.lembrancas].map((p) => p.rodada).concat((v.arquivo.depoimentos ?? []).map((d) => d.capitulo)))].sort((a, b) => a - b);
+  const depoimentos = [...(v.arquivo.depoimentos ?? [])].filter((d) => cap === null || d.capitulo === cap).sort((a, b) => a.ordem - b.ordem);
   const doCap = <T extends { rodada: number }>(l: T[]) => (cap === null ? l : l.filter((p) => p.rodada === cap));
   const compartilhadas = doCap(v.arquivo.pistas), comuns = doCap(v.comuns), lembrancas = doCap(v.arquivo.lembrancas.map(comoPista));
   return (
@@ -507,6 +522,11 @@ function Arquivo({ v, abrir }: { v: VisaoCelular; abrir: (id: string) => void })
       {lembrancas.length > 0 && (
         <Secao titulo="Lembranças">
           {lembrancas.map((l) => <LinhaPista key={l.id} p={l} abrir={() => abrir(l.id)} />)}
+        </Secao>
+      )}
+      {depoimentos.length > 0 && (
+        <Secao titulo="Depoimentos">
+          {depoimentos.map((d) => <CartaoDepoimento key={d.perguntaId} d={d} suspeito={semExemplo(v.caso.suspeitos.find((s) => s.id === d.suspeito)?.nome ?? "")} quem={d.porMesa === v.eu.mesa ? "Você" : (apelido(d.porMesa) ?? "")} />)}
         </Secao>
       )}
       <Secao titulo={`Recados: ${semExemplo(v.caso.delegado.nome)}`} vazio={v.arquivo.recados.length ? undefined : "Nenhum recado ainda."}>

@@ -8,6 +8,7 @@ import { A, AVISO_PAUSA, NOME_ETIQUETA, Simbolo, corMesa, iniciais, mmss, nomeFa
 import { Anel, Mural } from "./mural/Mural";
 import { Delegado } from "./Delegado";
 import { Visita } from "./Visita";
+import { Interrogatorio } from "./Interrogatorio";
 import { TelaRevelacaoV3 } from "./Revelacao";
 import { useCaber } from "./caber";
 
@@ -318,12 +319,23 @@ function Partida({ v, relogio, desvio, delegado, avisos, conectado, novaPartida 
           aviso={v.votacaoPausa?.para === "pausar" ? `Pausar o caso? ${v.votacaoPausa.mesas.length} de ${v.votacaoPausa.precisa} aceitaram` : null}
         />
       )}
-      {!v.visita && (v.partida.rodada !== null || fase === "acusacao") && (
+      {v.interrogatorio && !v.visita && (
+        <Interrogatorio
+          interrogatorio={v.interrogatorio}
+          capitulo={{ numero: v.partida.rodada ?? 0, total: v.partida.totalRodadas, titulo: semExemplo(v.caso.rodadas.find((r) => r.numero === v.partida.rodada)?.titulo ?? "") }}
+          suspeitos={v.caso.suspeitos}
+          mesas={v.mesas}
+          exemplo={v.partida.exemplo}
+          desvio={desvio}
+          aviso={v.votacaoPausa?.para === "pausar" ? `Pausar o caso? ${v.votacaoPausa.mesas.length} de ${v.votacaoPausa.precisa} aceitaram` : null}
+        />
+      )}
+      {!v.visita && !v.interrogatorio && (v.partida.rodada !== null || fase === "acusacao") && (
         <Sala v={v} restante={restante} letras={letras} apelidos={apelidos} avisos={avisos} />
       )}
       {(fase === "revelacao" || fase === "destaque" || fase === "encerrada") && <Revelacao v={v} letras={letras} agora={agoraServidor} novaPartida={novaPartida} />}
       {fase === "abandonada" && <Recado titulo="Partida encerrada" texto="Abra uma nova partida para jogar de novo." botao="Nova partida" acao={novaPartida} />}
-      {fase !== "revelacao" && fase !== "destaque" && fase !== "encerrada" && !v.visita && (
+      {fase !== "revelacao" && fase !== "destaque" && fase !== "encerrada" && !v.visita && !v.interrogatorio && (
         <Delegado fala={delegado} nome={v.caso.delegado.nome} imagem={v.caso.delegado.imagem} restanteMs={falaRestante} duracaoMs={delegado ? delegado.terminaEm - delegado.comecouEm : 1} />
       )}
     </>
