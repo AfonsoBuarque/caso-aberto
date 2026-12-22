@@ -33,9 +33,19 @@ function Resposta({ r, suspeito, quem, agora }: { r: NonNullable<VisaoInterrogat
   const [comeco] = useState(() => Math.max(agora, r.ate - 60_000));
   const falta = Math.max(0, r.ate - agora);
   const audio = useRef<HTMLAudioElement>(null);
-  useEffect(() => void audio.current?.play().catch(() => undefined), [r.perguntaId]);
+  // O navegador pode barrar o som (TV recarregada sem clique): avisa e toca no primeiro clique.
+  const [mudo, setMudo] = useState(false);
+  const tocar = () => void audio.current?.play().then(() => setMudo(false), () => setMudo(true));
+  useEffect(tocar, [r.perguntaId]);
+  const faltaRef = useRef(falta);
+  faltaRef.current = falta;
+  // TV que entra no meio da resposta: o áudio começa do ponto em que a resposta está.
+  const alinhar = (el: HTMLAudioElement) => {
+    const ponto = el.duration - faltaRef.current / 1000;
+    if (Number.isFinite(ponto) && ponto > 1) el.currentTime = Math.min(ponto, el.duration);
+  };
   return (
-    <motion.div key={r.perguntaId} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ position: "absolute", inset: 0 }}>
+    <motion.div key={r.perguntaId} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ position: "absolute", inset: 0 }} onClick={mudo ? tocar : undefined}>
       <div className="caixa" style={{ left: 48, top: 96, width: 600, paddingBottom: 18, background: A.papel, borderColor: A.papel, color: A.tinta }}>
         <div style={{ margin: 20 }}><Rosto s={suspeito} tam={556} /></div>
         <p className="din corta" style={{ fontSize: 50, margin: "0 24px" }}>{semExemplo(suspeito?.nome ?? "")}</p>
@@ -49,11 +59,12 @@ function Resposta({ r, suspeito, quem, agora }: { r: NonNullable<VisaoInterrogat
       </div>
       <div className="caixa" style={{ left: 688, top: 876, width: 1184, height: 80, display: "flex", alignItems: "center", gap: 24, padding: "0 28px", boxSizing: "border-box" }}>
         <span className="din" style={{ fontSize: 34, whiteSpace: "nowrap" }}>{falta > 0 ? `Respondendo · ${mmss(falta)}` : "A vez já vai passar"}</span>
+        {mudo && <span style={{ fontSize: 28, color: A.acento, whiteSpace: "nowrap" }}>Som bloqueado: clique na TV</span>}
         <span style={{ flex: 1, height: 14, background: A.fio }}>
           <span style={{ display: "block", height: "100%", background: A.acento, width: `${Math.min(100, Math.max(0, (falta / Math.max(1, r.ate - comeco)) * 100))}%`, transition: "width 0.25s linear" }} />
         </span>
       </div>
-      {r.audio && <audio ref={audio} src={r.audio} autoPlay />}
+      {r.audio && <audio ref={audio} src={r.audio} autoPlay onLoadedMetadata={(e) => alinhar(e.currentTarget)} />}
     </motion.div>
   );
 }
