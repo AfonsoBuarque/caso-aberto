@@ -13,7 +13,7 @@ let banco: Awaited<ReturnType<typeof bancoDeTeste>>;
 let s: Servidor;
 beforeAll(async () => {
   banco = await bancoDeTeste("promocao");
-  s = await subir(banco.cfg({ escalaTempo: 0.02 }));
+  s = await subir(banco.cfg({ escalaTempo: 0.04 })); // acusação de 4,8 s: folga para máquina carregada
 });
 afterAll(async () => {
   await s?.parar();

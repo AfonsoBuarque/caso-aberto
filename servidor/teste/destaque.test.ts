@@ -14,7 +14,7 @@ afterAll(async () => {
   await s?.parar();
   await banco?.apagar();
 });
-const subir = async () => (await import("./ajuda.ts")).subir(banco.cfg({ escalaTempo: 0.02 })); // 90 s viram 1,8 s
+const subir = async () => (await import("./ajuda.ts")).subir(banco.cfg({ escalaTempo: 0.04 })); // 90 s viram 3,6 s; acusação de 4,8 s
 
 const CERTA = { suspeito: "S2", arma: "A3", local: "L1" };
 const ERRADA = { suspeito: "S1", arma: "A1", local: "L2" };
@@ -62,7 +62,7 @@ test("quem não jogou não recebe voto; voto com a partida parada fica gravado; 
   await caio.fazer("destaque:votar", { mesa: null }); // abster
   await duda.fazer("destaque:votar", { mesa: 1 });
   await tv.ate((v) => v.destaque!.votantes.every((x) => x.registrado), "os 4 votos");
-  await new Promise((r) => setTimeout(r, 2500)); // mais que os 90 s (1,8 s aqui)
+  await new Promise((r) => setTimeout(r, 4500)); // mais que os 90 s (3,6 s aqui)
   expect(tv.v.partida.fase).toBe("destaque");
   expect(tv.v.destaque!.mesas).toEqual([]);
   const caioViu = caio.avisos.filter((a: any) => a.tipo === "destaque_votou").map((a: any) => a.mesa);
@@ -116,7 +116,7 @@ test("sem caso resolvido, ou com menos de 3 presentes, não há votação", asyn
     await ateAcusacao(tv, cel);
     for (const c of [mel, oto]) await c.fazer("acusacao:marcar", CERTA);
     for (const c of [mel, oto]) await c.fazer("acusacao:confirmar");
-    nil.desligar(); // depois de 120 s sem sinal (2,4 s aqui), deixa de contar como presente
+    nil.desligar(); // depois de 120 s sem sinal (4,8 s aqui), deixa de contar como presente
     await tv.ate((v) => v.partida.fase === "encerrada", "o fim", 15_000);
     expect(tv.v.revelacao!.final).toBe("resolvido");
     expect(tv.v.destaque).toBeNull();

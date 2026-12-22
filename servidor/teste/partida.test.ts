@@ -8,7 +8,7 @@ let banco: Awaited<ReturnType<typeof bancoDeTeste>>;
 let s: Servidor;
 beforeAll(async () => {
   banco = await bancoDeTeste("partida");
-  s = await subir(banco.cfg({ escalaTempo: 0.02 })); // 50 vezes mais rápido
+  s = await subir(banco.cfg({ escalaTempo: 0.04 })); // 25 vezes mais rápido (acusação de 4,8 s: folga para máquina carregada)
 });
 afterAll(async () => {
   await s?.parar();
@@ -123,14 +123,14 @@ test("delegado: fila de 1, intervalo, arquivo e nunca numa ligação", async () 
   // Tirar e prender de novo não repete a fala, e o número é o mesmo
   await cel[0]!.fazer("mural:desfazer", { alvo: "cartao", id: e02.cartaoId });
   await cel[0]!.fazer("mural:prender", { item: "E02" });
-  await tv.ate((v) => v.arquivo.recados.length === 4, "abertura e 3 recados", 5000);
+  await tv.ate((v) => v.arquivo.recados.length === 4, "abertura e 3 recados", 10_000);
   await espera(300);
   expect(antes).toBeGreaterThan(0);
   expect(tv.v.arquivo.recados.length).toBe(4);
   expect(tv.v.mural.cartoes.find((k) => k.item === "E02")!.numero).toBe(1);
-  // Entre o fim de uma e o começo da outra: 30 s de jogo (600 ms aqui)
+  // Entre o fim de uma e o começo da outra: 30 s de jogo (1,2 s aqui)
   const d = tv.delegados;
-  for (let i = 1; i < d.length; i++) expect(d[i]!.comecouEm - d[i - 1]!.terminaEm).toBeGreaterThanOrEqual(600);
+  for (let i = 1; i < d.length; i++) expect(d[i]!.comecouEm - d[i - 1]!.terminaEm).toBeGreaterThanOrEqual(1200);
   expect(d.length).toBe(tv.v.arquivo.recados.filter((r) => r.como === "apareceu").length);
   // Só id opaco: nada que diga a pista ou a ordem do roteiro
   for (const x of d) expect(Object.keys(x).sort()).toEqual(["comecouEm", "expressao", "id", "terminaEm", "texto"]);
