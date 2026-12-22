@@ -27,20 +27,24 @@ Para isso:
 
 - **Numa visita** (regras v3, seção 2), ele fala só na passagem do capítulo. Não comenta as provas mostradas nem as lembranças que voltam, para não competir com quem está contando.
 - Só a **primeira** vez que cada pista entra no mural na partida. Tirar e prender de novo não repete a fala.
-- Na abertura, na passagem de rodada e na acusação, a fala é a mesma em toda partida, independentemente do que o grupo fez.
+- Na abertura, na passagem de capítulo e na acusação, a fala é a mesma em toda partida, independentemente do que o grupo fez.
 - Ele não aparece na revelação. Quem conta o final é o narrador, como já está nas regras.
 
 ## 3. Quantas falas por caso
 
+A regra vale para casos em capítulos (regras v3): uma fala fixa na abertura, uma em cada passagem de capítulo e uma na acusação. Comentários: 3 em cada capítulo que tem pista, escolhidos pelo roteirista. O capítulo da visita e o da decisão só têm a passagem, sem comentário. A acusação pode passar de 8 segundos, porque toda fala tem pelo menos 20 palavras.
+
+**No caso 1 (7 capítulos, roteiro fechado em 21/12/2026), são 24 falas, todas na voz C:**
+
 | Tipo | Quantidade | Observação |
 |---|---|---|
-| Abertura, passagens de rodada e acusação | 4 | Fixas |
-| Comentários de pista | 12, sendo 4 por rodada | Escolhidas pelo roteirista |
-| **Total** | **16** | Caso de três rodadas. Cerca de 3 minutos de voz no máximo |
+| Abertura, passagens dos capítulos 2 a 6 e acusação | 7 | Fixas |
+| Comentários de pista | 17 | 3 nos capítulos 1, 2, 4 e 5, e 5 no capítulo 6, para a mistura não ficar só em pistas que ajudam |
+| **Total** | **24** | 3.598 caracteres, cerca de 4 minutos e meio de voz |
 
-**Caso com os capítulos da v3:** uma fala fixa na abertura, uma em cada passagem e uma na acusação. No caso 1 são 7 fixas. Comentários: 3 em cada capítulo que tem pista. O capítulo da visita só tem a passagem, sem comentário. A acusação pode passar de 8 segundos, porque toda fala tem pelo menos 20 palavras. No caso 1 o capítulo 6 tem 5 comentários, para a mistura não ficar só em pistas que ajudam.
+O verificador confere a quantidade em `casos/<caso>/roteiro/delegado.md`. A versão antiga desta regra, de três rodadas, tinha 16 falas (4 fixas e 12 comentários) e não vale mais.
 
-**Mistura dos comentários (corrigida em 21/12/2026):** vale a proporção, não um número fixo. A parte de pistas que ajudam entre as comentadas fica perto da parte de pistas que ajudam entre todas, no total e em cada rodada, com no máximo 15 pontos percentuais de diferença. Entre as que não ajudam, entram pistas falsas importantes e pistas inúteis. Assim, ouvir o delegado não muda a chance de a pista ser importante. O verificador confere.
+**Mistura dos comentários (corrigida em 21/12/2026):** vale a proporção, não um número fixo. A parte de pistas que ajudam entre as comentadas fica perto da parte de pistas que ajudam entre todas, no total e em cada capítulo, com no máximo 15 pontos percentuais de diferença. Entre as que não ajudam, entram pistas falsas importantes e pistas inúteis. Assim, ouvir o delegado não muda a chance de a pista ser importante. O verificador confere.
 
 ## 4. O que ele pode e o que não pode dizer
 
@@ -65,7 +69,7 @@ Para isso:
 - Fala, e a legenda aparece embaixo dele, também para quem não ouve bem.
 - Uma aparição por vez. Se duas pistas com fala entram juntas, a segunda espera a primeira terminar. Entre duas aparições, no mínimo 30 segundos. Se a fila passar de 2 falas, a mais antiga vai direto para o Arquivo, sem voz.
 - Ele espera a resposta de um suspeito e o "Mostrar na TV" terminarem.
-- O relógio da rodada não para enquanto ele fala.
+- Se o caso tiver relógio, ele não para enquanto o delegado fala.
 - **O rosto não dá pista.** A expressão depende só do momento da partida: neutra na abertura e nos comentários de pista, desconfiada no início dos capítulos do meio e apressada só na acusação. Nunca depende do tipo da pista.
 - Na acusação e na revelação, ele não comenta pistas.
 
@@ -76,5 +80,5 @@ Imagem e texto provisórios, sem voz. O servidor manda o evento "delegado aparec
 ## 7. Para testar com gente
 
 1. O grupo tenta adivinhar a importância da pista pela aparição do delegado?
-2. 16 falas são poucas ou demais para o caso inteiro?
+2. 24 falas são poucas ou demais para o caso inteiro?
 3. O quadro no canto atrapalha a leitura do mural?
