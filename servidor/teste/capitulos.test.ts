@@ -48,7 +48,7 @@ function seteCapitulos(caso: any) {
   c.duracoes_s = { abertura: "sem_limite", rodadas: TIPOS.map(() => "sem_limite"), acusacao: 120, revelacao: "sem_limite" };
   c.evidencias.E03.rodada = 7; // pista que só chega no último capítulo
   c.revisao.registro_desde = 3; // a pasta aparece no 1º, o registro só abre no 3º
-  c.delegado.falas.push({ id: "D06", momento: "rodada_7", texto: "EXEMPLO-FALA-CAPITULO-7.", duracao_s: 5 });
+  c.delegado.falas.push({ id: "D06", momento: "rodada_7", texto: "EXEMPLO-FALA-CAPITULO-7.", duracao_s: 5, audio: "audios/delegado/d06.mp3" });
   return c;
 }
 
@@ -62,6 +62,8 @@ beforeAll(async () => {
   await writeFile(arquivo, JSON.stringify(seteCapitulos(base)));
   await mkdir(path.join(destino, "jogo", "imagens"));
   await writeFile(path.join(destino, "jogo", "imagens", "pessoa.webp"), "RETRATO-EXEMPLO");
+  await mkdir(path.join(destino, "jogo", "audios", "delegado"), { recursive: true });
+  await writeFile(path.join(destino, "jogo", "audios", "delegado", "d06.mp3"), "VOZ-EXEMPLO");
   const segredo = path.join(destino, "jogo", "segredo.json");
   await writeFile(segredo, (await readFile(segredo, "utf8")).replace('"teste-00"', '"teste-7"'));
   s = await subir(banco.cfg({ escalaTempo: 0.1, casosDir: casos, casoPadrao: "teste-7" }));
@@ -144,6 +146,12 @@ test("partida de 7 capítulos: cada um com o seu tipo, do começo à acusação"
       expect(tv.delegados.map((d) => d.texto)).toContain("EXEMPLO-FALA-CAPITULO-7.");
       // Id opaco: "r-" + 12 caracteres sorteados, nunca o id do roteiro (D07...). Checar o formato não depende da sorte.
       expect(tv.delegados.at(-1)!.id).toMatch(/^r-[A-Za-z0-9_-]{12}$/);
+      // A voz gravada sai como mídia opaca e é servida; fala sem áudio não leva o campo.
+      const comVoz = tv.delegados.find((d) => d.texto === "EXEMPLO-FALA-CAPITULO-7.")!;
+      expect(comVoz.audio).toMatch(/^\/midia\/m-/);
+      expect(await (await fetch(`http://127.0.0.1:${s.porta}${comVoz.audio}`)).text()).toBe("VOZ-EXEMPLO");
+      expect(tv.delegados.filter((d) => d !== comVoz).every((d) => !("audio" in d))).toBe(true);
+      expect(JSON.stringify(tv.recebido)).not.toContain("d06.mp3");
     }
     for (const c of cel) await c.fazer("rodada:pronto");
   }

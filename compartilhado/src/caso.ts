@@ -45,6 +45,8 @@ export const falaDelegadoSchema = z
     pista: idEvidencia.optional(),
     texto: texto,
     duracao_s: z.number().positive().max(30),
+    // Voz gravada, caminho dentro de jogo/ (ex.: audios/delegado/d01.mp3). Sem ela, a fala é só texto.
+    audio: midia,
   })
   .refine((f) => (f.momento === "pista") === !!f.pista, "fala de pista precisa de 'pista', e só ela");
 

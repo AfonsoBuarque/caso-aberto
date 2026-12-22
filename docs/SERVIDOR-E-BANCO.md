@@ -333,6 +333,8 @@ Regras em `docs/REGRAS-v3-proposta.md`, seção 4. Constantes em `compartilhado/
 8. Avisos: `pergunta_escolhida` (mesa, `{ perguntaId }`), `pergunta_respondida` (`{ perguntaId }`), `pergunta_vez` (mesa), `pergunta_votou` (mesa, `{ quero }`).
 9. Caso de ensaio sem spoiler: `casos/teste-interrogatorio` (`./jogo.sh iniciar teste-interrogatorio`).
 
+**Voz do delegado:** `delegado.falas[].audio?` no `caso.json`, caminho dentro de `jogo/` (ex.: `audios/delegado/d01.mp3`). O servidor registra o arquivo como mídia e manda `audio: "/midia/<id>"` em `delegado:aparece` e em `delegado` da visão da TV; fala sem áudio não leva o campo (a TV mostra só o texto). O tempo na tela continua sendo `duracao_s`.
+
 **Cuidador** (`servidor/src/jogo/cuidador.ts`): mesa ativa sem sinal há mais de `PRESENCA.esperaSemSinalS` é ausente. Na rodada e na acusação, `cuidador:propor { ausente, cuidador }` e `cuidador:votar { ausente, quero }`; mais da metade dos presentes decide. Quem cuida vê as pistas do ausente em `eu.cuido [{ mesa, pistas }]` e pode compartilhá-las; elas contam como guardadas dele (trava 3). Quem volta retoma tudo, o cuidado some e `eu.pistas[].compartilhadaPor` mostra a mesa de quem compartilhou. Tabela `cuidado` (PK `partida_id, ausente_id`). Visão igual para todos: `cuidados [{ ausente, cuidador, proposta { cuidador, mesas, precisa } }]`; aviso `cuidado_mudou`.
 
 **Visita, vez sem sinal:** `visita.vezSemSinal { desde, passaEm }` quando o celular da vez está sem sinal (null com sinal). `passaEm` é quando a vez passa sozinha (`PRESENCA.esperaSemSinalS`); null se a pessoa não apareceu desde o "Continuar". A TV mostra "sem sinal" com a contagem.

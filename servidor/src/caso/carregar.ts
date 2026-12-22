@@ -71,6 +71,7 @@ function montar(pasta: string, caso: Caso, distribuicao: Distribuicao, versao: s
     registrar(r.visita?.lugar?.imagem);
     registrar(r.aparelho?.imagem);
   }
+  for (const f of caso.delegado.falas) registrar(f.audio);
   for (const q of caso.perguntas ?? []) {
     registrar(q.audio);
   }

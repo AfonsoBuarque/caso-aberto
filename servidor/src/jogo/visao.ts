@@ -69,7 +69,9 @@ export function delegadoNaTela(c: CasoCarregado, e: Estado, agora: number): Dele
   if (!f) return null;
   const fala = c.caso.delegado.falas.find((x) => x.id === f.falaId);
   if (!fala) return null;
+  const audio = midia(c, fala.audio);
   return {
+    ...(audio ? { audio } : {}),
     id: f.idPublico,
     texto: fala.texto,
     expressao: expressao(e, f),

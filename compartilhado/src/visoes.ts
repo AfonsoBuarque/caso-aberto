@@ -144,6 +144,8 @@ export interface DelegadoNaTela {
   comecouEm: number;
   terminaEm: number;
   imagem?: string;
+  /** /midia/<id> da voz gravada, quando a fala tem. */
+  audio?: string;
 }
 
 export interface Revelacao {
