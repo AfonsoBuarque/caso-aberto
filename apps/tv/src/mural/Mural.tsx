@@ -21,18 +21,20 @@ function largura(texto: string, px: number, fonte = FONTE_TITULO, peso = 700) {
 }
 
 /**
- * Quebra o título manuscrito em até 2 linhas. maxs[0] é a 1ª linha (divide espaço com o número), maxs[1] a 2ª.
+ * Quebra o título manuscrito em tantas linhas quantas houver em maxs (largura de cada uma; a 1ª pode dividir espaço com o número).
+ * No post-it são 2; no cartão com foto, 3 mais estreitas.
  * Tenta cada tamanho de pxs, do maior ao mínimo (36 px, para ler do sofá). Palavra que não cabe nem sozinha
  * é partida com hífen, como se faz à mão. Se nem o mínimo couber, a 2ª linha termina em reticências.
  */
-export function ajustar(texto: string, maxs: [number, number], pxs: number[]) {
+export function ajustar(texto: string, maxs: number[], pxs: number[]) {
+  const n = maxs.length, ultima = maxs[n - 1]!;
   const palavras = texto.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
   const montar = (px: number) => {
     const medir = (t: string) => largura(t, px, FONTE_MAO, 400);
     const linhas: string[] = [""];
     const fila = [...palavras];
     while (fila.length) {
-      const i = linhas.length - 1, max = maxs[Math.min(i, 1)]!, p = fila[0]!;
+      const i = linhas.length - 1, max = maxs[Math.min(i, n - 1)]!, p = fila[0]!;
       const teste = linhas[i] ? `${linhas[i]} ${p}` : p;
       if (medir(teste) <= max) {
         linhas[i] = teste;
@@ -40,7 +42,7 @@ export function ajustar(texto: string, maxs: [number, number], pxs: number[]) {
         continue;
       }
       // Não coube: se a palavra é longa demais até para uma linha inteira, parte com hífen.
-      if (medir(p) > maxs[1]! || (!linhas[i] && medir(p) > max)) {
+      if (medir(p) > ultima || (!linhas[i] && medir(p) > max)) {
         // Parte entre sílabas (vogal | consoante + vogal), como "Depoi-mento".
         const vogal = (ch: string | undefined) => !!ch && /[aeiouáéíóúâêôãõà]/i.test(ch);
         const silaba = (k: number) => vogal(p[k - 1]) && !vogal(p[k]) && vogal(p[k + 1]);
@@ -51,7 +53,7 @@ export function ajustar(texto: string, maxs: [number, number], pxs: number[]) {
           fila[0] = p.slice(n);
         }
       }
-      if (linhas.length === 2) return { linhas, resto: fila.join(" ") };
+      if (linhas.length === n) return { linhas, resto: fila.join(" ") };
       linhas.push("");
     }
     return { linhas: linhas.filter(Boolean), resto: "" };
@@ -62,9 +64,9 @@ export function ajustar(texto: string, maxs: [number, number], pxs: number[]) {
   }
   const px = pxs.at(-1)!;
   const { linhas, resto } = montar(px);
-  const l1 = linhas[1] ?? "";
+  const l1 = linhas[n - 1] ?? "";
   const l2 = l1.endsWith("-") ? l1.slice(0, -1) + resto : `${l1} ${resto}`.trim();
-  const cabe = (t: string) => largura(t + "…", px, FONTE_MAO, 400) <= maxs[1];
+  const cabe = (t: string) => largura(t + "…", px, FONTE_MAO, 400) <= ultima;
   // Corta em palavra inteira ("Agenda com uma página…", não "página arra…") e não termina em "com", "de", "a"...
   const ps = l2.split(" ");
   while (ps.length > 1 && !cabe(ps.join(" "))) ps.pop();
@@ -72,7 +74,7 @@ export function ajustar(texto: string, maxs: [number, number], pxs: number[]) {
   let fim = ps.join(" ");
   // Uma palavra só, comprida demais: aí não tem jeito, corta a palavra.
   while (fim.length > 1 && !cabe(fim)) fim = fim.slice(0, -1);
-  return { linhas: [linhas[0]!, fim.trimEnd() + "…"], px };
+  return { linhas: [...linhas.slice(0, n - 1), fim.trimEnd() + "…"], px };
 }
 
 function hash(s: string) {
@@ -96,6 +98,8 @@ function jeito(item: string, m: Molde) {
     enfeite: e < 0.3 ? ("fita" as const) : e < 0.48 ? ("ima" as const) : null,
     giroFita: Math.round((f(b, 1) * 2 - 1) * 9),
     ima: IMAS[Math.floor(f(b, 2) * IMAS.length) % IMAS.length]!,
+    /** A foto colada também fica um pouco torta, sempre do mesmo jeito. */
+    giroFoto: Math.round((f(b, 3) * 2 - 1) * 2 * 10) / 10,
   };
 }
 
@@ -110,8 +114,10 @@ const SEM_EPOCA = { fundo: "#ffd3de", dobra: "#e0a2b4" };
 /** Medidas de dentro do post-it, por molde. */
 const DENTRO = {
   normal: { num: [34, 32, 26], tx: [50, 12], base: 38, dobra: 22, rodape: 12, pxRodape: 28, chip: 13, xAutor: 40 },
+  /** Cartão com foto (só no molde de 12): foto à esquerda, título em até 3 linhas à direita, autor embaixo. */
   menor: { num: [28, 26, 22], tx: [40, 9], base: 32, dobra: 18, rodape: 9, pxRodape: 28, chip: 11, xAutor: 34 },
 } as const;
+const FOTO = { x: 8, y: 8, w: 110, h: 88, borda: 4, xTitulo: 128 };
 
 const girar = ([x, y]: Ponto, [cx, cy]: Ponto, graus: number): Ponto => {
   const r = (graus * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r), u = x - cx, v = y - cy;
@@ -125,13 +131,15 @@ interface Props {
   letras: Map<number, string>;
   /** item (id da pista ou da lembrança) -> "1998", "2026" ou nada. */
   epocas: Map<string, string | undefined>;
+  /** item -> endereço da foto da evidência, quando ela tem uma. Só aparece no cartão (molde de 12). */
+  fotos?: Map<string, string>;
   /** Quantas evidências cabem. Hoje o servidor para em 12; a prévia testa 24. */
   capacidade?: number;
   /** A TV manda as posições (0 a 1) ao servidor, no máximo 1 vez por segundo. */
   aoPosicionar: (p: Array<{ id: string; x: number; y: number }>) => void;
 }
 
-export function Mural({ cartoes, ligacoes, apelidos, letras, epocas, capacidade = REGRAS_MURAL.maxCartoes, aoPosicionar }: Props) {
+export function Mural({ cartoes, ligacoes, apelidos, letras, epocas, fotos, capacidade = REGRAS_MURAL.maxCartoes, aoPosicionar }: Props) {
   const m = molde(capacidade);
   const d = m === MOLDE_24 ? DENTRO.menor : DENTRO.normal;
   const [CW, CH] = m.card;
@@ -244,6 +252,9 @@ export function Mural({ cartoes, ligacoes, apelidos, letras, epocas, capacidade 
         <filter id="sombra-postit" x="-20%" y="-20%" width="140%" height="160%">
           <feDropShadow dx="0" dy="5" stdDeviation="4.5" floodColor="#000" floodOpacity=".32" />
         </filter>
+        <filter id="sombra-foto" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="2" stdDeviation="1.6" floodColor="#000" floodOpacity=".35" />
+        </filter>
         <linearGradient id="luz-postit" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#000" stopOpacity=".06" />
           <stop offset=".12" stopColor="#000" stopOpacity="0" />
@@ -260,13 +271,27 @@ export function Mural({ cartoes, ligacoes, apelidos, letras, epocas, capacidade 
           const dobra = epoca === "1998";
           const F = d.dobra;
           const corAutor = corMesa(c.autorMesa);
-          const t = ajustar(semExemplo(c.titulo), [CW - d.tx[0] - 10, CW - d.tx[1] - 10], m.pxTitulo);
-          const yTitulo = t.linhas.length === 1 ? d.base + Math.round(t.px * 0.45) : d.base;
+          // Foto só no molde de 12: no de 24 (prévia) o post-it é pequeno demais para foto e título legíveis.
+          const foto = m === MOLDE_24 ? undefined : fotos?.get(c.item);
+          const colFoto = CW - FOTO.xTitulo - 8;
+          const t = foto
+            ? ajustar(semExemplo(c.titulo), [colFoto, colFoto, colFoto - (dobra ? F : 0)], m.pxTitulo)
+            : ajustar(semExemplo(c.titulo), [CW - d.tx[0] - 10, CW - d.tx[1] - 10], m.pxTitulo);
+          const passo = Math.round(t.px * (m === MOLDE_24 ? 0.94 : foto ? 0.95 : 0.98));
+          // Com foto: 3 linhas ficam no meio da altura; 1 ou 2 ficam no alto, para o autor poder correr por baixo.
+          const yTitulo = foto
+            ? t.linhas.length >= 3
+              ? Math.round(6 + (CH - 6 - (t.px * 0.97 + passo * 2)) / 2 + t.px * 0.75)
+              : Math.round(8 + t.px * 0.8)
+            : t.linhas.length === 1
+              ? d.base + Math.round(t.px * 0.45)
+              : d.base;
           const by = CH - d.rodape;
           const xEpoca = CW - (dobra ? F + 6 : 10);
           const lEpoca = epoca ? largura(epoca, d.pxRodape) : 0;
-          let autor = `${m === MOLDE_24 ? "" : "por "}${apelidos.get(c.autorMesa) ?? "?"}`;
-          const cabe = xEpoca - lEpoca - 10 - d.xAutor;
+          let autor = `${m === MOLDE_24 || foto ? "" : "por "}${apelidos.get(c.autorMesa) ?? "?"}`;
+          // Com foto, a época vai num selo sobre a foto; o autor só divide a linha com o título quando ele tem 3 linhas.
+          const cabe = foto ? (t.linhas.length >= 3 ? FOTO.x + FOTO.w + 6 : xEpoca) - d.xAutor : xEpoca - lEpoca - 10 - d.xAutor;
           while (autor.length > 5 && largura(autor, d.pxRodape) > cabe) autor = autor.slice(0, -2) + "…";
           return (
             <motion.g
@@ -295,12 +320,21 @@ export function Mural({ cartoes, ligacoes, apelidos, letras, epocas, capacidade 
                       <circle cx={CW / 2 - 4} cy={-8} r={4} fill="#fff" fillOpacity=".45" />
                     </g>
                   )}
-                  <rect x={d.tx[1] - 2} y={d.tx[1] - 2} width={d.num[0]} height={d.num[1]} rx="3" fill={A.tinta} />
-                  <text x={d.tx[1] - 2 + d.num[0] / 2} y={d.tx[1] - 2 + d.num[1] / 2 + d.num[2] * 0.36} fontSize={d.num[2]} fontWeight="700" fill="#fff" textAnchor="middle" className="din">
-                    {c.numero}
-                  </text>
+                  {foto && <FotoColada id={c.id} href={foto} giro={j.giroFoto} epoca={epoca} pxEpoca={d.pxRodape} lEpoca={lEpoca} />}
+                  {(() => {
+                    // O número fica no canto: sobre a foto, quando há foto.
+                    const nx = foto ? 3 : d.tx[1] - 2, ny = foto ? 3 : d.tx[1] - 2;
+                    return (
+                      <>
+                        <rect x={nx} y={ny} width={d.num[0]} height={d.num[1]} rx="3" fill={A.tinta} />
+                        <text x={nx + d.num[0] / 2} y={ny + d.num[1] / 2 + d.num[2] * 0.36} fontSize={d.num[2]} fontWeight="700" fill="#fff" textAnchor="middle" className="din">
+                          {c.numero}
+                        </text>
+                      </>
+                    );
+                  })()}
                   {t.linhas.map((l, i) => (
-                    <text key={i} x={i ? d.tx[1] : d.tx[0]} y={yTitulo + i * Math.round(t.px * (m === MOLDE_24 ? 0.94 : 0.98))} fontSize={t.px} fill={A.tinta} style={{ fontFamily: FONTE_MAO }}>
+                    <text key={i} x={foto ? FOTO.xTitulo : i ? d.tx[1] : d.tx[0]} y={yTitulo + i * passo} fontSize={t.px} fill={A.tinta} style={{ fontFamily: FONTE_MAO }}>
                       {l}
                     </text>
                   ))}
@@ -311,7 +345,7 @@ export function Mural({ cartoes, ligacoes, apelidos, letras, epocas, capacidade 
                   <text x={d.xAutor} y={by} fontSize={d.pxRodape} fontWeight="700" fill={A.tinta} className="din">
                     {autor}
                   </text>
-                  {epoca && (
+                  {epoca && !foto && (
                     <text x={xEpoca} y={by} fontSize={d.pxRodape} fontWeight="700" fill={A.tinta} textAnchor="end" className="din">
                       {epoca}
                     </text>
@@ -360,6 +394,41 @@ export function Mural({ cartoes, ligacoes, apelidos, letras, epocas, capacidade 
         );
       })}
     </svg>
+  );
+}
+
+/**
+ * Foto impressa colada no cartão. Some a foto (erro, endereço quebrado) e fica o fundo com o ícone de câmera;
+ * foto estreita, larga ou enorme é recortada para caber, sem mexer no título.
+ */
+function FotoColada({ id, href, giro, epoca, pxEpoca, lEpoca }: { id: string; href: string; giro: number; epoca?: string; pxEpoca: number; lEpoca: number }) {
+  const [falhou, setFalhou] = useState(false);
+  useEffect(() => setFalhou(false), [href]);
+  const { x, y, w, h, borda: b } = FOTO;
+  const clip = `foto-${id.replace(/[^\w-]/g, "")}`;
+  const sw = lEpoca + 14, sh = pxEpoca + 4;
+  return (
+    <g transform={`rotate(${giro} ${x + w / 2} ${y + h / 2})`}>
+      <rect x={x} y={y} width={w} height={h} fill="#fbfaf6" filter="url(#sombra-foto)" />
+      <clipPath id={clip}>
+        <rect x={x + b} y={y + b} width={w - 2 * b} height={h - 2 * b} />
+      </clipPath>
+      <rect x={x + b} y={y + b} width={w - 2 * b} height={h - 2 * b} fill="#2c3642" />
+      <g transform={`translate(${x + w / 2} ${y + h / 2})`} fill="none" stroke="#8d9aa8" strokeWidth="3" strokeLinejoin="round">
+        <rect x={-18} y={-11} width={36} height={25} rx="4" />
+        <circle cx={0} cy={2} r={7} />
+        <path d="M-7 -11l3-5h8l3 5" />
+      </g>
+      {!falhou && <image href={href} x={x + b} y={y + b} width={w - 2 * b} height={h - 2 * b} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`} onError={() => setFalhou(true)} />}
+      {epoca && (
+        <g>
+          <rect x={x + w - b - sw} y={y + h - b - sh} width={sw} height={sh} fill={A.tinta} fillOpacity=".88" />
+          <text x={x + w - b - 7} y={y + h - b - 6} fontSize={pxEpoca} fontWeight="700" fill="#fff" textAnchor="end" className="din">
+            {epoca}
+          </text>
+        </g>
+      )}
+    </g>
   );
 }
 

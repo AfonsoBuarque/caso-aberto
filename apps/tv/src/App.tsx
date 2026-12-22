@@ -453,6 +453,11 @@ function Sala({ v, restante, letras, apelidos, avisos }: { v: VisaoTv; restante:
     () => new Map<string, string | undefined>([...v.comuns, ...v.arquivo.pistas, ...v.arquivo.lembrancas].map((p) => [p.id, p.epoca])),
     [v.comuns, v.arquivo.pistas, v.arquivo.lembrancas],
   );
+  // Foto da evidência, quando o caso tem: só das pistas que a mesa já vê (nada antes da hora).
+  const fotos = useMemo(
+    () => new Map([...v.comuns, ...v.arquivo.pistas].filter((p) => p.imagem).map((p) => [p.id, p.imagem!])),
+    [v.comuns, v.arquivo.pistas],
+  );
   const posicionar = useCallback((cartoes: Array<{ id: string; x: number; y: number }>) => void conexao.pedir("mural:posicoes", { cartoes }), []);
   const acusacao = v.partida.fase === "acusacao";
   const [agora, setAgora] = useState(Date.now());
@@ -507,7 +512,7 @@ function Sala({ v, restante, letras, apelidos, avisos }: { v: VisaoTv; restante:
           </div>
         )}
       </div>
-      <Mural cartoes={v.mural.cartoes} ligacoes={v.mural.ligacoes} apelidos={apelidos} letras={letras} epocas={epocas} aoPosicionar={posicionar} />
+      <Mural cartoes={v.mural.cartoes} ligacoes={v.mural.ligacoes} apelidos={apelidos} letras={letras} epocas={epocas} fotos={fotos} aoPosicionar={posicionar} />
       {(acusacao || v.mural.travado) && (
         <div className="faixa-acusacao">
           <p className="din" style={{ fontSize: 52, margin: 0 }}>Hora de decidir. Cada um marca no celular, em segredo.</p>

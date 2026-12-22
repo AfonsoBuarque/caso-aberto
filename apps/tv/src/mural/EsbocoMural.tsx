@@ -1,12 +1,23 @@
 // Prévia do mural de post-its, com dados INVENTADOS (nada do caso real). Abra /tv/?esboco=mural&n=24.
 // n = quantas evidências (1 a 24; o servidor hoje para em 12), anima = prende uma por vez para ver a animação,
 // delegado=neutra|desconfiada|apressada mostra o quadro do Delegado com uma fala inventada,
-// linhas = quantas linhas (até 16, o limite do jogo), sorteio=<número> liga pares ao acaso (pior caso, como no teste da GLaDOS).
+// linhas = quantas linhas (até 16, o limite do jogo), sorteio=<número> liga pares ao acaso (pior caso, como no teste da GLaDOS),
+// fotos=todas|algumas põe fotos de TESTE desenhadas à mão (com o selo EXEMPLO), incluindo uma estreita, uma larga e uma quebrada.
 import { useEffect, useMemo, useState } from "react";
 import { EXPRESSOES_DELEGADO, type CartaoMural, type Etiqueta, type ExpressaoDelegado, type LigacaoMural } from "@caso-aberto/compartilhado";
 import { usePalco } from "../App";
 import { Delegado } from "../Delegado";
 import { Mural } from "./Mural";
+import cena from "./esboco-fotos/cena-plaquinhas.webp";
+import camera from "./esboco-fotos/camera-mercado.webp";
+import conversa from "./esboco-fotos/conversa.webp";
+import bilhete from "./esboco-fotos/bilhete-onibus.webp";
+
+import estreita from "./esboco-fotos/estreita.webp";
+import larga from "./esboco-fotos/enorme-larga.webp";
+
+// Casos difíceis: uma muito estreita (60x900), uma enorme e larga (6000x450) e um endereço que não existe.
+const FOTOS_TESTE = [cena, camera, conversa, bilhete, estreita, cena, larga, "/tv/nao-existe.webp", camera, conversa, bilhete, cena];
 
 const TITULOS = [
   "Recibo da farmácia",
@@ -64,6 +75,7 @@ export function EsbocoMural() {
   const anima = q.has("anima");
   const maxLinhas = Math.max(0, Math.min(16, q.has("linhas") ? Number(q.get("linhas")) || 0 : 16));
   const sorteio = q.get("sorteio");
+  const modoFotos = q.get("fotos");
   const expr = q.get("delegado") as ExpressaoDelegado | null;
   const fala = expr && EXPRESSOES_DELEGADO.includes(expr)
     ? { id: "f1", texto: "Detetives, olhem de novo o recibo da farmácia. Alguém aqui está com pressa demais para fechar este caso.", expressao: expr, comecouEm: 0, terminaEm: 1 }
@@ -82,6 +94,10 @@ export function EsbocoMural() {
     [n],
   );
   const epocas = useMemo(() => new Map(todos.map((c, i) => [c.item, i === 5 ? undefined : i % 3 === 1 ? "2026" : "1998"])), [todos]);
+  const fotos = useMemo(
+    () => new Map(modoFotos ? todos.filter((_, i) => modoFotos === "todas" || i % 3 !== 2).map((c, i) => [c.item, FOTOS_TESTE[(c.numero - 1) % FOTOS_TESTE.length]!] as const).filter(([, u]) => u) : []),
+    [todos, modoFotos],
+  );
   const apelidos = new Map(APELIDOS.map((a, i) => [i + 1, a]));
   const letras = new Map(APELIDOS.map((a, i) => [i + 1, a[0]!]));
 
@@ -116,7 +132,7 @@ export function EsbocoMural() {
     <div className="moldura">
       <div className="palco" style={{ transform: `translate(-50%,-50%) scale(${k})` }}>
         <img className="fundo" src={`${import.meta.env.BASE_URL}fundo-quadro-tv.webp`} alt="" />
-        <Mural cartoes={cartoes} ligacoes={ligacoes} apelidos={apelidos} letras={letras} epocas={epocas} capacidade={n > 12 ? 24 : 12} aoPosicionar={() => {}} />
+        <Mural cartoes={cartoes} ligacoes={ligacoes} apelidos={apelidos} letras={letras} epocas={epocas} fotos={fotos} capacidade={n > 12 ? 24 : 12} aoPosicionar={() => {}} />
         {fala && <Delegado fala={fala} nome="Delegado Chefe" restanteMs={9000} duracaoMs={15000} />}
         <div className="caixa din" style={{ left: fala ? 1002 : 48, top: 772, width: fala ? 870 : 930, height: 120, padding: "16px 24px", fontSize: 40 }}>
           PRÉVIA · dados inventados · {cartoes.length} post-its, {ligacoes.length} linhas
