@@ -39,7 +39,8 @@ export interface PropsTela {
 }
 
 /** Folha que sobe de baixo. Fecha no fundo escuro, no botão Fechar ou no Esc. */
-export function Folha({ titulo, fechar, children }: { titulo: string; fechar: () => void; children: ReactNode }) {
+// rodape fica fora da rolagem: a ação principal aparece sem precisar rolar o texto.
+export function Folha({ titulo, fechar, children, rodape }: { titulo: string; fechar: () => void; children: ReactNode; rodape?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const antes = document.activeElement as HTMLElement | null;
@@ -67,7 +68,8 @@ export function Folha({ titulo, fechar, children }: { titulo: string; fechar: ()
           <h2 className="d text-[27px]">{titulo}</h2>
           <button className="bt shrink-0" onClick={fechar}>Fechar</button>
         </div>
-        <div className="overflow-y-auto px-4 pt-3">{children}</div>
+        <div className="min-h-0 overflow-y-auto px-4 pt-3">{children}</div>
+        {rodape && <div className="shrink-0 border-t-2 border-fio px-4 pt-3">{rodape}</div>}
       </motion.div>
     </motion.div>
   );

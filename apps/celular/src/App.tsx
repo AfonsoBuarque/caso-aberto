@@ -186,12 +186,12 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
       )}
       {jogando && aba === "pistas" && <Pistas {...props} abrir={setPistaAberta} />}
       {jogando && aba === "mural" && <Mural {...props} sel={sel} setSel={setSel} abrirPista={setPistaAberta} />}
-      {jogando && aba === "arquivo" && <Arquivo v={v} abrir={setPistaAberta} />}
+      {jogando && aba === "arquivo" && <Arquivo {...props} abrir={setPistaAberta} />}
       {jogando && aba === "caderno" && <Caderno {...caderno} />}
       {jogando && !ligando && (
-        <nav className="flex bg-painel p-2" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
+        <nav className="flex gap-1 bg-painel p-2" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
           {abas.map((a) => (
-            <button key={a} aria-current={a === aba ? "page" : undefined} onClick={() => setAba(a)} className={`relative min-h-[54px] flex-1 rounded-lg font-bold ${abas.length > 5 ? "text-[14px]" : "text-[16px]"} ${a === aba ? "bg-papel text-tinta" : "text-sub"}`}>
+            <button key={a} aria-current={a === aba ? "page" : undefined} onClick={() => setAba(a)} className={`relative min-h-[54px] min-w-0 flex-auto rounded-lg px-1 font-bold ${abas.length > 5 ? "text-[14px] max-[380px]:text-[13px] max-[380px]:tracking-[-0.01em]" : "text-[16px]"} ${a === aba ? "bg-papel text-tinta" : "text-sub"}`}>
               {NOME_ABA[a]}
               {a === "mural" && pedidosDeOutros > 0 && <span className="absolute top-0.5 right-1 grid size-5.5 place-items-center rounded-full bg-acento text-[14px] text-tinta" aria-label={`${pedidosDeOutros} pedido para confirmar`}>{pedidosDeOutros}</span>}
             </button>
@@ -218,8 +218,9 @@ function Topo({ v, relogio, desvio, abrirMenu }: { v: VisaoCelular; relogio: Rel
   return (
     <header className="mx-2.5 mt-3">
       <div className="flex min-h-14 items-center gap-2 bg-painel py-1.5 pr-1.5 pl-2.5">
-        <b className="min-w-0 truncate px-2 py-0.5 text-[18px]" style={{ background: cor, color: textoSobre(cor) }}>{v.eu.apelido}</b>
-        <span className="text-[16px] whitespace-nowrap tabular-nums">{nomeFase(v.partida)}{resta !== null ? ` · ${mmss(resta)}` : relogio?.semLimite ? " · sem relógio" : ""}</span>
+        <b className="max-w-[45%] shrink-0 truncate px-2 py-0.5 text-[18px]" style={{ background: cor, color: textoSobre(cor) }}>{v.eu.apelido}</b>
+        {/* Apelido longo: a fase quebra em duas linhas, o relógio nunca é cortado. */}
+        <span className="min-w-0 text-[16px] leading-tight tabular-nums"><span className="whitespace-nowrap">{nomeFase(v.partida)}</span> <span className="whitespace-nowrap">{resta !== null ? `· ${mmss(resta)}` : relogio?.semLimite ? "· sem relógio" : ""}</span></span>
         {v.partida.exemplo && <i className="bg-acento px-1.5 max-[379px]:hidden text-[14px] font-bold text-tinta not-italic">exemplo</i>}
         <button className="bt ml-auto" style={{ minHeight: 48, borderWidth: 1.5, padding: "0 11px" }} onClick={abrirMenu}>Menu</button>
       </div>
@@ -465,6 +466,7 @@ function Guardado({ v, fazer, ocupado }: PropsTela) {
 
 function FolhaPista({ v, fazer, avisar, ocupado, id, fechar }: PropsTela & { id: string; fechar: () => void }) {
   const [certeza, setCerteza] = useState<null | "compartilhar" | "prender">(null);
+  const [vertical, setVertical] = useState(false);
   const p = pistasVisiveis(v).get(id);
   if (!p) return null;
   const dono = (v.eu.cuido ?? []).find((c) => c.pistas.some((x) => x.id === id));
@@ -487,33 +489,46 @@ function FolhaPista({ v, fazer, avisar, ocupado, id, fechar }: PropsTela & { id:
       fechar();
     }
   };
+  const acoes = certeza ? (
+    <div className="space-y-2.5">
+      <p className="font-bold text-acento">{certeza === "prender" ? "Prender também mostra a pista a todos." : "Todos vão poder ler."} Não tem volta.</p>
+      <button className="bt p" disabled={ocupado} onClick={certeza === "prender" ? prender : compartilhar}>{certeza === "prender" ? "Prender e compartilhar" : "Compartilhar com todos"}</button>
+      <button className="bt w-full" onClick={() => setCerteza(null)}>Guardar comigo</button>
+    </div>
+  ) : podePrender || (guardada && ativo) ? (
+    <div className="space-y-2.5">
+      {podePrender && <button className="bt p" disabled={ocupado || cheio} onClick={() => (guardada ? setCerteza("prender") : prender())}>{cheio ? "Mural cheio: tire uma antes" : "Prender no mural"}</button>}
+      {guardada && ativo && <button className="bt w-full" disabled={ocupado} onClick={() => setCerteza("compartilhar")}>Compartilhar no Arquivo</button>}
+    </div>
+  ) : null;
   return (
-    <Folha titulo={semExemplo(p.titulo)} fechar={fechar}>
-      {p.imagem && <img src={p.imagem} alt="" className="mb-3 max-h-60 w-full bg-img object-contain" />}
+    <Folha titulo={semExemplo(p.titulo)} fechar={fechar} rodape={acoes}>
+      {/* Foto em pé ganha mais altura: no tamanho das horizontais o detalhe ficava pequeno. */}
+      {p.imagem && <img src={p.imagem} alt="" onLoad={(e) => setVertical(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)} className={`mb-3 w-full bg-img object-contain ${vertical ? "max-h-[50vh]" : "max-h-60"}`} />}
       <p className="bg-papel p-3.5 text-[18px] whitespace-pre-line text-tinta">{semExemplo(p.texto)}</p>
       <p className="my-3 text-[16px] text-sub">
         {p.epoca ? `${p.epoca}. ` : ""}
         {guardada ? (dono ? `Pista de ${apelido(v, dono.mesa)}, que você cuida. Só vocês dois veem.` : "Só você vê esta pista.") : por ? `No Arquivo: ${apelido(v, por)} compartilhou em seu nome enquanto você estava sem sinal.` : p.formato === "lembranca" ? "No Arquivo: todos podem ler." : p.tipo === "comum" ? "Pista comum: todos veem." : `No Arquivo${p.compartilhadaPorMesa ? `, por ${v.mesas.find((m) => m.mesa === p.compartilhadaPorMesa)?.apelido}` : ""}: todos podem ler.`}
         {cartao ? ` No mural, número ${cartao.numero}.` : ""}
       </p>
-      {certeza ? (
-        <div className="space-y-2.5">
-          <p className="font-bold text-acento">{certeza === "prender" ? "Prender também mostra a pista a todos." : "Todos vão poder ler."} Não tem volta.</p>
-          <button className="bt p" disabled={ocupado} onClick={certeza === "prender" ? prender : compartilhar}>{certeza === "prender" ? "Prender e compartilhar" : "Compartilhar com todos"}</button>
-          <button className="bt w-full" onClick={() => setCerteza(null)}>Guardar comigo</button>
-        </div>
-      ) : (
-        <div className="space-y-2.5">
-          {podePrender && <button className="bt p" disabled={ocupado || cheio} onClick={() => (guardada ? setCerteza("prender") : prender())}>{cheio ? "Mural cheio: tire uma antes" : "Prender no mural"}</button>}
-          {guardada && ativo && <button className="bt w-full" disabled={ocupado} onClick={() => setCerteza("compartilhar")}>Compartilhar no Arquivo</button>}
-        </div>
-      )}
     </Folha>
   );
 }
 
-function Arquivo({ v, abrir }: { v: VisaoCelular; abrir: (id: string) => void }) {
+function Arquivo({ v, fazer, avisar, ocupado, abrir }: PropsTela & { abrir: (id: string) => void }) {
   const apelido = (mesa?: number) => v.mesas.find((m) => m.mesa === mesa)?.apelido;
+  // Depoimento vai ao mural como a lembrança; o título do cartão é a pergunta.
+  const podePrender = v.eu.situacao === "ativa" && !v.mural.travado;
+  const cheio = v.mural.cartoes.length >= MURAL.maxCartoes;
+  const prender = async (item: string) => {
+    if ((await fazer("mural:prender", { item })).ok) avisar("Depoimento no mural. Olhe na TV.");
+  };
+  const noMural = (item: string) => {
+    const c = v.mural.cartoes.find((k) => k.item === item);
+    if (c) return <p className="mt-2 text-[16px] font-bold text-[#33475a]">No mural, número {c.numero}.</p>;
+    if (!podePrender) return undefined;
+    return <button className="bt mt-2.5 w-full border-tinta" disabled={ocupado || cheio} onClick={() => void prender(item)}>{cheio ? "Mural cheio: tire uma antes" : "Prender no mural"}</button>;
+  };
   // Os filtros saem das próprias pistas: capítulo que ainda não entregou nada não aparece.
   const [cap, setCap] = useState<number | null>(null);
   const capitulos = [...new Set([...v.arquivo.pistas, ...v.comuns, ...v.arquivo.lembrancas].map((p) => p.rodada).concat((v.arquivo.depoimentos ?? []).map((d) => d.capitulo)))].sort((a, b) => a - b);
@@ -543,7 +558,7 @@ function Arquivo({ v, abrir }: { v: VisaoCelular; abrir: (id: string) => void })
       )}
       {depoimentos.length > 0 && (
         <Secao titulo="Depoimentos">
-          {depoimentos.map((d) => <CartaoDepoimento key={d.perguntaId} d={d} suspeito={semExemplo(v.caso.suspeitos.find((s) => s.id === d.suspeito)?.nome ?? "")} quem={d.porMesa === v.eu.mesa ? "Você" : (apelido(d.porMesa) ?? "")} />)}
+          {depoimentos.map((d) => <CartaoDepoimento key={d.perguntaId} d={d} suspeito={semExemplo(v.caso.suspeitos.find((s) => s.id === d.suspeito)?.nome ?? "")} quem={d.porMesa === v.eu.mesa ? "Você" : (apelido(d.porMesa) ?? "")} extra={noMural(d.perguntaId)} />)}
         </Secao>
       )}
       <Secao titulo={`Recados: ${semExemplo(v.caso.delegado.nome)}`} vazio={v.arquivo.recados.length ? undefined : "Nenhum recado ainda."}>
