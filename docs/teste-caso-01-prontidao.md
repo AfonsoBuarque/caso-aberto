@@ -86,10 +86,25 @@ Partida do caso 1 jogada até o capítulo 7 com 4 detetives (1 pelo navegador, 3
 - **Achado baixo (F2):** a foto vertical no diálogo mostra uma faixa estreita (448×240, `contain`); o detalhe das verticais (ft06, ft07, ft08) fica pequeno. Sugestão (Link): altura maior para fotos verticais.
 - Não verificado: ler o conteúdo desenhado de ft06 e ft09 (não abri as imagens); mural da TV com foto fixada.
 
+## Rodada 5: interrogatório, correções do Link (ff544ee, 173c8a1, 7a4bab5) e partida completa
+Instância isolada (porta e banco separados, jogo real intocado), 4 detetives (1 pelo navegador, 3 virtuais).
+- **Partida completa até "encerrada":** caps. 1 a 7, visita, aparelho (senha pelo protocolo), interrogatório, acusação, revelação, destaque (voto pela tela) e "Fim da partida". Sem erro de servidor nem tela presa.
+- **Interrogatório (cap. 6):** o pool tem 18 perguntas (3 por suspeito), mas o servidor deixa **6 por partida** (`INTERROGATORIO.total`). TV mostra "Vez de X", "Perguntas do caso n de 6" e as 18 agrupadas por suspeito; escolher pela tela abre diálogo com "restam N no caso"; a resposta toca na TV por `duracao_s` (áudio com autoplay, sem erro) e o celular diz "Olhem a TV"; feitas ficam com ✓ e desabilitadas. Regras do servidor conferidas: `respondendo`, `perguntas_acabaram` depois da 6ª, voto de passar (maioria dos outros) troca a vez, ordem de vez coerente. O Arquivo ganha a seção "Depoimentos" (6) com "Prender no mural"; o depoimento fixado aparece na TV como cartão.
+- **As 18 perguntas:** 6 jogadas ao vivo; as outras 12 só validadas em arquivo e dados (cada partida só permite 6). Os 18 áudios existem e a duração fica a menos de 1,5 s de `duracao_s` (0 divergentes, ffprobe).
+- **F1 e F2 corrigidos (ff544ee):** foto vertical no diálogo agora 448×503 (antes 448×240); "Prender no mural" fixo no rodapé do diálogo e visível sem rolar (testado com 4 fotos).
+- **Foto no mural da TV:** 4 fotos e 1 depoimento fixados; a TV mostra os cartões com miniatura dentro do cartão, título legível, sem imagem quebrada nem estouro.
+- **(b) corrigido (173c8a1):** com 3 senhas erradas e a dica 1 liberada, o quadro do aparelho começa em y=655 e o painel "Cor e letra do anel" termina em y=646: sem sobreposição (antes passava uns 26 px). Dica e quadro dentro da tela (fim em 910 de 1005). Obs. (baixa): o limite de votos de dica só recalcula no voto novo; se alguém sai da sala depois de votar, é preciso "Desistir" e "Pedir dica" de novo.
+- **(c) corrigido:** a 360 px as 6 abas cabem (8 a 348 px, vão de 4 px), apelido "GLaDOS" inteiro, sem rolagem lateral.
+- **(a) fica como está:** o campo aceita letras, decisão registrada.
+- **Revelação e final na TV:** parágrafo de 1030 caracteres termina em y=904 (tela 1005), sem corte; tela final sem filho passando do contêiner.
+- **Áudio do Delegado (D01 a D24):** 23 de 23 falas têm `audio`, os arquivos existem e as durações conferem (0 divergentes).
+  - **Achado novo (D1, média): a TV não toca a voz do Delegado.** O servidor manda `audio` em `delegadoNaTela`, mas `apps/tv/src/Delegado.tsx` e `App.tsx` não têm `<audio>` nem usam `delegado.audio` (só `Interrogatorio.tsx` toca). No cap. 2 o quadro do Delegado apareceu e nenhum elemento `<audio>` surgiu em 7 leituras. Tarefa do Link.
+- **Nota de processo:** uma recarga da TV na revelação imprimiu o texto da revelação no log da minha ferramenta (navegação devolve o texto da página). Passei a medir só o DOM nessas fases.
+
 ## Achados
 - **C1 (CORRIGIDO e verificado na rodada 4): as 11 fotos.** Antes respondiam 404; agora as 11 existem e carregam (ver Rodada 4).
-- **C2 (baixa): sem áudio.** `casos/caso-01/audios` está vazio; as 23 falas do Delegado só aparecem em texto.
-- **C3 (aparelho e pasta: CORRIGIDO; interrogatório segue aberto):** o capítulo 4 agora tem aparelho trancado. Teste com 3, 6 e 8 detetives: começa fechado, "Pronto" é recusado (`aparelho_fechado`), senha errada diz não, repetida é recusada, dica cedo é recusada, a certa abre e libera as pistas do capítulo. Pasta com `registro_desde` 6 (Sherlock/Cortana). Ainda aberto: as 18 perguntas do interrogatório estão num campo que o servidor ignora (mecânica ainda não existe). Pelo navegador, ver C12 (a tela do aparelho não existe).
+- **C2 (áudio: arquivos prontos, TV do Delegado aberta, ver D1 na rodada 5):** os 23 áudios do Delegado e os 18 das perguntas existem e conferem. As perguntas tocam na TV; a voz do Delegado ainda não toca (falta `<audio>` em `Delegado.tsx`).
+- **C3 (aparelho e pasta: CORRIGIDO; interrogatório segue aberto):** o capítulo 4 agora tem aparelho trancado. Teste com 3, 6 e 8 detetives: começa fechado, "Pronto" é recusado (`aparelho_fechado`), senha errada diz não, repetida é recusada, dica cedo é recusada, a certa abre e libera as pistas do capítulo. Pasta com `registro_desde` 6 (Sherlock/Cortana). Interrogatório agora existe e foi jogado (rodada 5). Pelo navegador, ver C12 (a tela do aparelho não existe).
 - **C4: não é achado.** Visita abre sempre (3 provas erradas + 2 dicas abrem a versão curta): intenção confirmada pela Zelda.
 - **C5 (baixa): aspas.** Os 36 textos com citação usam aspas retas (`"`), nenhuma curva.
 - **C6 (baixa): suíte do servidor oscila sob carga.** Com a máquina em load 13 a 17, 10 de 54 testes falharam por tempo; os mesmos arquivos passam um a um. Não é bug de jogo.
@@ -105,7 +120,7 @@ Partida do caso 1 jogada até o capítulo 7 com 4 detetives (1 pelo navegador, 3
 - 189 textos e regras seguem sem leitura humana (aviso do verificador).
 - Aparelho: senha certa digitada pela tela do celular (só pelo protocolo e no teste do Link).
 - Visita: o texto de abertura do cap. 3 (D03 virou abertura, sem voz): visto no navegador, sem checagem de conteúdo aqui.
-- Áudio (C2): segue sem checagem aqui (o Sonic gravou 80 falas, não ouvidas por mim).
-- Fotos no mural da TV (quadro grande com foto fixada): só vi o mural do celular; a TV estava no capítulo 7 sem mural.
+- Áudio: só verifiquei existência, duração e que a TV toca as perguntas; não ouvi o conteúdo de nenhuma fala. A voz do Delegado só dá para ouvir depois que o Link ligar o `<audio>`.
+- 12 das 18 perguntas não foram jogadas ao vivo (6 por partida).
 - Servidor docker (porta 3000/8080) e `./jogo.sh iniciar`: reconstruir é com a Cortana; testar depois com ela.
 - Ferramenta: o daemon temporário de jogadores virtuais (`/tmp/glados-real`) não faz parte do repositório.
