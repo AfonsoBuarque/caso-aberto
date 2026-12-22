@@ -150,3 +150,23 @@ Saldo real na OpenArt: **2.594** (conferido). Teto: restam **353** de 1.277. Pis
 | **Total** | **150** | | **240** | **390** |
 
 390 passa 37 do que resta, e não sobra reserva para refazer. Aumentar o teto não resolve sozinho, porque o piso de 2.241 trava no mesmo ponto. Opções enviadas à Zelda; nada gerado até ela decidir.
+
+### Bloco (c): fotos das provas (opção A, aprovada pelo Afonso em 21/12)
+
+Sem texto, horas, números ou carimbos nas imagens: as plaquinhas e cartões de perícia saem lisos, o crachá sai liso e o painel da rodoviária sai borrado. O Link escreve por cima no jogo. A FT06 (print do Papo) fica com o Link, em código. Arquivos em `arte/evidencias/caso-01/` (PNG) e `casos/caso-01/jogo/imagens/ftNN.jpg` (1280 px, JPEG 78, de 165 a 262 KB).
+
+| ID | Como | Créditos | Checagem de IP (30) |
+|---|---|---|---|
+| FT01 hall 2026, 4 plaquinhas lisas | texto para imagem | 10 | não (opção A) |
+| FT02 crachá liso, presilha quebrada | texto para imagem | 10 | não (opção A) |
+| FT03 hall 1998, P&B, 3 cartões lisos | texto para imagem | 10 | não (opção A) |
+| FT04 festa 1998 com Breno, Raul, Caio e Norma | 4 referências (rostos de 1998) | 32 | undetected |
+| FT05 câmera do presídio, Josué | 1 referência (Josué de hoje) | 16 | undetected |
+| FT07 selfie da Norma na rodoviária | 1 referência (Norma de 2026) | 16 | undetected |
+| FT08 Lívia fechando o registro | 1 referência (Lívia de 2026) | 16 | undetected |
+| FT09 câmera de rua, carro na chuva | texto para imagem | 10 | **detected**: Volkswagen (marca, 0,9). Refeita uma vez, apagando o emblema no computador e reenviando: **detected** de novo, BMW Série 3 E90 (desenho, 0,9). **Volta para a Zelda.** Guardada como `ft09-reprovada-ip.png`, fora do jogo. |
+| FT09, nova checagem | arquivo corrigido enviado | 0 | 30 |
+| FT10 balcão com rádio, 1998 | texto para imagem; a 1ª versão tinha tapete na escada e no hall (proibido), refeita só com balcão e parede | 10 + 10 | não (opção A) |
+| FT11 estúdio, 1998 | texto para imagem; no computador: ponteiro do temporizador virado para as 11 (23h), etiqueta borrada da mesa apagada e recorte para tirar o tapete do canto | 10 | não (opção A) |
+
+Cobrado: **330** (150 imagens + 180 checagens). Saldo: 2.594 → **2.264** (conferido na OpenArt). Gasto na leva: **1.254** de 1.277; restam **23**. O saldo está 23 acima do piso de 2.241; parei aqui.
