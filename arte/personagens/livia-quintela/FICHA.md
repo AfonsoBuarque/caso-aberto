@@ -50,3 +50,8 @@ Photorealistic full-body character reference photo of one invented ordinary Braz
 ```text
 Photorealistic full-body character reference photo of the same woman as the reference image, 28 years younger, at 26 years old. Keep exactly the same bone structure and identity: light brown skin; heart-shaped face with a wide forehead and a narrow pointed chin; light freckles across the nose and cheeks; dark-brown eyes; slightly broad nose; dark-brown curly hair; about 1.62 m tall, medium build, practical direct look. Change only what age changes: long voluminous dark-brown curly hair worn loose, smooth skin. Plain mustard-yellow blouse, plain light-blue jeans, plain brown flat shoes, in an ordinary late-1990s cut. Standing and facing the camera squarely, arms relaxed at her sides, empty hands, calm neutral expression, mouth closed, eyes looking into the camera. Same plain seamless pure white studio background and soft even cool light, full figure visible from head to shoes with margin around. Subtle film grain, natural skin texture, no 3D-render look. Invented person, not resembling any real person. No watch, ring, necklace, tattoos, hat, badge, name tag, lanyard, keys, tools, cables, microphone, headphones, phone, papers, bag, cigarette, text, letters, numbers, logos or brand marks. Empty hands. No other people.
 ```
+
+
+## Versão final de 1998 (21/12)
+
+Refeita a pedido do Afonso para parecer a idade certa (o prompt reforça pele lisa, sem rugas nem fios brancos). Aprovada a base de hoje; a de 1998 v2 substitui a primeira.

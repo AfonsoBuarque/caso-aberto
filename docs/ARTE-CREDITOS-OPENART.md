@@ -100,3 +100,19 @@ Observações para a aprovação: Lívia (26) e Breno (34) em 1998 parecem um po
 | `arte/personagens/breno-salgueiro/breno-1998-base.png` (v3) | a partir da nova de hoje, sem óculos e com cara de 34 anos | 16 | undetected |
 
 Cobrado: **92** (32 imagens + 60 checagens). Saldo: 2.870 → **2.778**. Gasto na leva até agora: **740** de 1.277; restam **537**. Lívia e Josué de 1998 continuam como estão até o Afonso decidir (custaria 46 cada, 92 os dois, com checagem). As versões com óculos foram substituídas.
+
+### Bloco (a): FINAIS (aprovado pelo Afonso em 21/12)
+
+Bases finais, nas duas idades: `breno-salgueiro/breno-{2026,1998}-base.png` (a versão sem óculos, a que a Zelda chamou de v2), `caio-fontoura/caio-*`, `ivone-tavares/ivone-*`, `livia-quintela/livia-*`, `norma-lacerda/norma-*`, `raul-pimenta/raul-*`, `josue-damasceno/josue-{hoje,1998}-base.png`, todas em `arte/personagens/`. Lívia e Josué de 1998 foram trocados pelas versões rejuvenescidas abaixo, que o Afonso pediu.
+
+### Rejuvenescer Lívia e Josué de 1998 + bloco (b), sala do celular (aprovado em 21/12)
+
+| Arquivo | Como | Créditos | Checagem de IP (30) |
+|---|---|---|---|
+| `arte/personagens/livia-quintela/livia-1998-base.png` (v2) | a partir da Lívia de hoje, com cara de 26 anos | 16 | undetected |
+| `arte/personagens/josue-damasceno/josue-1998-base.png` (v2) | a partir do Josué de hoje, com cara de 34 anos e cicatriz visível na sobrancelha esquerda dele | 16 | undetected |
+| `arte/concept-delegacia/a-celular-v2.png` (9:16, 1296x2304) | mesa vista de cima, a partir da sala da TV v3; centro calmo de 12% a 88% | 16 | undetected |
+
+Na sala do celular, as sombras de chuva no canto de cima à esquerda pareciam linhas de letras borradas. Suavizei esse trecho no computador, sem custo. A checagem foi feita na imagem original da OpenArt; a suavização só apaga sombra.
+
+Cobrado: **138** (48 imagens + 90 checagens). Saldo: 2.778 → **2.640**. Gasto na leva: **878** de 1.277; restam **399** para o bloco (c). Piso de 2.241 respeitado.

@@ -190,3 +190,8 @@ Edit the reference image and change only the man's mouth. Speaking expression: l
 6. Áreas livres medidas em pixels, com a prova e a legenda do Link por cima.
 7. Na sala, nada de relógio, calendário, texto, brasão nem mancha que pareça pista.
 8. Mãos com cinco dedos e naturais.
+
+
+## Versão final de 1998 (21/12)
+
+Refeita a pedido do Afonso para parecer a idade certa (o prompt reforça pele lisa, sem rugas nem fios brancos). Aprovada a base de hoje; a de 1998 v2 substitui a primeira.
