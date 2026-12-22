@@ -1,6 +1,6 @@
 // Quantidade e tipo de capítulo vêm do arquivo do caso, sem limite no código.
 // Caso de 7 capítulos (exemplo), de ponta a ponta, e as recusas do carregador.
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
@@ -34,7 +34,8 @@ function seteCapitulos(caso: any) {
     ...(tipo === "visita"
       ? {
           visita: {
-            pessoa: { nome: "Pessoa (exemplo)" },
+            pessoa: { nome: "Pessoa (exemplo)", imagem: "imagens/pessoa.webp" },
+            lugar: { nome: "Lugar (exemplo)", imagem: "imagens/lugar.webp" },
             selo: "exemplo",
             chegada: "EXEMPLO. Olá.",
             nao_ajuda: ["EXEMPLO. Não lembro."],
@@ -58,6 +59,8 @@ beforeAll(async () => {
   const arquivo = path.join(destino, "jogo", "caso.json");
   base = JSON.parse(await readFile(arquivo, "utf8"));
   await writeFile(arquivo, JSON.stringify(seteCapitulos(base)));
+  await mkdir(path.join(destino, "jogo", "imagens"));
+  await writeFile(path.join(destino, "jogo", "imagens", "pessoa.webp"), "RETRATO-EXEMPLO");
   const segredo = path.join(destino, "jogo", "segredo.json");
   await writeFile(segredo, (await readFile(segredo, "utf8")).replace('"teste-00"', '"teste-7"'));
   s = await subir(banco.cfg({ escalaTempo: 0.1, casosDir: casos, casoPadrao: "teste-7" }));
@@ -113,6 +116,11 @@ test("partida de 7 capítulos: cada um com o seu tipo, do começo à acusação"
     expect(v.comuns.some((p) => p.id === "E03")).toBe(n === 7);
     if (TIPOS[n - 1] === "visita") {
       expect(v.visita?.lembrancas.map((m) => m.id)).toEqual(["M01"]);
+      // Retrato e lugar da visita saem como mídia opaca, e o retrato é servido.
+      expect(v.visita?.pessoa.imagem).toMatch(/^\/midia\/m-/);
+      expect(v.visita?.lugar?.imagem).toMatch(/^\/midia\/m-/);
+      const r = await fetch(`http://127.0.0.1:${s.porta}${v.visita!.pessoa.imagem}`);
+      expect(await r.text()).toBe("RETRATO-EXEMPLO");
       // Abre a lembrança para a visita terminar: a vez é de quem estiver nela.
       const daVez = cel.find((c) => c.v.eu.mesa === v.visita!.vezMesa)!;
       await daVez.fazer("visita:mostrar", { lembrancaId: "M01", item: "E01", motivo: "objeto" });

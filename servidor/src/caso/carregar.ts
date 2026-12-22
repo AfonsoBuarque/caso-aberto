@@ -66,6 +66,10 @@ function montar(pasta: string, caso: Caso, distribuicao: Distribuicao, versao: s
   registrar(caso.delegado.imagem);
   for (const o of [...caso.suspeitos, ...caso.armas, ...caso.locais]) registrar(o.imagem);
   for (const e of Object.values(caso.evidencias)) registrar(e.imagem);
+  for (const r of caso.rodadas) {
+    registrar(r.visita?.pessoa.imagem);
+    registrar(r.visita?.lugar?.imagem);
+  }
 
   return { caso, distribuicao, versao, pasta, midiaPorCaminho };
 }
