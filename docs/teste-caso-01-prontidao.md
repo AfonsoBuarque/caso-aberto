@@ -110,9 +110,24 @@ Instância isolada nova (porta e banco separados), 1 celular no navegador + 3 vi
 - **D03:** não existe fala D03 em `casos/caso-01/jogo/caso.json` (virou o texto de abertura); o cap. 3 não tem `<audio>`. **Não observei D06 nem D08 a D24** (as de pista não dispararam ao compartilhar as pistas dos virtuais; mesmo caminho `fala.audio`).
 - **Interrogatório ao vivo, 6 de 6:** 6 respostas jogadas (4 por jogadores virtuais, 1 pela tela do celular, 1 com a TV recarregada no meio), cada uma tocou na TV e acabou com "Perguntas feitas"; sem erro de servidor; o bloqueio simulado acima valeu também aqui.
 
+## Rodada 7: clique que destrava o som (commit 883776d do Link) e as 23 falas do Delegado
+
+Instância isolada (banco `caso_aberto_glados`, servidor na 3100, TV e celular em portas de teste), 8 detetives (1 pelo celular, 7 virtuais) e depois 8 virtuais. Só medi o DOM e o `<audio>`; nenhum texto do jogo foi impresso nem gravado aqui. A pilha docker (3000/8080) ficou intocada.
+
+- **P1 corrigido no Delegado (bloqueio simulado):** abertura de 11,9 s, áudio parado em 0 com o aviso "Som bloqueado"; clique com ~3,7 s restando: o áudio tocou de 8,1 s (ponto certo, não do zero) e o aviso sumiu.
+- **P1 corrigido no interrogatório do cap. 6 (bloqueio simulado):** resposta de 16,6 s; com o som bloqueado o aviso aparece e o áudio fica em 0 (`seekable` vazio); clique ~6 s depois: tocou de 7,2 s e seguiu até o fim, aviso some.
+- **Cobertura das 23 falas (áudio medido na TV: `currentTime` chega ao fim da duração, sem erro):** 16 de 23 medidas: D01, D02, D04, D05, D07 e as de pista D08, D09, D10, D12, D13, D14, D15, D16, D17, D18, D19. Fora das medidas: D11 (1), D06 e D20 a D24 (6, não tocam, ver abaixo). Duração medida confere com o arquivo (D05: 10,64 s medido, 10,7 s no arquivo).
+- **D11 (E22):** o servidor disparou nas duas vezes; a TV não foi medida (aba sem sinal naquele momento). **Sem teste de áudio.**
+- **D03:** não existe fala D03 (virou texto de abertura, sem `<audio>`), como combinado.
+- **P1 novo: D06 e D20 a D24 nunca tocam na TV.** `apps/tv/src/App.tsx` só desenha o `<Delegado>` quando `!v.visita && !v.interrogatorio`. No cap. 6 existe sempre interrogatório, então a abertura do capítulo (D06) e as 5 falas de pista (P05, P08, P19, P18, E30: D20 a D24) são marcadas como "tocadas" no servidor (`comecou_em` preenchido) mas a TV não mostra legenda nem toca áudio. Medido: durante D24 (9 s no servidor) a TV tinha 0 elementos `.delegado` e 0 `<audio>`; mesmo em D06 e D20 a D23. Total: 6 das 23 falas ficam mudas. Sugestão: desenhar o Delegado também na tela do interrogatório (ou não disparar falas de pista no cap. 6).
+- **P2 novo: no fim de cada fala o áudio recomeça do zero por ~1 s.** Em 4 de 4 falas medidas depois de terminar (`ended`), o `currentTime` volta a 0 e toca 0,7 a 1,5 s antes de a caixa sumir (D04 1,5 s, D15 1,2 s, D18 0,9 s, D19 0,7 s). Pode vir do `tocar()` do 883776d. Precisa de ouvido humano para confirmar o som.
+- **P3: erro de React no console da TV:** "Encountered two children with the same key" (chave 77), 15 ocorrências no cap. 4 e no início do cap. 5 quando prendi 2 pistas quase juntas. Não vi tela quebrada; causa não investigada.
+- **Regra de pista (por desenho, não é bug):** a fala de pista só dispara na primeira vez que a pista vai ao mural; são 30 s entre falas e fila de 2 esperando. Passar de capítulo com fala na fila a joga no Arquivo (D11, D16, D18 e D19 foram ao Arquivo numa das rodadas por isso).
+- **Limites do teste:** a aba do navegador de teste é estrangulada e o servidor de desenvolvimento do Vite recarregava a página (perdi amostras); para a parte final servi uma versão compilada da TV. Os jogadores virtuais perdiam o sinal sozinhos e foram religados; é problema da ferramenta, não do jogo.
+
 ## Achados
 - **C1 (CORRIGIDO e verificado na rodada 4): as 11 fotos.** Antes respondiam 404; agora as 11 existem e carregam (ver Rodada 4).
-- **C2 (áudio: CORRIGIDO na rodada 6, resta P1):** os 23 áudios do Delegado e os 18 das perguntas existem e conferem; a TV agora toca a voz do Delegado e as respostas. Resta P1: o clique que desbloqueia o som recomeça do zero (simulado).
+- **C2 (áudio: CORRIGIDO na rodada 6, resta P1):** os 23 áudios do Delegado e os 18 das perguntas existem e conferem; a TV agora toca a voz do Delegado e as respostas. P1 do clique que desbloqueia: CORRIGIDO no 883776d (rodada 7). Novos na rodada 7: D06 e D20 a D24 ficam mudas no cap. 6 (P1) e o áudio recomeça ~1 s no fim da fala (P2).
 - **C3 (aparelho e pasta: CORRIGIDO; interrogatório segue aberto):** o capítulo 4 agora tem aparelho trancado. Teste com 3, 6 e 8 detetives: começa fechado, "Pronto" é recusado (`aparelho_fechado`), senha errada diz não, repetida é recusada, dica cedo é recusada, a certa abre e libera as pistas do capítulo. Pasta com `registro_desde` 6 (Sherlock/Cortana). Interrogatório agora existe e foi jogado (rodada 5). Pelo navegador, ver C12 (a tela do aparelho não existe).
 - **C4: não é achado.** Visita abre sempre (3 provas erradas + 2 dicas abrem a versão curta): intenção confirmada pela Zelda.
 - **C5 (baixa): aspas.** Os 36 textos com citação usam aspas retas (`"`), nenhuma curva.
@@ -129,7 +144,7 @@ Instância isolada nova (porta e banco separados), 1 celular no navegador + 3 vi
 - 189 textos e regras seguem sem leitura humana (aviso do verificador).
 - Aparelho: senha certa digitada pela tela do celular (só pelo protocolo e no teste do Link).
 - Visita: o texto de abertura do cap. 3 (D03 virou abertura, sem voz): visto no navegador, sem checagem de conteúdo aqui.
-- Áudio: só verifiquei existência, duração e que a TV toca as perguntas; não ouvi o conteúdo de nenhuma fala. A voz do Delegado só dá para ouvir depois que o Link ligar o `<audio>`.
+- Áudio: só verifiquei existência, duração e que a TV toca as perguntas; não ouvi o conteúdo de nenhuma fala. Navegador que realmente bloqueia autoplay (só simulei o bloqueio); D11 sem medida de áudio; D06 e D20 a D24 sem teste de áudio por não terem onde tocar (ver rodada 7).
 - 12 das 18 perguntas não foram jogadas ao vivo (6 por partida).
 - Servidor docker (porta 3000/8080) e `./jogo.sh iniciar`: reconstruir é com a Cortana; testar depois com ela.
 - Ferramenta: o daemon temporário de jogadores virtuais (`/tmp/glados-real`) não faz parte do repositório.
