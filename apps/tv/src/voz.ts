@@ -4,7 +4,7 @@
 //    (Range), então o navegador não consegue pular; nesse caso a TV baixa o arquivo inteiro (poucos KB) e pula nele.
 import { useEffect, useRef, useState } from "react";
 
-export function useVoz(src: string | undefined, restanteMs: number) {
+export function useVoz(src: string | undefined, restanteMs: number, volume = 1) {
   const ref = useRef<HTMLAudioElement>(null);
   const [mudo, setMudo] = useState(false);
   const [local, setLocal] = useState<string | null>(null);
@@ -40,9 +40,10 @@ export function useVoz(src: string | undefined, restanteMs: number) {
     return false;
   };
 
+  // Sem fala, fala acabada ou áudio que já chegou ao fim: nada a tocar (play() num áudio terminado recomeça do zero).
   const tocar = () => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !srcRef.current || el.ended || restante.current <= 0) return;
     if (el.paused && !alcancar(el)) return;
     el.play().then(() => setMudo(false), () => setMudo(true));
   };
@@ -52,7 +53,7 @@ export function useVoz(src: string | undefined, restanteMs: number) {
     setLocal(null);
     localRef.current = null;
     baixando.current = false;
-    tocar();
+    if (src) tocar();
   }, [src]);
 
   useEffect(() => {
@@ -66,7 +67,13 @@ export function useVoz(src: string | undefined, restanteMs: number) {
     return () => window.removeEventListener("pointerdown", tocar);
   }, [mudo]);
 
-  const onLoadedMetadata = (e: { currentTarget: HTMLAudioElement }) => void alcancar(e.currentTarget);
+  useEffect(() => {
+    if (ref.current) ref.current.volume = volume;
+  });
+  const onLoadedMetadata = (e: { currentTarget: HTMLAudioElement }) => {
+    e.currentTarget.volume = volume;
+    void alcancar(e.currentTarget);
+  };
 
   useEffect(() => {
     if (local) tocar();

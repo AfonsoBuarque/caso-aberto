@@ -323,6 +323,7 @@ function Partida({ v, relogio, desvio, delegado, avisos, conectado, novaPartida 
       {v.interrogatorio && !v.visita && (
         <Interrogatorio
           interrogatorio={v.interrogatorio}
+          delegadoFalando={!!delegado?.audio && falaRestante > 0}
           capitulo={{ numero: v.partida.rodada ?? 0, total: v.partida.totalRodadas, titulo: semExemplo(v.caso.rodadas.find((r) => r.numero === v.partida.rodada)?.titulo ?? "") }}
           suspeitos={v.caso.suspeitos}
           mesas={v.mesas}
@@ -336,8 +337,9 @@ function Partida({ v, relogio, desvio, delegado, avisos, conectado, novaPartida 
       )}
       {(fase === "revelacao" || fase === "destaque" || fase === "encerrada") && <Revelacao v={v} letras={letras} agora={agoraServidor} novaPartida={novaPartida} />}
       {fase === "abandonada" && <Recado titulo="Partida encerrada" texto="Abra uma nova partida para jogar de novo." botao="Nova partida" acao={novaPartida} />}
-      {fase !== "revelacao" && fase !== "destaque" && fase !== "encerrada" && !v.visita && !v.interrogatorio && (
-        <Delegado fala={delegado} nome={v.caso.delegado.nome} imagem={v.caso.delegado.imagem} restanteMs={falaRestante} duracaoMs={delegado ? delegado.terminaEm - delegado.comecouEm : 1} />
+      {/* Na visita o servidor segura as falas. No interrogatório o quadro fica estreito, no canto livre embaixo do retrato. */}
+      {fase !== "revelacao" && fase !== "destaque" && fase !== "encerrada" && !v.visita && (
+        <Delegado fala={delegado} nome={v.caso.delegado.nome} imagem={v.caso.delegado.imagem} restanteMs={falaRestante} duracaoMs={delegado ? delegado.terminaEm - delegado.comecouEm : 1} estreito={!!v.interrogatorio} />
       )}
     </>
   );
@@ -482,7 +484,12 @@ function Sala({ v, restante, letras, apelidos, avisos }: { v: VisaoTv; restante:
     const t = setInterval(() => setAgora(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
-  const recentes = avisos.filter((a) => agora - a.chegouEm < 6000).map((a) => ({ a, t: textoAviso(a, apelidos) })).filter((x) => x.t);
+  // Avisos da mesma jogada vêm com o mesmo seq (ex.: duas pistas presas juntas): a chave leva a posição dentro do seq.
+  const recentes = avisos
+    .map((a, i) => ({ a, chave: `${a.seq}.${avisos.slice(0, i).filter((x) => x.seq === a.seq).length}` }))
+    .filter(({ a }) => agora - a.chegouEm < 6000)
+    .map(({ a, chave }) => ({ a, chave, t: textoAviso(a, apelidos) }))
+    .filter((x) => x.t);
   const primeiraMesa = v.mesas[0];
   return (
     <>
@@ -539,8 +546,8 @@ function Sala({ v, restante, letras, apelidos, avisos }: { v: VisaoTv; restante:
       <div className="avisos" aria-live="polite">
         {v.votacaoPausa?.para === "pausar" && <p className="aviso-item" style={{ borderColor: A.acento }}>Pausar o caso? {v.votacaoPausa.mesas.length} de {v.votacaoPausa.precisa} aceitaram, no celular.</p>}
         <AnimatePresence>
-          {(acusacao ? [] : recentes).slice(-3).map(({ a, t }) => (
-            <motion.p key={a.seq} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="aviso-item">
+          {(acusacao ? [] : recentes).slice(-3).map(({ a, chave, t }) => (
+            <motion.p key={chave} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="aviso-item">
               {a.mesa ? <span className="aviso-ponto" style={{ background: corMesa(a.mesa) }} /> : null}
               {t}
             </motion.p>

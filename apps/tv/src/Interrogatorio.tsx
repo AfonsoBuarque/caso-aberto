@@ -28,13 +28,14 @@ function useAgoraServidor(desvio: number) {
   return agora + desvio;
 }
 
-function Resposta({ r, suspeito, quem, agora }: { r: NonNullable<VisaoInterrogatorio["respondendo"]>; suspeito?: OpcaoPublica; quem: string; agora: number }) {
+function Resposta({ r, suspeito, quem, agora, abafar }: { r: NonNullable<VisaoInterrogatorio["respondendo"]>; suspeito?: OpcaoPublica; quem: string; agora: number; abafar: boolean }) {
   const caber = useCaber<HTMLDivElement>(r.resposta.length > 220 ? 46 : 56, 30, r.perguntaId);
   useRolarDevagar(caber.ref, caber.sobra);
   const [comeco] = useState(() => Math.max(agora, r.ate - 60_000));
   const falta = Math.max(0, r.ate - agora);
   // Som bloqueado e TV que entra no meio da resposta: ver voz.ts.
-  const voz = useVoz(r.audio, falta);
+  // Enquanto o Delegado fala, a resposta baixa o volume; o texto continua inteiro na tela.
+  const voz = useVoz(r.audio, falta, abafar ? 0.3 : 1);
   return (
     <motion.div key={r.perguntaId} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ position: "absolute", inset: 0 }}>
       <div className="caixa" style={{ left: 48, top: 96, width: 600, paddingBottom: 18, background: A.papel, borderColor: A.papel, color: A.tinta }}>
@@ -97,9 +98,11 @@ interface Props {
   aviso?: string | null;
   /** Relógio do servidor menos o da TV (ms). */
   desvio?: number;
+  /** O Delegado está falando com voz por cima: a resposta baixa o volume. */
+  delegadoFalando?: boolean;
 }
 
-export function Interrogatorio({ interrogatorio: q, capitulo, suspeitos, mesas, exemplo, aviso, desvio = 0 }: Props) {
+export function Interrogatorio({ interrogatorio: q, capitulo, suspeitos, mesas, exemplo, aviso, desvio = 0, delegadoFalando = false }: Props) {
   const agora = useAgoraServidor(desvio);
   const r = q.respondendo;
   const vez = mesas.find((m) => m.mesa === q.vezMesa);
@@ -131,7 +134,7 @@ export function Interrogatorio({ interrogatorio: q, capitulo, suspeitos, mesas, 
       </header>
       <AnimatePresence mode="wait">
         {r ? (
-          <Resposta key={r.perguntaId} r={r} suspeito={suspeitos.find((s) => s.id === r.suspeito)} quem={apelido(r.porMesa)} agora={agora} />
+          <Resposta key={r.perguntaId} r={r} suspeito={suspeitos.find((s) => s.id === r.suspeito)} quem={apelido(r.porMesa)} agora={agora} abafar={delegadoFalando} />
         ) : (
           <motion.div key="lista" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: "absolute", inset: 0 }}>
             <div style={{ position: "absolute", left: 48, top: 96, width: 600, display: "flex", flexDirection: "column", gap: 20 }}>

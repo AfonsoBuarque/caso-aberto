@@ -58,7 +58,13 @@ body { color: #eef5fb; font-family: var(--txt); }
 .delegado-foto { position: relative; width: 170px; flex: none; background: radial-gradient(circle at 50% 38%, #2d5274, #14283b 75%); overflow: hidden; }
 .delegado-foto > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .provisoria { position: absolute; left: 0; right: 0; bottom: 0; background: #ffd166; color: #101a24; font-size: 18px; font-weight: 700; text-align: center; padding: 2px 0; }
-.delegado-texto { position: relative; flex: 1; padding: 10px 22px 16px; min-width: 0; }
+.delegado-texto { position: relative; flex: 1; padding: 10px 22px 16px; min-width: 0; overflow: hidden; }
+/* Interrogatório: embaixo do retrato do suspeito (até y 765) e acima das plaquinhas (y 996). */
+.delegado.estreito { top: 776px; width: 600px; height: 200px; }
+.delegado.estreito .delegado-foto { width: 120px; }
+.delegado.estreito .delegado-texto { padding: 8px 16px 14px; }
+.delegado.estreito .delegado-nome { font-size: 26px; }
+.delegado.estreito .delegado-mudo { display: block; margin: 2px 0 0; font-size: 20px; }
 .delegado-nome { font: 700 30px/1.1 var(--disp); color: #ffd166; margin: 0; }
 .delegado-mudo { margin-left: 18px; font: 400 22px/1 var(--txt); color: #ffd166; }
 .delegado-legenda { margin: 4px 0 0; line-height: 1.24; }
