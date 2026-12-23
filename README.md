@@ -19,6 +19,26 @@ A **TV** mostra o caso. Cada **celular** vira a ferramenta de um detetive. Junto
 
 O jogo não diz quais pistas são importantes. O caso só é resolvido se o grupo conversar, compartilhar e confiar uns nos outros.
 
+## Como fica na tela
+
+Prints de partidas de teste, com dados inventados (não são do caso 1).
+
+**TV: o mural.** O grupo prende evidências e liga uma à outra: mesma pessoa, mesmo lugar, mesmo horário ou "não bate".
+
+![Mural da TV](docs/prints/tv-mural.png)
+
+**TV: o Delegado.** Ele comenta o caso e dá recados ao grupo, com voz.
+
+![Delegado na TV](docs/prints/tv-delegado.png)
+
+**TV: o interrogatório.** O grupo escolhe quais perguntas fazer a cada suspeito.
+
+![Interrogatório na TV](docs/prints/tv-interrogatorio.png)
+
+**Celular: o detetive.** Pistas só suas, o botão de compartilhar, o mural e a acusação em segredo.
+
+![Telas do celular](docs/prints/celular-telas.png)
+
 ## Caso disponível
 
 **Caso 1: A Última Frequência.** Numa cidade pequena de serra, o locutor mais querido da rádio é encontrado sem vida no saguão do casarão onde funciona a emissora. Seis suspeitos, seis armas, seis lugares. Suspense sério, sem violência explícita. Pessoas, cidade e rádio são inventadas.
