@@ -110,7 +110,8 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 4000);
+    // Erro fica mais tempo: quem estava olhando a TV precisa ver que o toque não valeu.
+    const t = setTimeout(() => setToast(null), toast.ruim ? 9000 : 4000);
     return () => clearTimeout(t);
   }, [toast]);
   useEffect(() => {
@@ -204,7 +205,7 @@ function Partida({ e, v }: { e: EstadoConexao<VisaoCelular>; v: VisaoCelular }) 
       </AnimatePresence>
       <AnimatePresence>
         {toast && (
-          <motion.p key={toast.n} role={toast.ruim ? "alert" : "status"} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} className={`absolute inset-x-4 top-20 z-30 px-4 py-3 font-bold text-tinta shadow-lg ${toast.ruim ? "bg-aviso" : "bg-acento"}`}>{toast.t}</motion.p>
+          <motion.p key={toast.n} role={toast.ruim ? "alert" : "status"} onClick={() => setToast(null)} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} className={`absolute inset-x-4 top-20 z-30 px-4 py-3 font-bold text-tinta shadow-lg ${toast.ruim ? "bg-aviso" : "bg-acento"}`}>{toast.t}</motion.p>
         )}
       </AnimatePresence>
     </div>
@@ -354,8 +355,12 @@ function Pistas({ abrir, ...props }: PropsTela & { abrir: (id: string) => void }
 }
 
 /** Nos capítulos, e em qualquer fase que o caso deixou sem relógio. */
-function Pronto({ v, fazer, ocupado, fala, guardadas = 0 }: PropsTela & { fala: string; guardadas?: number }) {
+function Pronto({ v, fazer, fala, guardadas = 0 }: PropsTela & { fala: string; guardadas?: number }) {
   const [confirmar, setConfirmar] = useState(false);
+  // Estado próprio, não o "ocupado" geral: outro pedido preso (Wi-Fi oscilando) não pode apagar este botão.
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const { conectado } = useConexao(conexao);
   const esperando = v.mesas.filter((m) => m.situacao === "ativa" && m.comSinal && !m.pronto);
   const capitulo = v.partida.rodada !== null;
   if (v.eu.situacao !== "ativa") return null;
@@ -363,16 +368,28 @@ function Pronto({ v, fazer, ocupado, fala, guardadas = 0 }: PropsTela & { fala: 
   if (capitulo && v.aparelho && !v.aparelho.aberto)
     return <p className="faixa mt-4 border-2 border-sub text-[16px]"><b>Pronto só depois de abrir o aparelho.</b> {v.relogio.semLimite ? "Este capítulo não tem relógio: ele" : "O capítulo"} acaba quando a senha certa abrir {semExemplo(v.aparelho.nome)} ou quando o grupo pedir todas as dicas{v.relogio.semLimite ? "" : ", ou no fim do tempo"}. Tentem na aba Aparelho.</p>;
   if (v.eu.pronto) return <p className="faixa mt-4 border-2 border-acento"><b>Você está pronto.</b> {esperando.length ? `Falta: ${esperando.map((m) => m.apelido).join(", ")}.` : ""}</p>;
-  const enviar = async () => (await fazer("rodada:pronto", {})).ok && setConfirmar(false);
+  const enviar = async () => {
+    if (enviando) return;
+    setEnviando(true);
+    setErro(null);
+    const r = await fazer("rodada:pronto", {});
+    setEnviando(false);
+    if (r.ok) setConfirmar(false);
+    else setErro(r.mensagem);
+  };
+  const situacao = enviando ? (conectado ? "Enviando ao jogo…" : "Sem sinal. Envia sozinho assim que a conexão voltar.") : erro;
+  const linha = situacao && <p role={erro && !enviando ? "alert" : "status"} className={`mt-2 px-3 py-2 text-[16px] font-bold ${erro && !enviando ? "bg-aviso text-tinta" : "text-sub"}`}>{situacao}</p>;
   return (
     <>
-      <button className="bt p mt-4" disabled={ocupado} onClick={() => (capitulo ? setConfirmar(true) : enviar())}>{fala}</button>
+      <button className="bt p mt-4" disabled={enviando} onClick={() => (capitulo ? (setErro(null), setConfirmar(true)) : enviar())}>{enviando && !capitulo ? "Enviando…" : fala}</button>
+      {!capitulo && linha}
       <AnimatePresence>
         {confirmar && (
           <Folha titulo="Terminou este capítulo?" fechar={() => setConfirmar(false)}>
             <p className="mb-3">{v.relogio.semLimite ? "O capítulo só acaba quando todos tocarem em Pronto." : "Quando todos tocarem em Pronto, o capítulo acaba antes do tempo."} Você continua podendo usar o mural até lá.</p>
             {guardadas > 0 && <p className="mb-3 text-acento">Você ainda guarda {guardadas} pista{guardadas > 1 ? "s" : ""}.</p>}
-            <button className="bt p" disabled={ocupado} onClick={enviar}>Estou pronto</button>
+            <button className="bt p" disabled={enviando} aria-busy={enviando} onClick={enviar}>{enviando ? "Enviando…" : erro ? "Tentar de novo" : "Estou pronto"}</button>
+            <div className="mb-1">{linha}</div>
           </Folha>
         )}
       </AnimatePresence>
