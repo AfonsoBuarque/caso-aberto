@@ -149,7 +149,21 @@ test("partida de 7 capítulos: cada um com o seu tipo, do começo à acusação"
       // A voz gravada sai como mídia opaca e é servida; fala sem áudio não leva o campo.
       const comVoz = tv.delegados.find((d) => d.texto === "EXEMPLO-FALA-CAPITULO-7.")!;
       expect(comVoz.audio).toMatch(/^\/midia\/m-/);
-      expect(await (await fetch(`http://127.0.0.1:${s.porta}${comVoz.audio}`)).text()).toBe("VOZ-EXEMPLO");
+      const url = `http://127.0.0.1:${s.porta}${comVoz.audio}`;
+      const inteiro = await fetch(url);
+      expect(inteiro.headers.get("accept-ranges")).toBe("bytes");
+      expect(await inteiro.text()).toBe("VOZ-EXEMPLO");
+      // Range (o Safari exige): pedaço, do meio ao fim, os últimos, e fora do arquivo.
+      const pedaco = async (range: string) => {
+        const r = await fetch(url, { headers: { range } });
+        return [r.status, r.headers.get("content-range"), await r.text()];
+      };
+      expect(await pedaco("bytes=0-3")).toEqual([206, "bytes 0-3/11", "VOZ-"]);
+      expect(await pedaco("bytes=4-")).toEqual([206, "bytes 4-10/11", "EXEMPLO"]);
+      expect(await pedaco("bytes=-3")).toEqual([206, "bytes 8-10/11", "PLO"]);
+      expect(await pedaco("bytes=0-99")).toEqual([206, "bytes 0-10/11", "VOZ-EXEMPLO"]);
+      expect((await pedaco("bytes=20-")).slice(0, 2)).toEqual([416, "bytes */11"]);
+      expect((await pedaco("bytes=0-1,4-5"))[0]).toBe(200);
       expect(tv.delegados.filter((d) => d !== comVoz).every((d) => !("audio" in d))).toBe(true);
       expect(JSON.stringify(tv.recebido)).not.toContain("d06.mp3");
     }
